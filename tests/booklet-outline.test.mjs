@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {buildBookletContents} from '../web/booklet-engine.mjs';
+const result=buildBookletContents({sources:['RDS.pdf','Astım.pdf'],extracts:[{text:'A',source:'RDS.pdf',page:2},{text:'B',source:'RDS.pdf',page:4},{text:'C',source:'Astım.pdf',ref:'Astım.pdf · s. 9'}],map:[{},{}],questions:[{},{}]});
+assert.equal(result.sections.length,4);
+assert.equal(result.sections[0].count,3);
+assert.equal(result.chapters.length,2);
+assert.deepEqual(result.chapters[0].pages,[2,4]);
+assert.deepEqual(result.chapters[1].pages,[9]);
+assert.equal(result.chapters[1].count,1);
+const empty=buildBookletContents({summary:[],questions:[],map:[]});
+assert.equal(empty.chapters.length,0);
+console.log('Booklet contents and source-chapter tests passed.');

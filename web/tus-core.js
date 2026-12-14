@@ -1,39 +1,26 @@
 'use strict';
-var BILVIONTUS=(()=>{
- const groups=Object.freeze([
-  {id:'basic',name:'Temel Bilimler',subjects:[
-   ['anatomy','Anatomi'],['physiology','Fizyoloji'],['biochemistry','Biyokimya'],['microbiology','Tıbbi Mikrobiyoloji'],['pathology','Patoloji'],['pharmacology','Farmakoloji'],['histology','Histoloji ve Embriyoloji'],['medical-biology','Tıbbi Biyoloji ve Genetik']
-  ].map(([id,name])=>({id,name}))},
-  {id:'clinical',name:'Klinik Bilimler',subjects:[
-   ['internal-medicine','Dahiliye'],['pediatrics','Çocuk Sağlığı ve Hastalıkları'],['general-surgery','Genel Cerrahi'],['obstetrics-gynecology','Kadın Hastalıkları ve Doğum'],['public-health','Halk Sağlığı'],['emergency','Acil Tıp'],['cardiology','Kardiyoloji'],['neurology','Nöroloji'],['infectious-diseases','Enfeksiyon Hastalıkları'],['radiology','Radyoloji']
-  ].map(([id,name])=>({id,name}))}
- ]);
- const statuses=new Set(['new','studying','review','done']);
- const allIds=new Set(groups.flatMap(g=>g.subjects.map(s=>s.id)));
- const empty=()=>({progress:{},attempts:[]});
- function sanitize(input){
-  const out=empty(),p=input&&typeof input==='object'&&input.progress&&typeof input.progress==='object'?input.progress:{};
-  for(const [id,v] of Object.entries(p)){if(!allIds.has(id)||!v||typeof v!=='object')continue;const status=statuses.has(v.status)?v.status:'new';const confidence=Number.isFinite(v.confidence)?Math.max(0,Math.min(5,Math.trunc(v.confidence))):0;out.progress[id]={status,confidence,updated:Number.isFinite(v.updated)?Math.max(0,v.updated):0}}
-  const attempts=Array.isArray(input?.attempts)?input.attempts:[];
-  out.attempts=attempts.slice(-500).filter(a=>a&&['basic','clinical'].includes(a.section)&&Number.isInteger(a.correct)&&Number.isInteger(a.wrong)&&Number.isInteger(a.blank)&&a.correct>=0&&a.wrong>=0&&a.blank>=0&&a.correct+a.wrong+a.blank<=100).map(a=>({section:a.section,correct:a.correct,wrong:a.wrong,blank:a.blank,created:Number.isFinite(a.created)?a.created:0}));
-  return out;
- }
- function summary(input){const x=sanitize(input),values=Object.values(x.progress);return{total:allIds.size,done:values.filter(v=>v.status==='done').length,studying:values.filter(v=>v.status==='studying').length,review:values.filter(v=>v.status==='review').length,notStarted:allIds.size-values.length+values.filter(v=>v.status==='new').length,attempts:x.attempts.length}}
- function net(correct,wrong,penalty=1){if(!Number.isFinite(correct)||!Number.isFinite(wrong)||!Number.isFinite(penalty)||correct<0||wrong<0||wrong>100||correct>100||penalty<0||penalty>1||correct+wrong>100)throw Error('Geçersiz deneme sonucu');return Math.max(0,correct-wrong*.25*penalty)}
- function buildPlan(input,{today=new Date().toISOString().slice(0,10),days=30,dailyMinutes=120}={}){
-  const x=sanitize(input);if(!/^\d{4}-\d{2}-\d{2}$/.test(today)||!Number.isInteger(days)||days<7||days>60||!Number.isInteger(dailyMinutes)||dailyMinutes<30||dailyMinutes>600)throw Error('Geçersiz çalışma planı ayarları');
-  const subjects=groups.flatMap(g=>g.subjects.map(s=>({...s,section:g.id,status:x.progress[s.id]?.status||'new',confidence:x.progress[s.id]?.confidence||0}))).filter(s=>s.status!=='done');
-  if(!subjects.length)return [];
-  const plan=[],start=new Date(today+'T12:00:00Z'),blocksPerDay=Math.max(1,Math.floor(dailyMinutes/60)),blockMinutes=Math.floor(dailyMinutes/blocksPerDay);
-  let cursor=0;
-  for(let d=0;d<days;d++){
-   const date=new Date(start);date.setUTCDate(start.getUTCDate()+d);const iso=date.toISOString().slice(0,10);
-   for(let b=0;b<blocksPerDay;b++){
-    const s=subjects[cursor%subjects.length];const revision=d>0&&((d+b)%3===0||s.status==='review');
-    plan.push({date:iso,subjectId:s.id,subject:s.name,section:s.section,minutes:blockMinutes,reason:revision?'Aralıklı tekrar':'Eksik konu çalışması'});cursor++;
-   }
-  }
-  return plan;
- }
- return Object.freeze({catalog:groups,sanitize,summary,net,buildPlan});
-})();
+(function(root){
+const catalog=[
+{id:'basic',title:'Temel Tıp Bilimleri',subjects:[
+['anatomy','Anatomi','Genel anatomi; üst ekstremite; alt ekstremite; baş-boyun; toraks; abdomen; pelvis-perine; nöroanatomi; görüntüleme anatomisi'],
+['histology','Histoloji ve Embriyoloji','Hücre ve doku; epitel-bağ-destek dokusu; kas ve sinir dokusu; dolaşım; solunum; sindirim; üriner; endokrin; üreme sistemi; embriyolojik gelişim; konjenital anomaliler'],
+['physiology','Fizyoloji','Hücre fizyolojisi; sinir-kas; kardiyovasküler; solunum; renal; asit-baz; gastrointestinal; endokrin; üreme; kan ve bağışıklık'],
+['biochemistry','Biyokimya','Protein-enzim; karbonhidrat; lipid; aminoasit; vitamin-mineral; moleküler biyoloji; genetik; hormon; metabolik yollar; laboratuvar biyokimyası'],
+['microbiology','Mikrobiyoloji','Bakteriyoloji; viroloji; mikoloji; parazitoloji; immünoloji; sterilizasyon-dezenfeksiyon; enfeksiyon tanısı'],
+['pathology','Patoloji','Hücresel hasar; inflamasyon-onarım; hemodinamik bozukluk; neoplazi; genetik hastalıklar; sistem patolojisi'],
+['pharmacology','Farmakoloji','Farmakokinetik-dinamik; otonom sinir sistemi; kardiyovasküler; santral sinir sistemi; antimikrobiyaller; endokrin; kemoterapötikler; toksikoloji']]},
+{id:'clinical',title:'Klinik Tıp Bilimleri',subjects:[
+['internal','Dahiliye','Kardiyoloji; göğüs hastalıkları; gastroenteroloji; nefroloji; endokrinoloji; hematoloji; onkoloji; romatoloji; enfeksiyon hastalıkları; alerji-immunoloji; geriatrik hastalıklar'],
+['pediatrics','Çocuk Sağlığı ve Hastalıkları','Yenidoğan; büyüme-gelişme; beslenme; çocuk acilleri; enfeksiyon; kardiyoloji; solunum; gastroenteroloji; nefroloji; nöroloji; hematoloji-onkoloji; endokrin-genetik'],
+['surgery','Genel Cerrahi','Travma; akut batın; gastrointestinal cerrahi; hepatobiliyer; pankreas; meme; endokrin cerrahi; cerrahi enfeksiyon; perioperatif bakım; sıvı-elektrolit'],
+['obgyn','Kadın Hastalıkları ve Doğum','Obstetri; gebelik takibi; doğum eylemi; gebelik komplikasyonları; jinekoloji; infertilite; jinekolojik onkoloji; kontrasepsiyon'],
+['minor','Küçük Stajlar','Nöroloji; psikiyatri; dermatoloji; göz hastalıkları; kulak-burun-boğaz; ortopedi-travmatoloji; üroloji; beyin cerrahisi; göğüs cerrahisi; kalp-damar cerrahisi; plastik cerrahi; anesteziyoloji; fiziksel tıp-rehabilitasyon; radyoloji; nükleer tıp; adli tıp; halk sağlığı']]}
+];
+const STATUSES=['new','learning','review','done'],cleanStatus=x=>STATUSES.includes(x)?x:'new';
+function sanitize(input){const raw=input&&typeof input==='object'?input:{},progress={};for(const g of catalog)for(const s of g.subjects){const x=raw.progress?.[s[0]];progress[s[0]]={status:cleanStatus(x?.status),confidence:[0,1,2,3].includes(x?.confidence)?x.confidence:0,note:typeof x?.note==='string'?x.note.slice(0,500):'',updated:Number.isFinite(x?.updated)?x.updated:0}}const attempts=Array.isArray(raw.attempts)?raw.attempts.filter(x=>x&&['basic','clinical'].includes(x.section)&&Number.isInteger(x.correct)&&Number.isInteger(x.wrong)&&Number.isInteger(x.blank)&&x.correct>=0&&x.wrong>=0&&x.blank>=0&&x.correct+x.wrong+x.blank<=200).slice(-100).map(x=>({id:String(x.id||'').slice(0,80),section:x.section,correct:x.correct,wrong:x.wrong,blank:x.blank,created:Number.isFinite(x.created)?x.created:0,note:String(x.note||'').slice(0,160)})):[];return {progress,attempts,examDate:/^\d{4}-\d{2}-\d{2}$/.test(raw.examDate||'')?raw.examDate:'',dailyMinutes:Number.isInteger(raw.dailyMinutes)?Math.max(15,Math.min(480,raw.dailyMinutes)):120}}
+function topics(){return catalog.map(g=>({id:g.id,title:g.title,subjects:g.subjects.map(s=>({id:s[0],title:s[1],subtopics:s[2].split('; ')}))}))}
+function summary(state){const s=sanitize(state),all=catalog.flatMap(g=>g.subjects),done=all.filter(x=>s.progress[x[0]].status==='done').length,learning=all.filter(x=>s.progress[x[0]].status==='learning').length,review=all.filter(x=>s.progress[x[0]].status==='review').length;return {total:all.length,done,learning,review,new:all.length-done-learning-review,percent:Math.round(done/all.length*100),attempts:s.attempts.length}}
+function buildPlan(state,{today,days=14,dailyMinutes,examDate}={}){const s=sanitize(state),start=Date.parse(today+'T12:00:00Z');if(!Number.isFinite(start))throw Error('Geçerli başlangıç tarihi gerekli.');days=Math.max(1,Math.min(60,Math.floor(days)||14));if(/^\\d{4}-\\d{2}-\\d{2}$/.test(examDate||'')){const end=Date.parse(examDate+'T12:00:00Z');if(!Number.isFinite(end)||end<=start)throw Error('Sınav tarihi başlangıç tarihinden sonra olmalı.');days=Math.min(days,Math.max(1,Math.ceil((end-start)/86400000)))}dailyMinutes=Math.max(15,Math.min(480,Math.floor(dailyMinutes||s.dailyMinutes)));const items=catalog.flatMap(g=>g.subjects.map(x=>({id:x[0],title:x[1],subtopics:x[2],area:g.title,status:s.progress[x[0]].status,confidence:s.progress[x[0]].confidence})));const rank={review:0,learning:1,new:2,done:3};items.sort((a,b)=>rank[a.status]-rank[b.status]||a.confidence-b.confidence||a.title.localeCompare(b.title,'tr'));const active=items.filter(x=>x.status!=='done');if(!active.length)return [];const plan=[],perDay=dailyMinutes>=30?2:1;for(let day=0;day<days;day++)for(let slot=0;slot<perDay;slot++){const order=day*perDay+slot,item=active[order%active.length],prior=order>=active.length;plan.push({date:new Date(start+day*86400000).toISOString().slice(0,10),minutes:Math.floor(dailyMinutes/perDay),subject:item.title,area:item.area,subtopics:item.subtopics,reason:prior?'Aralıklı tekrar':item.status==='review'?'Öncelikli tekrar':item.status==='learning'?'Eksik konuyu pekiştir':'İlk öğrenme',topicId:item.id,session:slot+1})}return plan}
+function net(correct,wrong,penalty=.25){if(!Number.isFinite(correct)||!Number.isFinite(wrong)||correct<0||wrong<0||correct+wrong>200||![0,.25,1/3].some(x=>Math.abs(x-penalty)<1e-8))throw Error('Deneme değerlerini kontrol et.');return Math.round((correct-wrong*penalty)*100)/100}
+root.BILVIONTUS=Object.freeze({catalog:topics(),statuses:STATUSES,sanitize,summary,buildPlan,net});
+})(typeof globalThis!=='undefined'?globalThis:this);

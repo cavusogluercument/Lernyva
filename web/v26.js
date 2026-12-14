@@ -3,12 +3,13 @@
 // only sends the minimal, source-grounded prompt. No API credential is ever sent to it.
 const D26=BILVIONDeviceAI;
 let deviceWorker26=null,devicePending26=null,deviceLoaded26='',deviceVerified26=false,deviceOp26='',deviceJob26=0,deviceGpu26=null,deviceProgress26=0,deviceText26='Model ancak açık onayınla yüklenir. Yüklendiğinde küçük bir yerel üretim testi yapılır.';
-let studySources26=[],studyChunks26=[],studyTitle26='Kişisel kaynak',studyResult26=null,studySelectedPage26=null,studySelectedText26='';
+let studySources26=[],studyChunks26=[],studyTitle26='Kişisel kaynak',studyResult26=null,studySelectedPage26=null,studySelectedText26='',studyExamResult26=null;
 const deviceIsReady26=()=>!!(deviceWorker26&&deviceLoaded26&&deviceVerified26);
 function deviceSupported26(){return !!(navigator.gpu?.requestAdapter&&typeof Worker==='function')}
 function deviceBusyVoice26(){return voiceBusy23||voiceListening23||voiceRecordPending23||voiceRecorder23?.state==='recording'||!!voiceClip23}
 function syncDeviceControls26(){const busy=deviceBusyVoice26();$('deviceLoad26').disabled=!deviceSupported26()||!$('deviceDownloadConsent26').checked||!!deviceOp26||busy||deviceIsReady26()&&deviceLoaded26.startsWith((D26.models[$('deviceModel26').value]||D26.models.small).base+'-');$('deviceCancel26').hidden=!deviceOp26&&!(devicePending26&&voiceBusy23);$('deviceRelease26').disabled=!deviceWorker26||!!deviceOp26||busy;$('deviceModel26').disabled=!!deviceOp26||busy;$('deviceCache26').disabled=typeof Worker!=='function'||!!deviceOp26||busy;$('deviceDelete26').disabled=typeof Worker!=='function'||!!deviceOp26||busy;if(typeof syncStudyControls26==='function'&&typeof studyChunks26!=='undefined')syncStudyControls26()}
 function paintDevice26(){
+ syncBookletLocalAI26();
  const supported=deviceSupported26(),ready=deviceIsReady26(),family=$('deviceModel26').value||'small',meta=D26.models[family]||D26.models.small;
  $('deviceSupport26').textContent=supported?(deviceGpu26?'WebGPU bağdaştırıcısı bulundu. Modelin çalışması gerçek yükleme ve üretim testiyle doğrulanır.':'WebGPU arayüzü mevcut; donanım uygunluğu yüklerken test edilecek.'):'Bu tarayıcıda WebGPU veya model çalışma işçisi yok. Cihaz içi AI kullanılamaz; bulut veya klasik prova açık kalır.';
  $('deviceBadge26').textContent=ready?'Cihaz içi AI hazır':deviceOp26?'İşlem sürüyor':'Model yüklenmedi';
@@ -22,7 +23,7 @@ function paintDevice26(){
  $('deviceStatus26').textContent=deviceText26;
  $('voiceDeviceOption26').disabled=!ready;updateVoiceSetup23();updateVoiceControls23();
 }
-function terminateDevice26(message,paint=true){if(deviceOp26==='study')studyStatus26('Cihaz içi kaynak üretimi durduruldu. Kaynak metnin korunuyor.');deviceJob26++;let pending=devicePending26;devicePending26=null;if(pending){clearTimeout(pending.timer);pending.reject(Error(message||'Cihaz içi işlem durduruldu.'))}try{deviceWorker26?.terminate()}catch{}deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;deviceOp26='';deviceProgress26=0;deviceText26=message||'Cihaz içi motor bellekten çıkarıldı. Önbellekteki model dosyaları korunuyor.';if(paint)paintDevice26()}
+function terminateDevice26(message,paint=true){if(deviceOp26==='study')studyStatus26('Cihaz içi kaynak üretimi durduruldu. Kaynak metnin korunuyor.');if(deviceOp26==='booklet'){const b=$('bookletLocalAI26'),s=$('bookletLocalAIStatus26');if(b)b.textContent='Cihaz içi AI ile kitapçık oluştur';if(s)s.textContent='İşlem durduruldu. Kaynak ve önceki kitapçık korundu.'}deviceJob26++;let pending=devicePending26;devicePending26=null;if(pending){clearTimeout(pending.timer);pending.reject(Error(message||'Cihaz içi işlem durduruldu.'))}try{deviceWorker26?.terminate()}catch{}deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;deviceOp26='';deviceProgress26=0;deviceText26=message||'Cihaz içi motor bellekten çıkarıldı. Önbellekteki model dosyaları korunuyor.';if(paint)paintDevice26()}
 function workerDevice26(){
  if(deviceWorker26)return deviceWorker26;if(typeof Worker!=='function')throw Error('Tarayıcı model işçisini desteklemiyor.');
  const worker=new Worker('/device-ai-worker.mjs',{type:'module'});deviceWorker26=worker;
@@ -64,10 +65,10 @@ $('voiceCloud26').onclick=()=>{if(!v23.active||v23.active.review||!aiReady23||de
 $('voiceDevice26').onclick=()=>{if(!v23.active||v23.active.review||!deviceIsReady26()||deviceBusyVoice26())return;let next=voiceCopy23();next.active.engine='device';if(saveVoice23(next)){voiceError23('Cihaz içi AI etkin. Bu andan sonraki metin çıkarımı OpenAI’ye gönderilmeyecek.');renderVoice23();paintDevice26()}};
 // Source workshop: always uses the same local worker; no cloud path and no automatic card writes.
 function studyStatus26(s){$('deviceStudyStatus26').textContent=s}
-function clearStudyResult26(){studyResult26=null;$('deviceStudyExport26').disabled=true;$('deviceStudyOutput26').replaceChildren()}
+function clearStudyResult26(){studyResult26=null;studyExamResult26=null;$('deviceStudyExam26').disabled=true;$('deviceStudyExport26').disabled=true;$('deviceStudyOutput26').replaceChildren()}
 $('deviceStudySources26').onclick=async()=>{try{studySources26=(await libRequest('getAll')).filter(x=>typeof x.text==='string'&&x.text.trim().length>=40);const old=$('deviceStudySource26').value;$('deviceStudySource26').replaceChildren(new Option('Kendi metnimi yapıştıracağım',''),...studySources26.map(x=>new Option(x.title,x.id)));$('deviceStudySource26').value=studySources26.some(x=>x.id===old)?old:'';studyStatus26(studySources26.length+' okunabilir yerel kaynak bulundu. Bir PDF veya ders notu seç.')}catch{studyStatus26('Kütüphane kaynakları açılamadı. Metni elle yapıştırabilirsin.')}};
 async function extractStudyPages26(file){
- if(!file) return [];
+ if(!file)return [];
  const pdfjs=await import('/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/pdf-worker-compat.mjs';
  const pdf=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
  const pages=[];let total=0;
@@ -84,40 +85,32 @@ async function extractStudyPages26(file){
 function setStudySource26(title,text,pageEntries=null){
  studyTitle26=String(title||'Kaynak').slice(0,150);studySelectedPage26=null;studySelectedText26='';
  const chunks=[];
- if(Array.isArray(pageEntries)&&pageEntries.length){
-  for(const entry of pageEntries)for(const part of D26.sourceChunks(entry.text,2600))chunks.push({text:part,page:entry.page});
- }else for(const part of D26.sourceChunks(text))chunks.push({text:part,page:null});
+ if(Array.isArray(pageEntries)&&pageEntries.length){for(const entry of pageEntries)for(const part of D26.sourceChunks(entry.text,2600))chunks.push({text:part,page:entry.page})}
+ else for(const part of D26.sourceChunks(text))chunks.push({text:part,page:null});
  studyChunks26=chunks;
  $('deviceStudyChunk26').replaceChildren(...chunks.map((c,i)=>new Option((c.page?'PDF s. '+c.page:'Bölüm')+' '+(i+1)+' / '+chunks.length+' · '+c.text.length+' karakter',String(i))));
  $('deviceStudyChunk26').disabled=!chunks.length;$('deviceStudyChunk26').value=chunks.length?'0':'';
- $('deviceStudyText26').value=chunks[0]?.text||'';
- studySelectedPage26=chunks[0]?.page??null;studySelectedText26=chunks[0]?.text||'';
+ $('deviceStudyText26').value=chunks[0]?.text||'';studySelectedPage26=chunks[0]?.page??null;studySelectedText26=chunks[0]?.text||'';
  clearStudyResult26();studyStatus26(chunks.length?'Kaynak '+chunks.length+' parçaya bölündü. PDF sayfa numarası korunur; bir bölüm seç.':'Kaynakta çıkarılmış okunabilir metin yok.');syncStudyControls26();
 }
 $('deviceStudySources26').onclick=async()=>{
- try{
-  studySources26=(await libRequest('getAll')).filter(x=>typeof x.text==='string'&&x.text.trim().length>=40);
-  const old=$('deviceStudySource26').value;
-  $('deviceStudySource26').replaceChildren(new Option('Kendi metnimi yapıştıracağım',''),...studySources26.map(x=>new Option(x.title,x.id)));
-  $('deviceStudySource26').value=studySources26.some(x=>x.id===old)?old:'';
-  studyStatus26(studySources26.length+' okunabilir yerel kaynak bulundu. PDF seçildiğinde sayfalar özgün numaralarıyla çıkarılır.');
- }catch{studyStatus26('Kütüphane kaynakları açılamadı. Metni elle yapıştırabilirsin.')}
+ try{studySources26=(await libRequest('getAll')).filter(x=>typeof x.text==='string'&&x.text.trim().length>=40);const old=$('deviceStudySource26').value;
+ $('deviceStudySource26').replaceChildren(new Option('Kendi metnimi yapıştıracağım',''),...studySources26.map(x=>new Option(x.title,x.id)));
+ $('deviceStudySource26').value=studySources26.some(x=>x.id===old)?old:'';studyStatus26(studySources26.length+' okunabilir yerel kaynak bulundu. PDF seçildiğinde sayfalar özgün numaralarıyla çıkarılır.')}
+ catch{studyStatus26('Kütüphane kaynakları açılamadı. Metni elle yapıştırabilirsin.')}
 };
 $('deviceStudySource26').onchange=async e=>{
  const source=studySources26.find(x=>x.id===e.target.value);
  if(!source){studyTitle26='Kişisel kaynak';studyChunks26=[];studySelectedPage26=null;studySelectedText26='';$('deviceStudyChunk26').replaceChildren(new Option('—',''));$('deviceStudyChunk26').disabled=true;$('deviceStudyText26').value='';clearStudyResult26();syncStudyControls26();return}
  try{
   if(source.file&&(source.file.type==='application/pdf'||/\.pdf$/i.test(source.filename||source.file.name||''))){
-   const pages=await extractStudyPages26(source.file);
-   if(pages.length){setStudySource26(source.title,pages.map(x=>x.text).join('\n'),pages);return}
+   const pages=await extractStudyPages26(source.file);if(pages.length){setStudySource26(source.title,pages.map(x=>x.text).join('\n'),pages);return}
   }
   setStudySource26(source.title,source.text);
  }catch(error){studyStatus26('PDF sayfaları çıkarılamadı: '+String(error.message||error).slice(0,180));setStudySource26(source.title,source.text)}
 };
 $('deviceStudyChunk26').onchange=e=>{
- const chunk=studyChunks26[Number(e.target.value)];
- $('deviceStudyText26').value=chunk?.text||'';studySelectedPage26=chunk?.page??null;studySelectedText26=chunk?.text||'';
- clearStudyResult26();syncStudyControls26();
+ const chunk=studyChunks26[Number(e.target.value)];$('deviceStudyText26').value=chunk?.text||'';studySelectedPage26=chunk?.page??null;studySelectedText26=chunk?.text||'';clearStudyResult26();syncStudyControls26();
 };
 $('deviceStudyAtlas26').onclick=()=>{
  if(!reading18?.rendered||!reading18.text.trim())return studyStatus26('Atlas’ta okunabilir bir PDF sayfası aç; metin bu cihazda bulunmalıdır.');
@@ -127,11 +120,59 @@ $('deviceStudyText26').oninput=()=>{
  if(studySelectedPage26!==null&&$('deviceStudyText26').value!==studySelectedText26){studySelectedPage26=null;studySelectedText26='';studyStatus26('Metin düzenlendi. Sayfa bağlantısı kaldırıldı; içerik kaynak metni olarak işlenecek.')}
  clearStudyResult26();syncStudyControls26();
 };
-function syncStudyControls26(){if(!$('deviceStudyGenerate26'))return;let locked=!!deviceOp26||deviceBusyVoice26();$('deviceStudyGenerate26').disabled=locked||!deviceIsReady26()||$('deviceStudyText26').value.trim().length<40;$('deviceStudySource26').disabled=locked;$('deviceStudySources26').disabled=locked;$('deviceStudyAtlas26').disabled=locked;$('deviceStudyChunk26').disabled=locked||!studyChunks26.length;$('deviceStudyText26').readOnly=locked}
+function syncStudyControls26(){if(!$('deviceStudyGenerate26'))return;let locked=!!deviceOp26||deviceBusyVoice26();$('deviceStudyGenerate26').disabled=locked||!deviceIsReady26()||$('deviceStudyText26').value.trim().length<40;$('deviceStudyExam26').disabled=locked||!deviceIsReady26()||$('deviceStudyText26').value.trim().length<80;$('deviceStudySource26').disabled=locked;$('deviceStudySources26').disabled=locked;$('deviceStudyAtlas26').disabled=locked;$('deviceStudyChunk26').disabled=locked||!studyChunks26.length;$('deviceStudyText26').readOnly=locked}
 function renderStudy26(){const r=studyResult26;if(!r)return;const wrap=$('deviceStudyOutput26');wrap.replaceChildren(el('h3','','Özet taslağı · '+r.title),...r.summary.map(s=>{let row=el('div','device-study-output26');row.append(el('b','',s.text),el('small','muted','Kaynak '+s.sourceId+(s.page?' · PDF s. '+s.page:'')+': '+s.evidence));return row}),el('h3','','Çalışma sorusu taslağı'),...r.questions.map(q=>{let row=el('div','device-study-output26'),btn=el('button','btn','Kontrol ettim · karta ekle');row.append(el('b','',q.text),el('small','muted','Kaynak cevabı · '+q.sourceId+(q.page?' · PDF s. '+q.page:'')+': '+q.evidence));btn.onclick=()=>{const card=BILVIONViva.canonical({question:q.text,answer:q.evidence,evidence:q.evidence,topic:r.title,source:r.title,kind:'custom'});if(card&&queueWeak19(card)){btn.disabled=true;btn.textContent='Kart kaydedildi';toast('Tekrar kartı oluşturuldu.')}};row.append(btn);return row}));$('deviceStudyExport26').disabled=false}
 async function generateStudy26(){if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26())return;let prepared;try{prepared=studySelectedPage26!==null&&$('deviceStudyText26').value===studySelectedText26?D26.studyBuildPages([{page:studySelectedPage26,text:studySelectedText26}],studyTitle26):D26.studyBuild($('deviceStudyText26').value,studyTitle26)}catch(e){return studyStatus26(e.message)}const job=++deviceJob26;deviceOp26='study';deviceProgress26=0;clearStudyResult26();studyStatus26('Yerel model kaynak taslağını üretiyor.');deviceText26='Cihaz içi kaynak atölyesi çalışıyor…';paintDevice26();syncStudyControls26();
  try{let res=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);if(job!==deviceJob26)return;studyResult26=D26.studyValidate(res,prepared);renderStudy26();studyStatus26('Cihaz içi taslak hazır. Her maddeyi gösterilen kaynak cümlesiyle karşılaştır.');deviceText26='Cihaz içi kaynak üretimi tamamlandı.'}catch(e){if(job===deviceJob26)studyStatus26('Yerel taslak üretilemedi: '+String(e.message||e).slice(0,240))}finally{if(job===deviceJob26){deviceOp26='';paintDevice26();syncStudyControls26()}}}
-$('deviceStudyGenerate26').onclick=generateStudy26;$('deviceStudyExport26').onclick=()=>{let r=studyResult26;if(!r)return;let lines=['# BILVION · Cihaz içi çalışma taslağı',r.title,'Model: '+r.model,'Öğrenme amaçlı taslak; kaynakla kontrol et.','','## Özet',...r.summary.flatMap(x=>['- '+x.text,'  Kaynak: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence]),'','## Sorular',...r.questions.flatMap(x=>['- '+x.text,'  Kaynak cevabı: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence])];download('bilvion-yerel-kaynak-'+day()+'.md',lines.join('\n'),'text/markdown;charset=utf-8')};
+
+function renderStudyExam26(){
+ const q=studyExamResult26;if(!q)return;const wrap=$('deviceStudyOutput26'),card=el('section','device-study-output26'),heading=el('h3','','Klinik soru · Kaynak temelli');
+ card.append(heading,el('b','',q.question));
+ const options=el('ol','device-study-exam-options26');
+ for(const option of q.options){const li=el('li','',option);if(option===q.correctAnswer)li.dataset.correct='true';options.append(li)}
+ card.append(options,el('p','muted','Doğru cevap: '+q.correctAnswer),el('p','',q.explanation),el('small','muted','Kanıt · '+q.sourceId+(q.page?' · PDF s. '+q.page:'')+': '+q.evidence));
+ const add=el('button','btn primary','Soru bankasına ekle');add.onclick=()=>{if(typeof addQuestion4!=='function'||typeof save4!=='function'||typeof renderBank4!=='function'){studyStatus26('Soru bankası şu anda kullanılamıyor. Soru çıktısı korunuyor.');return}const ok=addQuestion4({topic:q.title||studyTitle26,question:q.question,answer:q.correctAnswer,options:q.options,evidence:q.evidence,source:q.title||studyTitle26});if(ok){save4();renderBank4();add.disabled=true;add.textContent='Bankaya eklendi';toast('Kaynak temelli klinik soru bankaya eklendi.')}else studyStatus26('Soru eklenemedi; aynı soru zaten bulunuyor veya banka sınırına ulaşıldı.')};card.append(add);
+ wrap.append(card);$('deviceStudyExam26').disabled=true;
+}
+async function generateStudyExam26(){
+ if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26())return;
+ let prepared;try{const value=$('deviceStudyText26').value,pages=studySelectedPage26!==null&&value===studySelectedText26?[{page:studySelectedPage26,text:studySelectedText26}]:null;prepared=D26.studyBuildExam(value,studyTitle26,pages)}catch(e){return studyStatus26(e.message)}
+ const job=++deviceJob26;deviceOp26='study';deviceProgress26=0;clearStudyResult26();studyStatus26('Kaynak temelli klinik soru hazırlanıyor…');deviceText26='Cihaz içi klinik soru üretimi çalışıyor…';paintDevice26();syncStudyControls26();
+ try{const res=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);if(job!==deviceJob26)return;studyExamResult26=D26.studyValidateExam(res,prepared);renderStudyExam26();studyStatus26('Klinik soru hazır. Doğru cevabı ve kanıtı kaynaktan kontrol et.');deviceText26='Kaynak temelli klinik soru üretimi tamamlandı.'}
+ catch(e){if(job===deviceJob26)studyStatus26('Klinik soru üretilemedi: '+String(e.message||e).slice(0,220))}
+ finally{if(job===deviceJob26){deviceOp26='';paintDevice26();syncStudyControls26()}}
+}
+$('deviceStudyGenerate26').onclick=generateStudy26;$('deviceStudyExam26').onclick=generateStudyExam26;$('deviceStudyExport26').onclick=()=>{let r=studyResult26||{title:studyTitle26,model:'',summary:[],questions:[]};if(!studyResult26&&!studyExamResult26)return;let lines=['# BILVION · Cihaz içi çalışma taslağı',r.title,'Model: '+r.model,'Öğrenme amaçlı taslak; kaynakla kontrol et.','','## Özet',...r.summary.flatMap(x=>['- '+x.text,'  Kaynak: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence]),'','## Sorular',...r.questions.flatMap(x=>['- '+x.text,'  Kaynak cevabı: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence])];if(studyExamResult26){const q=studyExamResult26;lines.push('','## Klinik soru',q.question,...q.options.map((o,i)=>(i+1)+'. '+o),'Doğru cevap: '+q.correctAnswer,'Açıklama: '+q.explanation,'Kanıt: '+(q.page?'PDF s. '+q.page+' · ':'')+q.evidence)}download('bilvion-yerel-kaynak-'+day()+'.md',lines.join('\n'),'text/markdown;charset=utf-8')};
+
+function syncBookletLocalAI26(){const b=$('bookletLocalAI26');if(b)b.disabled=!deviceIsReady26()||!!deviceOp26||deviceBusyVoice26()||!!bookletReading8;const s=$('bookletLocalAIStatus26');if(s&&!deviceOp26)s.textContent=deviceIsReady26()?'Yerel model hazır · En fazla 5 kaynak bölümü işlenir. Kaynak metni cihazından çıkmaz.':'Önce Cihaz İçi AI bölümünden WebGPU modelini yükle ve yerel testi tamamla.'}
+async function generateBookletLocalAI26(){
+ const button=$('bookletLocalAI26');if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26()||bookletReading8)return;
+ const title=$('bookletTitle7').value.trim()||'Yerel AI çalışma kitapçığı';
+ let pages=Array.isArray(bookletPages8)&&bookletPages8.length?bookletPages8.map(p=>({...p})): [{source:title,page:null,text:$('bookletText7').value.trim()}];
+ if(!pages.some(p=>String(p.text||'').trim().length>=40))return toast('Önce okunabilir bir PDF/TXT kaynağı yükle.');
+ let chunks;try{chunks=D26.studyChunkPages(pages.map(p=>({source:String(p.source||title),page:Number.isInteger(p.page)?p.page:null,text:String(p.text||'')})))}catch(e){return toast(e.message)}
+ if(!chunks.length)return toast('Kaynakta yeterli metin bulunamadı.');
+ const prior=button.textContent,job=++deviceJob26;deviceOp26='booklet';deviceProgress26=0;deviceText26='Kitapçık için kaynak bölümleri hazırlanıyor…';button.disabled=true;button.textContent='Kitapçık hazırlanıyor…';paintDevice26();syncDeviceControls26();
+ try{
+  const results=[];
+  for(let i=0;i<chunks.length;i++){
+   if(job!==deviceJob26)throw Error('İşlem durduruldu.');
+   const page=chunks[i],prepared=Number.isInteger(page.page)?D26.studyBuildPages([{page:page.page,text:page.text}],page.source):D26.studyBuild(page.text,page.source);
+   deviceText26='Yerel AI kitapçık bölümü '+(i+1)+' / '+chunks.length+' hazırlanıyor…';deviceProgress26=i/chunks.length;const status=$('bookletLocalAIStatus26');if(status)status.textContent=deviceText26;paintDevice26();
+   const response=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);
+   if(job!==deviceJob26)throw Error('İşlem durduruldu.');
+   results.push(D26.studyValidate(response,prepared));
+  }
+  const sections=D26.studyToBookletSections(results),engine=await engine8();
+  const basePages=chunks.map(p=>({source:p.source||title,page:Number.isInteger(p.page)?p.page:null,text:p.text}));
+  const base=engine.generateBooklet(basePages,{title,summaryCount:8,questionCount:8,format:'open',optionCount:4});
+  if(job!==deviceJob26)return;
+  booklet7={...base,id:uid(),...sections,ai:true,aiMode:'on-device',aiSections:results.length,sourceCitations:true};
+  renderBooklet8();deviceText26='Yerel AI kitapçığı hazır. Kaynak sayfalarını ve her maddeyi orijinal PDF ile karşılaştır.';const status=$('bookletLocalAIStatus26');if(status)status.textContent='Kitapçık hazır · '+sections.summary.length+' özet, '+sections.questions.length+' soru. Kaynaklarla doğrula.';toast(sections.questions.length+' kaynaklı soru ve '+sections.summary.length+' özet maddesi kitapçığa eklendi.');
+ }catch(e){if(job===deviceJob26){deviceText26='Yerel kitapçık üretilemedi: '+String(e.message||e).slice(0,220);const status=$('bookletLocalAIStatus26');if(status)status.textContent=deviceText26;studyStatus26(deviceText26)}}
+ finally{if(job===deviceJob26){deviceOp26='';button.textContent=prior;paintDevice26();syncDeviceControls26();syncBookletLocalAI26()}}
+}
+$('bookletLocalAI26').onclick=generateBookletLocalAI26;
 syncStudyControls26();
 
 paintDevice26();

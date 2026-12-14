@@ -129,6 +129,44 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 
 
 ### TUS preparation center — calendar and study loop
-- The 7–60 day route now schedules two daily study blocks and cycles through unfinished subjects, converting subsequent exposures into spaced revision.
+- The 7–60 day route schedules two daily study blocks and cycles through unfinished subjects, converting subsequent exposures into spaced revision.
 - The preview can transfer non-conflicting blocks into the existing study calendar; collisions and capacity limits are skipped rather than overwriting existing work.
 - The learner can log Basic and Clinical Sciences practice results separately. Net figures are clearly labeled as a local practice estimate, not an official ÖSYM score.
+
+- Added separate 100-question TUS Basic Sciences and Clinical Sciences presets to the existing immersive exam hall. The user must set the exam duration and current rules from the applicable ÖSYM guide; the preset does not claim an official duration.
+
+
+### TUS original question practice — first content set
+- Added 15 original five-option practice questions split between Basic and Clinical Sciences, with topic and difficulty filters.
+- Answers reveal explanations and a source-topic label only after selection.
+- Incorrect questions are saved to a device-local wrong-answer list and can be filtered for another practice round.
+- The question bank is explicitly labeled as original educational material, not official ÖSYM questions. Medical explanations should be reviewed against current references.
+
+
+### TUS question practice — initial bank
+- Added 30 original five-option questions: 13 in Basic Sciences and 17 in Clinical Sciences.
+- Added section, subject and difficulty filters; immediate answer feedback; mechanism-based explanations; a device-local wrong-answer list; and practice accuracy tracking.
+- This is a starter set to validate the workflow, not a full TUS bank or a substitute for current textbooks, guidelines or official exam materials.
+
+
+### TUS spaced repetition — incremental learning loop
+- Added a review scheduler with four learner recall grades (Again, Hard, Good, Easy), configurable ease factor, interval progression, and due dates.
+- Learners rate recall after seeing the explanation; the question is scheduled independently of whether the selected answer was correct.
+- Added a due-review filter and a count of questions awaiting review. Review state remains local to the device.
+- The scheduler is a lightweight SM-2-inspired study aid, not a validated clinical learning-outcome measure.
+
+- Expanded the starter bank to 30 questions across anatomy, histology, embryology, physiology, biochemistry, microbiology, pathology, pharmacology, immunology, genetics, public health, biostatistics and core clinical specialties.
+
+- Added a user-triggered JSON export for local question attempts, wrong-question IDs and spaced-repetition schedule so device-local study progress can be backed up.
+
+
+### Timed TUS mock exam — initial simulation
+- Added a timed exam mode with 10/20/30 question presets, mixed/basic/clinical selection, countdown timer, question palette, previous/next navigation, answer selection and mark-for-review state.
+- Submission shows correct/wrong/blank counts, a percentage score, topic-level performance and per-question explanations; wrong answers do not subtract from correct answers.
+- Exam history is saved locally and can be exported as JSON.
+- The current bank has 30 original questions, so this is a 30-question maximum starter simulation, not a 100-question full-length TUS exam or an official ÖSYM score.
+
+### TUS bank expansion — 45 original questions
+- Added 15 additional clinical questions covering cardiology, endocrine emergencies, nephrology, infectious diseases, obstetrics, surgery, hematology, pulmonology, neurology, pediatrics and emergency medicine.
+- Updated the mock exam presets to 10/20/30/40/45, with a 45-question maximum for the mixed bank; section-specific exams remain limited by available questions.
+- Added tests for the expanded bank and representative new answer keys. Content remains educational starter material requiring ongoing faculty/reference review.
