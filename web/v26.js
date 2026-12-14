@@ -3,7 +3,7 @@
 // only sends the minimal, source-grounded prompt. No API credential is ever sent to it.
 const D26=BILVIONDeviceAI;
 let deviceWorker26=null,devicePending26=null,deviceLoaded26='',deviceVerified26=false,deviceOp26='',deviceJob26=0,deviceGpu26=null,deviceProgress26=0,deviceText26='Model ancak açık onayınla yüklenir. Yüklendiğinde küçük bir yerel üretim testi yapılır.';
-let studySources26=[],studyChunks26=[],studyTitle26='Kişisel kaynak',studyResult26=null,studySelectedPage26=null,studySelectedText26='';
+let studySources26=[],studyChunks26=[],studyTitle26='Kişisel kaynak',studyResult26=null,studySelectedPage26=null,studySelectedText26='',studyExamResult26=null;
 const deviceIsReady26=()=>!!(deviceWorker26&&deviceLoaded26&&deviceVerified26);
 function deviceSupported26(){return !!(navigator.gpu?.requestAdapter&&typeof Worker==='function')}
 function deviceBusyVoice26(){return voiceBusy23||voiceListening23||voiceRecordPending23||voiceRecorder23?.state==='recording'||!!voiceClip23}
@@ -64,7 +64,7 @@ $('voiceCloud26').onclick=()=>{if(!v23.active||v23.active.review||!aiReady23||de
 $('voiceDevice26').onclick=()=>{if(!v23.active||v23.active.review||!deviceIsReady26()||deviceBusyVoice26())return;let next=voiceCopy23();next.active.engine='device';if(saveVoice23(next)){voiceError23('Cihaz içi AI etkin. Bu andan sonraki metin çıkarımı OpenAI’ye gönderilmeyecek.');renderVoice23();paintDevice26()}};
 // Source workshop: always uses the same local worker; no cloud path and no automatic card writes.
 function studyStatus26(s){$('deviceStudyStatus26').textContent=s}
-function clearStudyResult26(){studyResult26=null;$('deviceStudyExport26').disabled=true;$('deviceStudyOutput26').replaceChildren()}
+function clearStudyResult26(){studyResult26=null;studyExamResult26=null;$('deviceStudyExam26').disabled=true;$('deviceStudyExport26').disabled=true;$('deviceStudyOutput26').replaceChildren()}
 $('deviceStudySources26').onclick=async()=>{try{studySources26=(await libRequest('getAll')).filter(x=>typeof x.text==='string'&&x.text.trim().length>=40);const old=$('deviceStudySource26').value;$('deviceStudySource26').replaceChildren(new Option('Kendi metnimi yapıştıracağım',''),...studySources26.map(x=>new Option(x.title,x.id)));$('deviceStudySource26').value=studySources26.some(x=>x.id===old)?old:'';studyStatus26(studySources26.length+' okunabilir yerel kaynak bulundu. Bir PDF veya ders notu seç.')}catch{studyStatus26('Kütüphane kaynakları açılamadı. Metni elle yapıştırabilirsin.')}};
 async function extractStudyPages26(file){
  if(!file)return [];
@@ -119,11 +119,28 @@ $('deviceStudyText26').oninput=()=>{
  if(studySelectedPage26!==null&&$('deviceStudyText26').value!==studySelectedText26){studySelectedPage26=null;studySelectedText26='';studyStatus26('Metin düzenlendi. Sayfa bağlantısı kaldırıldı; içerik kaynak metni olarak işlenecek.')}
  clearStudyResult26();syncStudyControls26();
 };
-function syncStudyControls26(){if(!$('deviceStudyGenerate26'))return;let locked=!!deviceOp26||deviceBusyVoice26();$('deviceStudyGenerate26').disabled=locked||!deviceIsReady26()||$('deviceStudyText26').value.trim().length<40;$('deviceStudySource26').disabled=locked;$('deviceStudySources26').disabled=locked;$('deviceStudyAtlas26').disabled=locked;$('deviceStudyChunk26').disabled=locked||!studyChunks26.length;$('deviceStudyText26').readOnly=locked}
+function syncStudyControls26(){if(!$('deviceStudyGenerate26'))return;let locked=!!deviceOp26||deviceBusyVoice26();$('deviceStudyGenerate26').disabled=locked||!deviceIsReady26()||$('deviceStudyText26').value.trim().length<40;$('deviceStudyExam26').disabled=locked||!deviceIsReady26()||$('deviceStudyText26').value.trim().length<80;$('deviceStudySource26').disabled=locked;$('deviceStudySources26').disabled=locked;$('deviceStudyAtlas26').disabled=locked;$('deviceStudyChunk26').disabled=locked||!studyChunks26.length;$('deviceStudyText26').readOnly=locked}
 function renderStudy26(){const r=studyResult26;if(!r)return;const wrap=$('deviceStudyOutput26');wrap.replaceChildren(el('h3','','Özet taslağı · '+r.title),...r.summary.map(s=>{let row=el('div','device-study-output26');row.append(el('b','',s.text),el('small','muted','Kaynak '+s.sourceId+(s.page?' · PDF s. '+s.page:'')+': '+s.evidence));return row}),el('h3','','Çalışma sorusu taslağı'),...r.questions.map(q=>{let row=el('div','device-study-output26'),btn=el('button','btn','Kontrol ettim · karta ekle');row.append(el('b','',q.text),el('small','muted','Kaynak cevabı · '+q.sourceId+(q.page?' · PDF s. '+q.page:'')+': '+q.evidence));btn.onclick=()=>{const card=BILVIONViva.canonical({question:q.text,answer:q.evidence,evidence:q.evidence,topic:r.title,source:r.title,kind:'custom'});if(card&&queueWeak19(card)){btn.disabled=true;btn.textContent='Kart kaydedildi';toast('Tekrar kartı oluşturuldu.')}};row.append(btn);return row}));$('deviceStudyExport26').disabled=false}
 async function generateStudy26(){if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26())return;let prepared;try{prepared=studySelectedPage26!==null&&$('deviceStudyText26').value===studySelectedText26?D26.studyBuildPages([{page:studySelectedPage26,text:studySelectedText26}],studyTitle26):D26.studyBuild($('deviceStudyText26').value,studyTitle26)}catch(e){return studyStatus26(e.message)}const job=++deviceJob26;deviceOp26='study';deviceProgress26=0;clearStudyResult26();studyStatus26('Yerel model kaynak taslağını üretiyor.');deviceText26='Cihaz içi kaynak atölyesi çalışıyor…';paintDevice26();syncStudyControls26();
  try{let res=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);if(job!==deviceJob26)return;studyResult26=D26.studyValidate(res,prepared);renderStudy26();studyStatus26('Cihaz içi taslak hazır. Her maddeyi gösterilen kaynak cümlesiyle karşılaştır.');deviceText26='Cihaz içi kaynak üretimi tamamlandı.'}catch(e){if(job===deviceJob26)studyStatus26('Yerel taslak üretilemedi: '+String(e.message||e).slice(0,240))}finally{if(job===deviceJob26){deviceOp26='';paintDevice26();syncStudyControls26()}}}
-$('deviceStudyGenerate26').onclick=generateStudy26;$('deviceStudyExport26').onclick=()=>{let r=studyResult26;if(!r)return;let lines=['# BILVION · Cihaz içi çalışma taslağı',r.title,'Model: '+r.model,'Öğrenme amaçlı taslak; kaynakla kontrol et.','','## Özet',...r.summary.flatMap(x=>['- '+x.text,'  Kaynak: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence]),'','## Sorular',...r.questions.flatMap(x=>['- '+x.text,'  Kaynak cevabı: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence])];download('bilvion-yerel-kaynak-'+day()+'.md',lines.join('\n'),'text/markdown;charset=utf-8')};
+
+function renderStudyExam26(){
+ const q=studyExamResult26;if(!q)return;const wrap=$('deviceStudyOutput26'),card=el('section','device-study-output26'),heading=el('h3','','Klinik soru · Kaynak temelli');
+ card.append(heading,el('b','',q.question));
+ const options=el('ol','device-study-exam-options26');
+ for(const option of q.options){const li=el('li','',option);if(option===q.correctAnswer)li.dataset.correct='true';options.append(li)}
+ card.append(options,el('p','muted','Doğru cevap: '+q.correctAnswer),el('p','',q.explanation),el('small','muted','Kanıt · '+q.sourceId+(q.page?' · PDF s. '+q.page:'')+': '+q.evidence));
+ wrap.append(card);$('deviceStudyExam26').disabled=true;
+}
+async function generateStudyExam26(){
+ if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26())return;
+ let prepared;try{const value=$('deviceStudyText26').value;prepared=studySelectedPage26!==null&&value===studySelectedText26?D26.studyBuildPages([{page:studySelectedPage26,text:studySelectedText26}],studyTitle26):D26.studyBuild(value,studyTitle26);prepared=D26.studyBuildExam(value,studyTitle26);if(studySelectedPage26!==null&&value===studySelectedText26)prepared=D26.studyBuildExam(value,studyTitle26); }catch(e){return studyStatus26(e.message)}
+ const job=++deviceJob26;deviceOp26='study';deviceProgress26=0;studyExamResult26=null;studyStatus26('Kaynak temelli klinik soru hazırlanıyor…');deviceText26='Cihaz içi klinik soru üretimi çalışıyor…';paintDevice26();syncStudyControls26();
+ try{const res=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);if(job!==deviceJob26)return;studyExamResult26=D26.studyValidateExam(res,prepared);renderStudyExam26();studyStatus26('Klinik soru hazır. Doğru cevabı ve kanıtı kaynaktan kontrol et.');deviceText26='Kaynak temelli klinik soru üretimi tamamlandı.'}
+ catch(e){if(job===deviceJob26)studyStatus26('Klinik soru üretilemedi: '+String(e.message||e).slice(0,220))}
+ finally{if(job===deviceJob26){deviceOp26='';paintDevice26();syncStudyControls26()}}
+}
+$('deviceStudyGenerate26').onclick=generateStudy26;$('deviceStudyExam26').onclick=generateStudyExam26;$('deviceStudyExport26').onclick=()=>{let r=studyResult26;if(!r&&!studyExamResult26)return;let lines=['# BILVION · Cihaz içi çalışma taslağı',r.title,'Model: '+r.model,'Öğrenme amaçlı taslak; kaynakla kontrol et.','','## Özet',...r.summary.flatMap(x=>['- '+x.text,'  Kaynak: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence]),'','## Sorular',...r.questions.flatMap(x=>['- '+x.text,'  Kaynak cevabı: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence])];if(studyExamResult26){const q=studyExamResult26;lines.push('','## Klinik soru',q.question,...q.options.map((o,i)=>(i+1)+'. '+o),'Doğru cevap: '+q.correctAnswer,'Açıklama: '+q.explanation,'Kanıt: '+(q.page?'PDF s. '+q.page+' · ':'')+q.evidence)}download('bilvion-yerel-kaynak-'+day()+'.md',lines.join('\n'),'text/markdown;charset=utf-8')};
 syncStudyControls26();
 
 paintDevice26();
