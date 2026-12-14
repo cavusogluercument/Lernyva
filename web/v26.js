@@ -130,6 +130,7 @@ function renderStudyExam26(){
  const options=el('ol','device-study-exam-options26');
  for(const option of q.options){const li=el('li','',option);if(option===q.correctAnswer)li.dataset.correct='true';options.append(li)}
  card.append(options,el('p','muted','Doğru cevap: '+q.correctAnswer),el('p','',q.explanation),el('small','muted','Kanıt · '+q.sourceId+(q.page?' · PDF s. '+q.page:'')+': '+q.evidence));
+ const add=el('button','btn primary','Soru bankasına ekle');add.onclick=()=>{if(typeof addQuestion4!=='function'||typeof save4!=='function'||typeof renderBank4!=='function'){studyStatus26('Soru bankası şu anda kullanılamıyor. Soru çıktısı korunuyor.');return}const ok=addQuestion4({topic:q.title||studyTitle26,question:q.question,answer:q.correctAnswer,options:q.options,evidence:q.evidence,source:q.title||studyTitle26});if(ok){save4();renderBank4();add.disabled=true;add.textContent='Bankaya eklendi';toast('Kaynak temelli klinik soru bankaya eklendi.')}else studyStatus26('Soru eklenemedi; aynı soru zaten bulunuyor veya banka sınırına ulaşıldı.')};card.append(add);
  wrap.append(card);$('deviceStudyExam26').disabled=true;
 }
 async function generateStudyExam26(){
