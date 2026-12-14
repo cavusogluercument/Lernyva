@@ -23,7 +23,7 @@ function paintDevice26(){
  $('deviceStatus26').textContent=deviceText26;
  $('voiceDeviceOption26').disabled=!ready;updateVoiceSetup23();updateVoiceControls23();
 }
-function terminateDevice26(message,paint=true){if(deviceOp26==='study')studyStatus26('Cihaz içi kaynak üretimi durduruldu. Kaynak metnin korunuyor.');deviceJob26++;let pending=devicePending26;devicePending26=null;if(pending){clearTimeout(pending.timer);pending.reject(Error(message||'Cihaz içi işlem durduruldu.'))}try{deviceWorker26?.terminate()}catch{}deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;deviceOp26='';deviceProgress26=0;deviceText26=message||'Cihaz içi motor bellekten çıkarıldı. Önbellekteki model dosyaları korunuyor.';if(paint)paintDevice26()}
+function terminateDevice26(message,paint=true){if(deviceOp26==='study')studyStatus26('Cihaz içi kaynak üretimi durduruldu. Kaynak metnin korunuyor.');if(deviceOp26==='booklet'){const b=$('bookletLocalAI26'),s=$('bookletLocalAIStatus26');if(b)b.textContent='Cihaz içi AI ile kitapçık oluştur';if(s)s.textContent='İşlem durduruldu. Kaynak ve önceki kitapçık korundu.'}deviceJob26++;let pending=devicePending26;devicePending26=null;if(pending){clearTimeout(pending.timer);pending.reject(Error(message||'Cihaz içi işlem durduruldu.'))}try{deviceWorker26?.terminate()}catch{}deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;deviceOp26='';deviceProgress26=0;deviceText26=message||'Cihaz içi motor bellekten çıkarıldı. Önbellekteki model dosyaları korunuyor.';if(paint)paintDevice26()}
 function workerDevice26(){
  if(deviceWorker26)return deviceWorker26;if(typeof Worker!=='function')throw Error('Tarayıcı model işçisini desteklemiyor.');
  const worker=new Worker('/device-ai-worker.mjs',{type:'module'});deviceWorker26=worker;
