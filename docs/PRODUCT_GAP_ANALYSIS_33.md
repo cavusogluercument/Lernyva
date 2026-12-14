@@ -147,3 +147,10 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Added 15 original five-option questions: six in Basic Sciences and nine in Clinical Sciences.
 - Added section, subject and difficulty filters; immediate answer feedback; mechanism-based explanations; a device-local wrong-answer list; and practice accuracy tracking.
 - This is a starter set to validate the workflow, not a full TUS bank or a substitute for current textbooks, guidelines or official exam materials.
+
+
+### TUS spaced repetition — incremental learning loop
+- Added a review scheduler with four learner recall grades (Again, Hard, Good, Easy), configurable ease factor, interval progression, and due dates.
+- Learners rate recall after seeing the explanation; the question is scheduled independently of whether the selected answer was correct.
+- Added a due-review filter and a count of questions awaiting review. Review state remains local to the device.
+- The scheduler is a lightweight SM-2-inspired study aid, not a validated clinical learning-outcome measure.
