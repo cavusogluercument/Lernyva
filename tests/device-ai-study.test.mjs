@@ -34,3 +34,7 @@ assert.equal(pageResult.summary[0].page,4);assert.equal(pageResult.questions[0].
 assert.throws(()=>pageAI.studyBuildPages([]),/1–100 sayfa/);
 assert.throws(()=>pageAI.studyBuildPages([{page:0,text:'Geçersiz sayfa numarası yeterince uzun.'}]),/yeterli metin/);
 assert.throws(()=>pageAI.studyBuildPages([{page:1,text:'a'.repeat(8000)}]),/24 kaynak parçası/);
+
+const splitPage=pageAI.studyBuildPages([{page:4,text:'Surfaktan alveollerin yüzey gerilimini azaltır. Prematüre bebeklerde surfaktan eksikliği alveoler kollapsa yol açabilir.'},{page:9,text:'Solunum desteği klinik duruma göre planlanır. Uygun hastada surfaktan replasmanı değerlendirilir.'}],'Sayfa bölme');
+assert.deepEqual(Array.from(splitPage.sources,x=>x.page),[4,4,9,9]);
+assert.equal(splitPage.sources.length,4);
