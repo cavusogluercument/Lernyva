@@ -61,6 +61,26 @@ const BILVIONDeviceAI=(()=>{
  }
  function studyValidate(result,p){let raw;try{raw=JSON.parse(result?.text||'')}catch{throw Error('Yerel model yapılandırılmış çalışma taslağı üretmedi.');}const lookup=new Map(p.sources.map(x=>[x.id,x])),read=(arr,key)=>{if(!Array.isArray(arr)||arr.length<1||arr.length>3)throw Error('Yerel taslak biçimi doğrulanamadı.');return arr.map(x=>{const text=clean(x?.[key],350),source=lookup.get(x?.sourceId);if(!text||!source)throw Error('Yerel taslak kaynak doğrulamasından geçemedi.');return{text,evidence:source.text,sourceId:x.sourceId,page:Number.isInteger(source.page)?source.page:null}})};return{title:p.title,model:modelIds.includes(result.model)?result.model:'',summary:read(raw.summary,'text'),questions:read(raw.questions,'question')}}
 
+
+ function studyChunkPages(pages,{maxChunks=5,maxChars=1400,maxSegments=18}={}){
+  if(!Array.isArray(pages)||!pages.length)throw Error('Kitapçık için kaynak sayfaları gerekli.');
+  if(!Number.isInteger(maxChunks)||maxChunks<1||maxChunks>5||!Number.isInteger(maxChars)||maxChars<300||maxChars>2200||!Number.isInteger(maxSegments)||maxSegments<1||maxSegments>20)throw Error('Kitapçık bölüm sınırları geçersiz.');
+  const chunks=[];
+  for(const entry of pages){
+   const text=typeof entry?.text==='string'?entry.text:'',page=Number.isInteger(entry?.page)&&entry.page>0?entry.page:null,source=clean(entry?.source,150)||'Kaynak';
+   const parts=text.split(/(?<=[.!?;])\s+|\r?\n+/).flatMap(sentence=>sourceChunks(sentence,300)).filter(part=>part.length>=10);
+   let group=[],length=0;
+   const flush=()=>{const value=group.join(' ').trim();if(value.length>=40)chunks.push({source,page,text:value});group=[];length=0};
+   for(const part of parts){
+    if(group.length&&(group.length>=maxSegments||length+part.length+1>maxChars))flush();
+    group.push(part);length+=part.length+1;
+    if(chunks.length>=maxChunks)break;
+   }
+   if(chunks.length<maxChunks)flush();
+   if(chunks.length>=maxChunks)break;
+  }
+  return chunks.slice(0,maxChunks);
+ }
  function studyToBookletSections(results){
   if(!Array.isArray(results)||!results.length||results.length>5)throw Error('1–5 doğrulanmış yerel AI bölümü gerekli.');
   const extracts=[],questions=[],seen=new Set();
@@ -83,5 +103,5 @@ const BILVIONDeviceAI=(()=>{
   if(!extracts.length||!questions.length)throw Error('Kitapçık için kaynakla eşleşen özet ve soru üretilemedi.');
   return {extracts,summary:extracts.map(x=>x.text),questions};
  }
- return Object.freeze({models,modelIds,idFor,resolve,quotes,build,validate,sourceChunks,studyBuild,studyBuildExam,studyValidateExam,studyBuildPages,studyValidate,studyToBookletSections});
+ return Object.freeze({models,modelIds,idFor,resolve,quotes,build,validate,sourceChunks,studyBuild,studyBuildExam,studyValidateExam,studyBuildPages,studyValidate,studyChunkPages,studyToBookletSections});
 })();
