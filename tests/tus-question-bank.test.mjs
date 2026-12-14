@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const ctx={};vm.runInNewContext(readFileSync(new URL('../web/tus-question-bank.js',import.meta.url),'utf8'),ctx);
+const B=ctx.BILVIONTUSQUESTIONS;
+assert.equal(B.questions.length,15);
+assert.ok(B.questions.every(B.validate));
+assert.equal(B.list({section:'Temel Bilimler'}).length,6);
+assert.equal(B.list({section:'Klinik Bilimler'}).length,9);
+assert.equal(B.evaluate('tus-q001',2).correct,true);
+assert.equal(B.evaluate('tus-q001',1).correct,false);
+assert.throws(()=>B.evaluate('missing',1));
+console.log('PASS TUS original five-option question bank and answer validation');
