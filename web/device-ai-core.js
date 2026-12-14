@@ -35,7 +35,7 @@ const BILVIONDeviceAI=(()=>{
   for(const entry of pages){
    const page=Number(entry?.page),value=typeof entry?.text==='string'?entry.text.trim():'';
    if(!Number.isInteger(page)||page<1||page>10000||!value)continue;
-   for(const sentence of value.split(/(?<=[.!?;])\\s+|\\r?\\n+/)){
+   for(const sentence of value.split(/(?<=[.!?;])\s+|\r?\n+/)){
     for(const part of sourceChunks(sentence,300)){if(part.length>=10)sources.push({id:'S'+(sources.length+1),text:part,page});if(sources.length>24)throw Error('En fazla 24 kaynak parçası seç. Daha az sayfa veya daha kısa metin kullan.')}
    }
   }
