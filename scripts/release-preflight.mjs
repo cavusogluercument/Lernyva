@@ -37,6 +37,8 @@ export function inspectRelease(root=process.cwd()){
   const missingAssets=refs.filter(src=>!existsSync(join(root,'web',src.replace(/^\//,''))));
   check('assets:script-references',refs.length>0&&missingAssets.length===0,
     missingAssets.length?'missing: '+missingAssets.join(', '):refs.length+' local script references resolved');
+  check('mobile:responsive-layout',/name=["']viewport["']/i.test(html)&&/@media\\s*\\(max-width:/i.test(html),
+    'viewport metadata and mobile breakpoints are present');
 
   const migrationDir=join(root,'migrations');
   const migrations=existsSync(migrationDir)?readdirSync(migrationDir).filter(x=>/^\d{4}_.+\.sql$/.test(x)).sort():[];
