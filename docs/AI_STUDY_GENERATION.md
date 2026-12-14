@@ -22,3 +22,8 @@ The local study workshop can also generate one five-option clinical knowledge qu
 ## On-device AI booklet generation
 
 The booklet workspace includes a separate on-device AI action. It requires the already loaded and locally verified WebGPU model; it does not call the hosted AI endpoint. To bound latency and device memory, at most five source chunks of up to 1,400 characters, grouped to a maximum of 18 source segments each are processed sequentially. Each generated summary/question is mapped back to a validated source sentence and retains its original PDF page when available. The generated sections are merged into the existing booklet data model, preserving the existing editor, practice, PDF export, Markdown export, question-bank and flashcard workflows. If any chunk fails validation, the prior booklet remains unchanged. Scanned pages without extracted text still require OCR or manual transcription. The result is a study draft and must be checked against the original source.
+
+
+## Academic booklet contents and source chapters
+
+The booklet preview, Markdown export and A4 PDF now include a generated contents section. It lists the source summary, concept map, question bank, and answer/evidence section, then groups extracted summary items into source chapters. Original PDF page numbers are listed only when they were retained from the page-aware extraction pipeline; no estimated page numbers are invented. This is a navigational outline, not a claim that each source file is a complete textbook chapter.
