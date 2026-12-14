@@ -25,4 +25,25 @@ export function generateBooklet(pages,{title='Ders çalışma kitapçığı',sum
  }
  return {title:String(title||'Ders çalışma kitapçığı').trim().slice(0,120),summary:extracts.map(s=>s.text),extracts,map,questions,sourceLength:pages.reduce((n,p)=>n+String(p.text||'').length,0),sources:[...new Set(pages.map(p=>p.source||'Kaynak metin'))],created:Date.now(),requested:questionCount};
 }
+
+export function buildBookletContents(booklet){
+ const extracts=Array.isArray(booklet?.extracts)?booklet.extracts:(Array.isArray(booklet?.summary)?booklet.summary.map(text=>({text})):[]);
+ const groups=new Map();
+ for(const item of extracts){
+  const source=String(item.source||String(item.ref||'').split(' · s. ')[0]||booklet?.sources?.[0]||'Kaynak metin').trim();
+  const group=groups.get(source)||{source,count:0,pages:new Set()};
+  group.count++;
+  if(Number.isInteger(item.page)&&item.page>0)group.pages.add(item.page);
+  else {const match=String(item.ref||'').match(/(?:s\\.|sayfa)\\s*(\\d+)/i);if(match)group.pages.add(Number(match[1]))}
+  groups.set(source,group);
+ }
+ const chapters=[...groups.values()].map(g=>({source:g.source,count:g.count,pages:[...g.pages].sort((a,b)=>a-b)}));
+ const sections=[
+  {id:'summary',title:'Kaynak özeti',count:extracts.length},
+  {id:'concept-map',title:'Kavram haritası',count:Array.isArray(booklet?.map)?booklet.map.length:0},
+  {id:'questions',title:'Soru bankası',count:Array.isArray(booklet?.questions)?booklet.questions.length:0},
+  {id:'answers',title:'Cevap anahtarı ve kaynak kanıtları',count:Array.isArray(booklet?.questions)?booklet.questions.length:0}
+ ];
+ return {sections,chapters};
+}
 export const kindLabel={mcq:'Çoktan seçmeli',cloze:'Boşluk doldurma',truefalse:'Doğru / yanlış',open:'Kısa cevap',matching:'Eşleştirme',oral:'Sözlü prova',mechanism:'Mekanizma',clinical:'Klinik düşünme'};
