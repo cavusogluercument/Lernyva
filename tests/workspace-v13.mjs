@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {normalizeSearch,searchLocal,sanitizeDraft,sanitizeArchive,mergeMissing} from '../web/workspace-tools.mjs';
+assert.equal(normalizeSearch('Çalışma: İğne, ŞIŞE'),'calisma igne sise');
+let records=[{id:'a',type:'note',title:'Yenidoğan muayenesi',text:'Refleksler ve gelişim',meta:'Tıp'},{id:'b',type:'card',title:'Moro refleksi',text:'Yenidoğan muayenesi',meta:'Tıp'},{id:'c',type:'note',title:'Matematik',text:'Türev'}];
+assert.equal(searchLocal(records,'yenidogan muayenesi')[0].id,'a');
+assert.equal(searchLocal(records,'moro',{type:'note'}).length,0);
+assert.equal(searchLocal(records,'refleksler')[0].id,'a');
+let draft=sanitizeDraft({title:'PDF',text:'Örnek kaynak',pages:[{source:'Ders.pdf',page:4,text:'Kaynak cümle',edited:true}],layout:'exam',format:'oral',options:5,questionCount:25,summaryCount:12});
+assert.equal(draft.pages[0].page,4);assert.equal(draft.options,5);assert.equal(draft.format,'oral');
+assert.throws(()=>sanitizeDraft({pages:Array(501).fill({text:'a'})}));
+const raw={format:'bilvion-portable-workspace-v1',core:{format:'bilvion-focus-backup-v1'},resources:[{id:'a',title:'Ders',topic:'Tıp',text:'Kaynak',fileType:'application/pdf',fileBase64:'JVBERi0xLjQ='}],chapters:[{id:'c',title:'Bölüm',source:'Ders.pdf',first:4,last:4,pages:[{source:'Ders.pdf',page:4,text:'Kaynak'}]}],booklets:[],draft};
+let p=sanitizeArchive(raw);assert.equal(p.chapters[0].pages[0].page,4);assert.equal(p.resources[0].fileType,'application/pdf');
+assert.deepEqual(mergeMissing([{id:'a'}],[{id:'a'},{id:'b'},{id:'b'}]),[{id:'b'}]);
+assert.throws(()=>sanitizeArchive({...raw,resources:[{...raw.resources[0],fileBase64:'not!base64'}]}));
+console.log('PASS Turkish search normalization, rank and filters, draft page preservation, portable archive validation, duplicate-safe merge');

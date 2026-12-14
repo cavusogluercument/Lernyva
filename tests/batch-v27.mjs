@@ -1,0 +1,12 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+const B=vm.runInNewContext(fs.readFileSync('web/batch-core.js','utf8')+'\nBILVIONBatch',{crypto:webcrypto});
+const file=(name,body)=>({name,size:Buffer.byteLength(body),arrayBuffer:async()=>new TextEncoder().encode(body).buffer,text:async()=>body});
+const a=file('chapter1.pdf','same content'),b=file('renamed.pdf','same content'),c=file('chapter1.pdf','different content'),d=file('new.txt','hello');
+let existing=[{id:'legacy',filename:'chapter1.pdf',file:a,created:1}];
+let p=await B.plan([b,c,d,file('bad.zip','hello'),{name:'big.pdf',size:26*1024*1024,arrayBuffer:async()=>new ArrayBuffer(0)}],existing);assert.equal(p.accepted,2);assert.equal(p.rows[0].status,'duplicate');assert.equal(p.rows[1].status,'ready');assert.equal(p.rows[2].status,'ready');assert.equal(p.rows[3].status,'skip');assert.equal(p.rows[4].status,'skip');
+p=await B.plan([a,b,c],[]);assert.equal(p.accepted,2);assert.equal(p.rows[1].status,'duplicate');assert.ok(B.validHash(p.rows[0].hash));
+let calls=0;p=await B.plan([a,b],[],{cancel:()=>calls>0,digest:async f=>{calls++;return B.digest(f)}});assert.equal(p.cancelled,true);assert.equal(p.accepted,0);
+p=await B.plan([d],Array.from({length:500},(_,i)=>({id:String(i),created:i})));assert.equal(p.accepted,0);assert.match(p.rows[0].reason,/kapasitesi/);
+assert.notEqual(B.signature(existing),B.signature([...existing,{id:'new',created:2}]));
+console.log('PASS batch import exact-content SHA-256, renamed duplicates, same-name different content, invalid files, cancellation, limits and stale preview guard');

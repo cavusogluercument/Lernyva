@@ -1,0 +1,65 @@
+# BILVION Focus 32.0.0-rc.1: local QA
+
+== academic-v10.mjs ==
+PASS table heuristic, adaptive exam topic/difficulty/uniqueness, AI source-evidence verification
+== access-auth.test.mjs ==
+PASS signed owner token, wrong owner/issuer/audience/time, tampered signature, forged ChatGPT header, missing configuration, unknown key, authenticated API and CSRF
+== apex-v30.mjs ==
+PASS APEX objective confidence, calibration/Brier, risk correction, interleaving/dedup, observed daily retention, verbatim Turkish evidence and verified page attribution
+== atlas-pdf-render.mjs ==
+PASS actual two-page PDF parsing, page-level text extraction, exact APEX evidence and raster rendering with bundled PDF.js 5.6.205
+== atlas-v18.mjs ==
+PASS Atlas core: lossless text segmentation, Turkish search, range validation, deduplicated reading data and non-overwriting merge
+== batch-v27.mjs ==
+PASS batch import exact-content SHA-256, renamed duplicates, same-name different content, invalid files, cancellation, limits and stale preview guard
+== booklet-v8.mjs ==
+PASS multi-document sources, exact page attribution, five formats, three PDF layouts
+== booklet-v9.mjs ==
+PASS page quality, source-grounded oral/mechanism/clinical modes, grading, matching, strict import validation
+== device-ai-v26.mjs ==
+PASS Hybrid routing matrix, device-only privacy, source evidence constraint, scores, context bounds and model attribution
+PASS actual bundled WebLLM worker import, allowlist, no-model guard and resource release (no real GPU)
+PASS local source workshop: bounded excerpts, actual evidence IDs, grounded answers and invalid-source rejection
+== device-lab-v31.mjs ==
+PASS device lab: GPU workload expected values, fallback classification, measured-token metrics with missing values, report sanitization, platform and phrase checks
+PASS Android GPU compatibility request sequencing and STT diagnostic messages
+== exam-v11.mjs ==
+PASS key parsing, answer scoring, section net, wall-clock timing, visit aggregation
+== learning-v12.mjs ==
+PASS five-option booklet, preserved source references, objective exam selection, wrong/blank recovery, collision-free scheduling
+== nexus-server-v20.mjs ==
+PASS Nexus Worker and actual SQLite: same-ms monotonic revisions, conflict denial, scoped version listing/download, 5-version retention, origin control
+== nexus-v20.mjs ==
+PASS Nexus diff, explicit choices, non-destructive union, duplicate guard, field preservation, signature and active-session exclusion
+== package.test.mjs ==
+PASS deployment structure, bundled AI worker, all PWA shell files, release headers, independent identity and migrations
+== polaris-offline-v28.mjs ==
+PASS Polaris: verified offline manifest/health parity, network-offline and 5xx fallback, auth preserved, no wrong-version writes, lazy assets and API excluded
+== sanctuary-v21.mjs ==
+PASS Sanctuary preferences, persistence validation, archive deduplication and exam answer/flag counts
+== smoke-v7.mjs ==
+PASS report range, metrics, notifications, safe CSV, layout normalization
+PASS PDF booklet source grounding, summary, map, question answer and option validity
+PASS static deployment assets and offline cache markers
+PASS backup authentication, cross-origin denial, version collision, owner update, cross-user isolation
+== synapse-v27.mjs ==
+PASS Synapse canonical deduplication, modality-separated evidence, objective mistake persistence, actual objective recovery, SRS limits, blank self grade, validation and unmeasured topic
+== ultra-v29.mjs ==
+PASS Ultra Pro ranking modes, strict schedule bounds, 70 randomized collision cases, dedup, cross-midnight legacy, separated evidence, Turkish source filter, safe folded ICS
+== viva-v19.mjs ==
+PASS Viva deterministic rubric, source deduplication, score recomputation, spaced review priority, pause/resume and non-overwriting backup merge
+== voice-v23.mjs ==
+PASS Voice core: source quote validation, follow-up styles, explicit AI/self scoring, consent and report
+PASS actual Worker: private auth, origin, explicit consent, no-key error, AI response schema/grounding, follow-up, mocked transcription and MIME guard
+PASS Voice session key: owner/origin guard, validation, live-test protocol, explicit key use, quota errors, hosted precedence, no key echo
+PASS session key also authenticates the transcription path
+PASS local credential-file parsing: text, env, JSON, masked key, ambiguity, and size limits
+== voyager-v22.mjs ==
+PASS Voyager 130-topic import, dates, explicit statuses, past/future reservation, conflict-free schedule (80 cases), shortfall and limits
+== workspace-v13.mjs ==
+PASS Turkish search normalization, rank and filters, draft page preservation, portable archive validation, duplicate-safe merge
+Unit/backend suite: 24 passed, 0 optional skip(s). Real hardware tests not implied.
+PASS actual SQLite migration: atomic archived versions, retention of five, isolation, stale revision and rollback
+
+Pinned local worker rebuild SHA-256: a98809ff474b95344a072783c84ccf72c3be20634bb77ed2b0d166dbb144a6fd (identical to bundled worker).
+Cloudflare deployment, actual hardware/AI inference and native iOS/Android binaries: not verified.

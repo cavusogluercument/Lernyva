@@ -1,0 +1,6 @@
+import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';
+const S=vm.runInNewContext(fs.readFileSync('web/sanctuary-core.js','utf8')+'\nBILVIONSanctuary');
+let x=S.sanitize({prefs:{preset:'rain',levels:{rain:101,room:-3},volume:200,intention:'Study'},parking:[{id:'p1',text:'  Park item  ',state:'open',phase:123,created:1},{id:'p1',text:'Duplicate'}],records:[{id:'s1',day:'2026-12-13',minutes:25,task:'Lesson',preset:'rain',intention:'Understand lecture',parked:1}],active:{phase:123,intention:'Study'}});
+assert.equal(x.prefs.levels.rain,100);assert.equal(x.prefs.levels.room,0);assert.equal(x.prefs.volume,100);assert.equal(x.parking.length,1);assert.equal(x.parking[0].text,'Park item');assert.equal(x.records[0].minutes,25);assert.equal(x.active.phase,123);assert.equal(S.sanitize({records:[{id:'invalid',day:'no',minutes:-1}]}).records.length,0);
+let counts=S.examStats(['a','b','c','d'],{a:'A',c:'B',x:'C',d:null},['b','x'],2);assert.equal(counts.answered,2);assert.equal(counts.blank,2);assert.equal(counts.marked,1);assert.equal(counts.sections[0].answered,1);assert.equal(counts.sections[1].answered,1);
+console.log('PASS Sanctuary preferences, persistence validation, archive deduplication and exam answer/flag counts');

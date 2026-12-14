@@ -1,0 +1,16 @@
+# BILVION 31.0 — physical-device validation protocol
+
+## Status and scope
+This is a browser/PWA diagnostic page, not an Android APK or iOS binary test. The development executor has no NVIDIA GPU device, ADB, Xcode or physical device access. Real Chrome preview on the cloud machine passed secure-context/layout, localStorage/IndexedDB and same-version shell cache checks. WebGPU was exposed but **no usable adapter** returned; real GPU/model inference there could not be measured. The offline test correctly remained a manual/pending result while network was online. No microphone/camera permission was granted in that cloud preview.
+
+## Repeat the exact protocol on each physical device
+Open the site's `/?view=deviceLab` page in the physical device browser. Enter a self-reported device label (Samsung Galaxy A56, Windows RTX 4060 etc.). Run basic checks, then WebGPU, then local AI after explicit model download consent. Start with the 0.5B Qwen model on both devices for a comparable benchmark; the 1.5B option is a separate workload. First download may be large. Do not compare the cold load with a model already resident. The model test uses three small, fixed, answer-validated JSON requests and one representative longer structured generation; longer output shape is validated but factual quality is not scored. Exact engine usage, decode tokens/s and first-token time are reported only when the worker actually exposes them. Page wall time and token/wall-time rate are separate. No OpenAI key or remote inference is used.
+
+The WebGPU workload checks all 65,536 deterministic u32 results for a warm-up and 3 timed dispatch/readback rounds. Software fallback is a warning, not physical hardware validation. Browser adapter information is deliberately limited and a GPU preference is not a guarantee; the engine and compute probe might select different adapters. In Windows, optionally observe the NVIDIA GPU graph in Task Manager or run `nvidia-smi -l 1` during the benchmark. The user must verify it is the expected RTX GPU.
+
+Mic, speech and camera are optional, user-initiated permission operations. The local microphone test measures signal without saving audio. TTS requires audible user confirmation. Browser speech recognition can use a browser-vendor service; it requires distinct consent and a fixed non-personal phrase. Camera only checks captured frame dimensions, then releases tracks. No audio/image or recognized transcript is kept in the diagnostic report. No raw user agent or credential is exported. Reports remain in a new bounded local store and can be exported/imported explicitly. Physical iOS is unavailable to the user and remains not tested.
+
+## Checks
+- Real Chrome: test UI, platform, actual IDB write/read/delete, cache; unavailable GPU correctly identified. Online cannot pass offline test.
+- Automated: GPU expected values and simulated pass/mismatch/no-adapter, three short and one longer local worker protocol replies and actual reported metrics fields, error handling, report sanitization, no simulated physical results.
+- Worker bundle rebuilt from pinned WebLLM 0.2.89; prior AI workflows remain compatible with extra metrics. For related API details see MDN GPUAdapterInfo, getUserMedia, PWA standalone display mode and WebLLM's CompletionUsage.

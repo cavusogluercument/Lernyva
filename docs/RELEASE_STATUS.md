@@ -1,0 +1,18 @@
+# Release candidate gates
+
+| Gate | Status |
+| --- | --- |
+| 58-menu synthetic regression | Previous version 32.0 passed; rerun included in CI |
+| Independent JWT owner verification, CSRF, fake identity rejection | Automated tests included |
+| D1 schema / SQLite migrations | Automated tests included |
+| Worker bundle source and pinned dependencies | Included |
+| Actual Cloudflare account deployment and OTP delivery | Pending |
+| Android GPU adapter and local model | Retest pending; historical 31.0 had no adapter |
+| Android browser STT | Retest pending; historical warning |
+| Android mic / TTS / camera | Prior physical report passed |
+| Windows RTX 4060 actual GPU and local model speed | Pending |
+| Physical iOS | No device available |
+| Public multi-user registration and account-specific browser isolation | Out of scope for owner-only RC |
+| Native mobile signed builds | Not included |
+
+A private source-control backup can be made now. Do not promote the RC to a final verified release before the applicable real-device and deployment tests pass.

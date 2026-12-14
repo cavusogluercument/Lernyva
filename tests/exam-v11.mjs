@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {parseAnswerKey,evaluatePaper,remainingSeconds,makeSections,timeStats} from '../web/exam-experience.mjs';
+assert.deepEqual(parseAnswerKey('A B,C;D E',5),['A','B','C','D','E']);
+assert.throws(()=>parseAnswerKey('ABCDE',4));assert.throws(()=>parseAnswerKey('ABXDE',5));
+assert.equal(remainingSeconds(10500,10000),1);assert.equal(remainingSeconds(1000,2000),0);
+const sections=makeSections(5,3);const r=evaluatePaper({'0':'A','1':'C','3':'D','4':'E'},['A','B','C','D','E'],{penalty:.25,sections});
+assert.equal(r.correct,3);assert.equal(r.wrong,1);assert.equal(r.blank,1);assert.equal(r.net,2.75);assert.equal(r.sections[0].net,.75);assert.equal(r.sections[1].net,2);assert.equal(r.rows[2].result,'blank');
+assert.equal(evaluatePaper({'0':'C'},['A'],{penalty:0}).net,0);
+assert.deepEqual(timeStats([{index:0,seconds:12,visits:2,changes:1},{index:0,seconds:5,visits:1,changes:1},{index:5,seconds:100}],2),[{index:0,seconds:17,visits:3,changes:2},{index:1,seconds:0,visits:0,changes:0}]);
+console.log('PASS key parsing, answer scoring, section net, wall-clock timing, visit aggregation');

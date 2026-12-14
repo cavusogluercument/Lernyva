@@ -1,0 +1,16 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const config=JSON.parse(fs.readFileSync('wrangler.example.jsonc','utf8'));
+assert.deepEqual(config.assets.run_worker_first,['/api/*']);
+assert.equal(config.preview_urls,false);
+assert.equal(config.d1_databases[0].binding,'DB');
+assert.ok(fs.existsSync('worker/index.mjs'));
+assert.ok(fs.existsSync('web/device-ai-worker.mjs'));
+const html=fs.readFileSync('web/index.html','utf8');
+const sw=fs.readFileSync('web/sw.js','utf8');
+const paths=JSON.parse(sw.match(/const FILES=(\[[^\]]+\])/)[1].replaceAll("'",'"'));
+for(const f of paths)assert.ok(fs.existsSync('web'+(f==='/'?'/index.html':f)),'Missing shell asset '+f);
+assert.match(fs.readFileSync('web/_headers','utf8'),/X-Bilvion-Asset: 32/);
+assert.match(html,/cdn-cgi\/access\/logout/);
+assert.ok(!fs.readFileSync('worker/backend.mjs','utf8').includes('oai-authenticated-user-id'));
+assert.equal(fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).length,4);
+console.log('PASS deployment structure, bundled AI worker, all PWA shell files, release headers, independent identity and migrations');

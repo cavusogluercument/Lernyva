@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {groupRows,tableCandidates,estimateDifficulty,selectExam,validateAIOutput} from '../web/academic-engine.mjs';
+const items=[{str:'Parametre',transform:[1,0,0,10,20,700],width:50,height:10},{str:'Değer',transform:[1,0,0,10,160,700],width:35,height:10},{str:'A',transform:[1,0,0,10,20,680],width:8,height:10},{str:'10',transform:[1,0,0,10,160,680],width:13,height:10}];
+const rows=groupRows(items);assert.equal(rows.length,2);assert.deepEqual(tableCandidates(rows)[0],[['Parametre','Değer'],['A','10']]);
+const bank=Array.from({length:12},(_,i)=>({id:String(i),topic:i<6?'A':'B',question:'Test '+i,answer:'1',options:['1','2','3','4']}));assert.equal(estimateDifficulty(bank[0]),'easy');
+const selected=selectExam(bank,{topics:['A'],difficulty:'easy',count:4,rng:()=>.3});assert.equal(selected.questions.length,4);assert.equal(new Set(selected.questions.map(q=>q.id)).size,4);assert.ok(selected.questions.every(q=>q.topic==='A'));
+const pages=[{source:'Ders.pdf',page:12,text:'Bu uzun ve doğrulanabilir kaynak ifadesidir. İkinci cümle de kaynakta mevcuttur.'}];
+const raw={summary:[{text:'Özet',pageIndex:0,evidence:'Bu uzun ve doğrulanabilir kaynak ifadesidir.'},{text:'Yanlış',pageIndex:0,evidence:'Kaynakta bulunmayan uzun cümle.'}],questions:[{kind:'mcq',question:'Soru',options:['A','B','C','D'],answer:'A',evidence:'İkinci cümle de kaynakta mevcuttur.',pageIndex:0}]};
+const checked=validateAIOutput(raw,pages);assert.equal(checked.extracts.length,1);assert.equal(checked.questions.length,1);assert.equal(checked.questions[0].page,12);assert.equal(checked.rejected,1);
+assert.throws(()=>validateAIOutput({summary:[{text:'x',evidence:'olmayan ifade',pageIndex:0}],questions:[]},pages));
+console.log('PASS table heuristic, adaptive exam topic/difficulty/uniqueness, AI source-evidence verification');

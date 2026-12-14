@@ -1,0 +1,11 @@
+import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';
+const A=vm.runInNewContext(fs.readFileSync('web/atlas-core.js','utf8')+'\nBILVIONAtlas');
+const text=('Özgün içerik.\nÇalışma notu ve klinik mekanizma. '.repeat(2000)).slice(0,200000);
+const pages=A.pages(text);assert.equal(pages.join(''),text);assert.ok(pages.every(p=>p.length<=1800));
+assert.ok(A.snippet('BİLGİ ve klinik','bilgi'));assert.ok(A.snippet('IBUPROFEN','ibuprofen'));assert.equal(A.snippet('Klinik','başka'),null);
+let p=A.sanitize({entries:[{...A.fresh('r1'),format:'pdf',total:12,page:99,visited:[2,2,13,3,-1],bookmarks:[1,12,13],notes:[{page:2,body:'original',updated:1},{page:2,body:'duplicate'}]},A.fresh('r1')],last:'r1'});
+assert.equal(p.entries.length,1);assert.equal(p.entries[0].page,12);assert.deepEqual(Array.from(p.entries[0].visited),[2,3]);assert.deepEqual(Array.from(p.entries[0].bookmarks),[1,12]);assert.equal(p.entries[0].notes.length,1);assert.equal(A.progress(p.entries[0]),16);
+const merged=A.merge(p,{entries:[{...A.fresh('r1'),format:'pdf',total:12,visited:[4],bookmarks:[5],notes:[{page:2,body:'replacement'},{page:4,body:'additional'}]},A.fresh('r2')]});
+assert.equal(merged.state.entries.length,2);assert.equal(merged.state.entries[0].notes[0].body,'original');assert.equal(merged.state.entries[0].notes[1].body,'additional');assert.equal(merged.added,1);assert.deepEqual(Array.from(merged.state.entries[0].visited),[2,3,4]);
+const separate=A.merge(p,{entries:[{...A.fresh('r1'),format:'text',total:5,notes:[{page:4,body:'text note'}]}]});assert.equal(separate.state.entries[0].notes.length,1);
+console.log('PASS Atlas core: lossless text segmentation, Turkish search, range validation, deduplicated reading data and non-overwriting merge');

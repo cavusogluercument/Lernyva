@@ -1,0 +1,17 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const V=vm.runInNewContext(fs.readFileSync('web/viva-core.js','utf8')+'\nBILVIONViva');
+const q=V.canonical({question:'Define voltage?',answer:'Potential difference',topic:'Physics',kind:'oral',source:'Lecture p. 1',evidence:'Voltage is potential difference.'});
+const q2=V.canonical({question:'Define current?',answer:'Flow rate of charge',topic:'Physics',kind:'card'});
+assert.equal(V.score([4,4,4,4]),100);assert.equal(V.score([2,2,2,2]),50);assert.equal(V.score([4,2,1,4]),70);assert.equal(V.score([null,2,2,2]),null);
+assert.equal(V.dedupe([q,{...q,evidence:''}]).length,1);assert.equal(V.dedupe([{...q,evidence:''},q])[0].evidence,q.evidence);
+const stamp=Date.UTC(2026,11,13),r=V.result(q,[2,2,2,2],'Recognized part',55,stamp);
+assert.equal(r.score,50);assert.equal(r.due,stamp+2*86400000);
+const history=[{id:'s1',title:'Test',questions:[q],results:[{...r,score:100}],started:stamp,finished:stamp,seconds:60,mode:'oral'}];
+const state=V.sanitize({history});assert.equal(state.history[0].results[0].score,50);assert.equal(V.stats(state.history[0]).weak,1);
+assert.equal(V.prioritize([q2,q],state.history,stamp+3*86400000)[0].id,q.id);
+assert.equal(V.prioritize([q2,q],state.history,stamp+3*86400000,true).length,1);
+const active={id:'s2',title:'Resume',questions:[q,q2],results:[r],started:stamp,qStarted:stamp+1000,pausedAt:stamp+2000,revealedAt:null,draft:'Draft',phase:'answer',ratings:[null,null,null,null],mode:'oral',seconds:60};
+let merged=V.merge({history,active},{history:[{...history[0],title:'Do not overwrite'}],custom:[q2]});
+assert.equal(merged.history.length,1);assert.equal(merged.history[0].title,'Test');assert.equal(merged.active.draft,'Draft');assert.equal(merged.active.pausedAt,stamp+2000);assert.equal(merged.active.results.length,1);
+assert.equal(V.sanitize({active:{...active,id:'s1'},history}).active,null);
+console.log('PASS Viva deterministic rubric, source deduplication, score recomputation, spaced review priority, pause/resume and non-overwriting backup merge');

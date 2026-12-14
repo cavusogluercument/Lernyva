@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('web/device-lab-core.js','utf8'),ctx);const L=ctx.BILVIONDeviceLab;
+assert.equal(L.platform('Mozilla Android 14 Chrome/135.0',5).os,'Android');assert.equal(L.platform('iPhone CriOS/130.0',5).os,'iOS/iPadOS');assert.equal(L.platform('Macintosh Safari Version/18.0',5).os,'iOS/iPadOS');assert.equal(L.platform('Windows NT 10 Chrome/131 Edg/131',0).browser,'Edge');
+assert.equal(L.adapterClass({description:'SwiftShader Device (Subzero)'}),'software');assert.equal(L.adapterClass({vendor:'nvidia',fallback:true}),'software');assert.equal(L.adapterClass({vendor:'nvidia',description:'RTX 4060'}),'hardware-reported');assert.equal(L.adapterClass({vendor:''}),'unknown');
+let values=Uint32Array.from({length:L.GPU_N},(_,i)=>L.expected(i));assert.equal(L.mismatch(values),0);values[2500]^=1;assert.equal(L.mismatch(values),1);
+assert.equal(L.phraseCheck('Merhaba, dünya!'),2);assert.equal(L.phraseCheck('merhaba'),1);assert.equal(L.phraseCheck(''),0);
+let a=L.evaluateCase(L.CASES[0],{text:'{"answer":"7"}',model:'local',metrics:{completionTokens:8,promptTokens:70,decodeTokensPerSecond:40,workerMs:850,engineFirstTokenSeconds:.31}},1000);
+assert.equal(a.correct,true);assert.equal(a.completionTokens,8);assert.equal(a.endToEndTokensPerSecond,8);assert.equal(a.decodeTokensPerSecond,40);
+let b=L.evaluateCase(L.CASES[1],{text:'{"answer":"S1"}'},200);assert.equal(b.format,true);assert.equal(b.correct,false);assert.equal(b.completionTokens,null);assert.equal(b.decodeTokensPerSecond,null);
+let long=L.evaluateLong({text:JSON.stringify({summary:['a','b','c','d','e']}),metrics:{completionTokens:80,decodeTokensPerSecond:22}},4000);assert.equal(long.format,true);assert.equal(long.endToEndTokensPerSecond,20);let summary=L.benchmarkSummary([a,b]);assert.equal(summary.correct,1);assert.equal(summary.completed,2);assert.equal(summary.medianWallMs,600);assert.equal(summary.medianDecodeTokensPerSecond,40);assert.equal(L.benchmarkSummary([]).medianWallMs,null);
+let r=L.newReport('test','A56',{os:'Android'});assert.equal(L.summarize(r).pending,10);r.tests.gpu=L.result('warn','Software fallback',{adapterClass:'software',medianWallMs:1.5});r.tests.ai=L.result('pass','Actual',{samples:[a,b]});let x=L.sanitizeReport(JSON.parse(JSON.stringify(r)));assert.equal(x.tests.ai.metrics.samples[0].completionTokens,8);assert.equal(L.summarize(x).warn,1);assert.equal(L.summarize(x).pass,1);assert.throws(()=>L.sanitizeReport({format:'incorrect'}));
+assert.ok(!L.safeText('https://example.org/private sk-test123456789').includes('sk-test'));assert.ok(!L.safeText('https://example.org/private').includes('example.org'));
+console.log('PASS device lab: GPU workload expected values, fallback classification, measured-token metrics with missing values, report sanitization, platform and phrase checks');
+
+let attempts32=[];const compat32={info:{vendor:'arm'}};
+let probe32=await L.probeGPU(async o=>{attempts32.push(o?.powerPreference||o?.featureLevel||'default');return o?.featureLevel==='compatibility'?compat32:null});
+assert.deepEqual(attempts32,['high-performance','default','compatibility']);assert.equal(probe32.adapter,compat32);assert.equal(probe32.mode,'compatibility-request');
+let denied32=await L.probeGPU(async()=>null,{compatibility:false});assert.equal(denied32.adapter,null);assert.equal(denied32.attempts.length,2);
+assert.match(L.sttStatus('network',false,0),/ağ hatası/);assert.match(L.sttStatus('',false,0),/nihai metin/);
+console.log('PASS Android GPU compatibility request sequencing and STT diagnostic messages');

@@ -1,0 +1,15 @@
+import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';
+const N=vm.runInNewContext(fs.readFileSync('web/nexus-core.js','utf8')+'\nBILVIONNexus');
+const b=(tasks=[],notes='')=>({format:'bilvion-focus-backup-v1',core:{tasks,cards:[],sessions:[],notes,settings:{goal:120}},planner:{blocks:[],reviews:[]},learning:{mocks:[],dates:{},completed:{}},viva:{history:[],custom:[],active:null}});
+const l=b([{id:'a',title:'Local',done:false},{id:'b',title:'B'}],'Local text'),c=b([{id:'a',title:'Cloud edit',done:true},{id:'c',title:'C'}],'Cloud text');l.learning.completed.YKS=['TYT Türkçe'];c.learning.completed.YKS=['TYT Matematik'];l.learning.dates.YKS='2026-12-20';c.learning.dates.YKS='2026-12-22';
+const p=N.plan(l,c,l,c);assert.equal(p.total.localOnly,1);assert.equal(p.total.cloudOnly,1);assert.equal(p.unresolved,3);
+const choices=Object.fromEntries(p.conflicts.map(x=>[x.key,'cloud']));const merged=N.plan(l,c,l,c,choices);
+assert.equal(merged.unresolved,0);assert.equal(merged.merged.core.tasks.length,3);assert.equal(merged.merged.core.tasks[0].title,'Cloud edit');assert.equal(merged.merged.core.notes,'Cloud text');assert.equal(merged.merged.learning.dates.YKS,'2026-12-22');assert.equal(merged.merged.learning.completed.YKS.length,2);
+assert.equal(l.core.tasks[0].title,'Local');assert.equal(c.core.tasks.length,2);
+const localCopy=N.chosenRecords('core.tasks',merged.merged,merged.merged,l,l);assert.equal(localCopy.length,3);assert.equal(localCopy[0].done,true);
+const onlyLocal=N.plan(l,null,l,null);assert.equal(onlyLocal.unresolved,0);assert.equal(onlyLocal.merged.core.tasks.length,2);
+const invalid=N.plan(l,{...c,core:{...c.core,tasks:[...c.core.tasks,{id:'a',title:'duplicate'}]}},l,c);assert.ok(invalid.issues.some(x=>x.includes('yinelenen')));
+const rawSame=b([{id:'a',title:'Same',extraLocal:42}]),remoteSame=b([{id:'a',title:'Same',extraCloud:'kept'}]),normal=b([{id:'a',title:'Same'}]);const same=N.plan(rawSame,remoteSame,normal,normal);assert.equal(same.unresolved,0);assert.equal(same.merged.core.tasks[0].extraLocal,42);assert.equal(same.merged.core.tasks[0].extraCloud,'kept');
+assert.equal(N.syncedSignature({...l,created:'x'}),N.syncedSignature({...l,created:'y'}));
+assert.notEqual(N.syncedSignature(l),N.syncedSignature(c));assert.equal(N.plan({...l,viva:{active:{id:'x'},history:[],custom:[]}},null,l,null).merged.viva.active,null);
+console.log('PASS Nexus diff, explicit choices, non-destructive union, duplicate guard, field preservation, signature and active-session exclusion');
