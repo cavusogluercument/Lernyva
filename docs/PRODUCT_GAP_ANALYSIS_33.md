@@ -144,7 +144,7 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 
 
 ### TUS question practice — initial bank
-- Added 15 original five-option questions: six in Basic Sciences and nine in Clinical Sciences.
+- Added 30 original five-option questions: 13 in Basic Sciences and 17 in Clinical Sciences.
 - Added section, subject and difficulty filters; immediate answer feedback; mechanism-based explanations; a device-local wrong-answer list; and practice accuracy tracking.
 - This is a starter set to validate the workflow, not a full TUS bank or a substitute for current textbooks, guidelines or official exam materials.
 
@@ -154,3 +154,5 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Learners rate recall after seeing the explanation; the question is scheduled independently of whether the selected answer was correct.
 - Added a due-review filter and a count of questions awaiting review. Review state remains local to the device.
 - The scheduler is a lightweight SM-2-inspired study aid, not a validated clinical learning-outcome measure.
+
+- Expanded the starter bank to 30 questions across anatomy, histology, embryology, physiology, biochemistry, microbiology, pathology, pharmacology, immunology, genetics, public health, biostatistics and core clinical specialties.
