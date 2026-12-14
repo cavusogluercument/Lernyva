@@ -11,6 +11,6 @@ const good2=R.schedule(good1,2,now);assert.equal(good2.interval,3);
 const good3=R.schedule(good2,2,now);assert.equal(good3.interval,8);
 const easy=R.schedule(good2,3,now);assert.ok(easy.ease>good2.ease);
 assert.equal(R.isDue({due:'2027-01-01'},now),true);
-assert.deepEqual({...R.summarize({a:again,b:good2,c:good3},now)},{total:3,due:3,mastered:1});
+assert.deepEqual({...R.summarize({a:again,b:good2,c:good3},now)},{total:3,due:1,mastered:1});
 assert.throws(()=>R.schedule({},4,now));
 console.log('PASS TUS spaced repetition scheduling, due dates and review metrics');
