@@ -1,4 +1,4 @@
-// Standalone, owner-only Cloudflare Access gate.
+// Standalone, invite-only multi-user Cloudflare Access gate.
 // No JWT assertion or client-provided identity is trusted without verification.
 const utf8 = new TextEncoder(), decoder = new TextDecoder('utf-8',{fatal:true});
 const cache = new Map();
