@@ -170,3 +170,23 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Added 15 additional clinical questions covering cardiology, endocrine emergencies, nephrology, infectious diseases, obstetrics, surgery, hematology, pulmonology, neurology, pediatrics and emergency medicine.
 - Updated the mock exam presets to 10/20/30/40/45, with a 45-question maximum for the mixed bank; section-specific exams remain limited by available questions.
 - Added tests for the expanded bank and representative new answer keys. Content remains educational starter material requiring ongoing faculty/reference review.
+
+
+## 33.0 roadmap integration — implementation status (2026-12-15)
+
+The following work is integrated on `feature/33-roadmap-integration`, stacked on the platform-hardening branch. This status distinguishes source implementation from external release verification.
+
+| Roadmap item | Source status | Remaining acceptance gate |
+| --- | --- | --- |
+| TUS preparation UI | Integrated: curriculum, progress, calendar route, mock-exam UI, question practice and review scheduling | Starter bank currently contains 45 original questions; faculty review and broader content coverage remain |
+| Learning analytics | Integrated: topic aggregates, sample-aware confidence bounds, objective/subjective separation and bounded daily recommendations | Browser accessibility and cross-device validation |
+| PDF-grounded AI | Integrated with existing Atlas/local study flow: page references, evidence mapping and invalid-source rejection | Real PDF corpus quality, scanned-PDF/OCR and model-output review |
+| Multi-user security | Invite-only email allowlist added to verified Cloudflare Access JWT gate; owner-only remains the default when the allowlist is empty | Configure matching Cloudflare Access policy; verify two independent accounts, local browser profiles, backup/export and account lifecycle |
+| Study groups | Existing group membership, goals and progress routes retained and connected to the learning experience | Teacher/assistant/student roles, assignments, moderation and privacy-filtered class reporting remain future work |
+| Mobile | Existing responsive breakpoints, PWA shell and mobile-aware flows retained in the integrated app | Physical Android/iOS matrix, accessibility audit and native signed builds |
+
+### Validation boundary
+- GitHub Actions build, unit/backend suite, release preflight and SQLite migration checks are required for this branch.
+- Synthetic DOM startup tests are not a substitute for real-browser visual/accessibility testing.
+- No Cloudflare production deployment, real OTP delivery, multi-account live test, physical GPU benchmark or native package signing is performed by this source-control change.
+- Do not advertise this branch as a fully verified public multi-user release or as a full-length official TUS question bank.
