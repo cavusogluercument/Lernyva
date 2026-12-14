@@ -8,6 +8,7 @@ assert.ok(B.questions.every(B.validate));
 assert.equal(B.list({section:'Temel Bilimler'}).length,13);
 assert.equal(B.list({section:'Klinik Bilimler'}).length,17);
 assert.equal(B.evaluate('tus-q001',2).correct,true);
-assert.equal(B.evaluate('tus-q001',1).correct,false);\nassert.equal(B.evaluate('tus-q030',1).correct,true);
+assert.equal(B.evaluate('tus-q001',1).correct,false);
+assert.equal(B.evaluate('tus-q030',1).correct,true);
 assert.throws(()=>B.evaluate('missing',1));
 console.log('PASS TUS original five-option question bank and answer validation');
