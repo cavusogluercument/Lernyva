@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {inspectRelease} from '../scripts/release-preflight.mjs';
+const root=mkdtempSync(join(tmpdir(),'bilvion-preflight-'));
+try{
+ const put=(p,s='ok')=>{const f=join(root,p);mkdirSync(join(f,'..'),{recursive:true});writeFileSync(f,s)};
+ for(const p of ['package.json','README_TR.md','SECURITY.md','wrangler.example.jsonc','worker/index.mjs','worker/access-auth.mjs','worker/backend.mjs','web/index.html','web/_headers','scripts/build-device.mjs','scripts/device-ai-worker-entry.mjs','.github/workflows/qa.yml','docs/RELEASE_STATUS.md','docs/LOCAL_QA.txt','.gitignore'])put(p);
+ put('package.json',JSON.stringify({engines:{node:'>=22.13.0'},scripts:{test:'node test','build-device':'node build',preflight:'node scripts/release-preflight.mjs'}}));
+ put('web/index.html','<script src="/app.js"></script>');put('web/app.js');
+ put('migrations/0000_base.sql');put('migrations/0001_next.sql');
+ put('worker/access-auth.mjs','crypto.subtle.verify claims.aud claims.iss claims.exp claims.email.toLowerCase()!==owner');
+ put('web/_headers','X-Content-Type-Options: nosniff\\nX-Robots-Tag: noindex');
+ put('.gitignore','wrangler.jsonc\\n.dev.vars\\n.env\\n');
+ put('.github/workflows/qa.yml','npm test\\nnpm run test:integration\\nnpm run preflight');
+ put('docs/RELEASE_STATUS.md','Actual Cloudflare account deployment\\nWindows RTX 4060\\nPhysical iOS\\nNative mobile signed builds');
+ const ok=inspectRelease(root);assert.equal(ok.ok,true);assert.equal(ok.summary.failed,0);assert.equal(ok.warnings.length,4);
+ rmSync(join(root,'web/app.js'));const broken=inspectRelease(root);assert.equal(broken.ok,false);assert.ok(broken.checks.some(x=>x.name==='assets:script-references'&&!x.ok));
+ console.log('PASS release preflight: required files, scripts, assets, migrations, security guards, CI wiring, external-gate warnings and missing-asset failure');
+}finally{rmSync(root,{recursive:true,force:true})}
