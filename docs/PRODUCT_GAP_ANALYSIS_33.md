@@ -46,8 +46,8 @@ Bu belge 32.0.0-rc.1 deposunun mevcut kodu ve RELEASE_STATUS/LOCAL_QA kayıtlar�
 ## P1 — Eksik ürün kabiliyetleri
 
 ### 1. Çok kullanıcılı hesap ve veri izolasyonu
-Durum: **Henüz yok; mevcut RC tek onaylı sahip hesabına göre tasarlanmış.**
-- [ ] Üye daveti/izin listesi, doğrulanmış kullanıcı subject kimliği ve hesap yaşam döngüsü.
+Durum: **Davet/allowlist temeli eklendi; tam hesap izolasyonu ve yaşam döngüsü henüz tamamlanmadı.**
+- [x] Üye e-posta allowlist'i, doğrulanmış Cloudflare Access JWT subject kimliği ve kullanıcı başına sunucu kimliği.
 - [ ] Yerel kayıt anahtarlarını kullanıcı kimliğiyle adlandırma; hesap değişiminde yanlış profile ait verinin görünmesini engelleme.
 - [ ] Sunucu tablolarında kullanıcı/tenant kapsamı ve her sorguda yetki kontrolü.
 - [ ] Kullanıcıya özel yedek, geri yükleme, dışa aktarma ve hesap silme.
@@ -64,7 +64,7 @@ Durum: **Grup ve oda altyapısı var; tam LMS/eğitmen iş akışı yok.**
 - [ ] LTI 1.3 / SCORM entegrasyonu ancak kimlik ve sınıf yetkilendirmesi tamamlandıktan sonra.
 
 ### 3. Öğrenme deneyimi ve analitik
-Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabilirlik ve rapor sunumu geliştirilmeli.**
+Durum: **Learning Insights, Ultra Pro ve APEX ölçümleri entegre; açıklanabilir rapor ve gecikmeli kazanım ölçümü geliştirilmeli.**
 - [ ] Haftalık öğrenme raporu: gerçek odak dakikası, konu bazlı doğruluk, tekrar yükü, tamamlanan hedefler.
 - [ ] Her öneride “neden bu öneri?” açıklaması ve hangi kayıtların kullanıldığının gösterilmesi.
 - [ ] Öğrencinin kendi belirlediği sınav tarihi/hedefine göre konu kapsama tahmini; tahmin belirsizliğini gösterme.
