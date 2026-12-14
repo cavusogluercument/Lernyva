@@ -116,3 +116,13 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Başarısız kayıt/ithal/AI isteği mevcut taslağı ve önceki doğru veriyi silmez.
 - Her kritik iş akışında iptal, yeniden deneme, boş veri, bozuk dosya, kota ve çevrimdışı senaryosu bulunur.
 - Fiziksel cihaz veya gerçek bulut testi yapılmadıysa sonuç “doğrulanmadı” kalır.
+
+
+## TUS preparation center — first implementation
+- Added a dedicated TUS preparation view within the existing exam navigation.
+- Added a structured basic-sciences and clinical-sciences curriculum map with discipline-level subtopics.
+- Added local subject progress states (not started, studying, review, completed), search and progress metrics.
+- Added a bounded 7–60 day personal study route that prioritizes review and incomplete subjects.
+- Added separate basic/clinical mock-result logging with a transparent practice net calculation; it is not an official ÖSYM score prediction.
+- Added direct links to the existing booklet, adaptive exam and mistake-review workflows rather than duplicating those systems.
+- The curriculum is an editable study taxonomy, not an official ÖSYM weighting or question blueprint. Always verify current exam format and dates against the current ÖSYM guide.
