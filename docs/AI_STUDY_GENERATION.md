@@ -12,3 +12,8 @@ Validation: the page-aware test verifies that source page numbers survive genera
 ## PDF UI integration
 
 The existing local AI source workshop extracts up to 100 pages from a selected library PDF on-device, preserves each original page number when splitting into bounded text chunks, and uses the page-aware builder for an unchanged selected chunk. Editing the text intentionally removes the page citation because the edited text can no longer be guaranteed to match the original PDF page. The Atlas action imports the currently open page with its page number. Text-only resources continue through the source-grounded path without a fabricated PDF page number.
+
+
+## Source-grounded clinical questions
+
+The local study workshop can also generate one five-option clinical knowledge question from the selected source excerpt. The answer must match one of five distinct options, and the selected evidence sentence must resolve to an actual source ID. When a PDF page is selected and its text is unchanged, the page number is retained in the evidence. This is a study aid, not patient-specific clinical decision support; verify the item against the source before using it.
