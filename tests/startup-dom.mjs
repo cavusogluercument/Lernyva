@@ -357,12 +357,12 @@ console.log('PASS unified search for Voyager, Synapse and voice reports with dir
 
 // Polaris: all menus, consistent selected navigation, no unbound enabled controls.
 const menuMatrix28=document.querySelectorAll('.sidebar [data-view]'),viewMatrix28=document.querySelectorAll('.view');
-assert.equal(menuMatrix28.length,58);assert.equal(viewMatrix28.length,menuMatrix28.length);
+assert.equal(menuMatrix28.length,59);assert.equal(viewMatrix28.length,menuMatrix28.length);
 const allIds28=flatten(root).map(n=>n.id).filter(Boolean);assert.equal(new Set(allIds28).size,allIds28.length);
 for(const nav of menuMatrix28){nav.click();await new Promise(r=>setTimeout(r,3));const section=document.getElementById(nav.dataset.view);assert.ok(section?.classList.contains('active'),nav.dataset.view+' failed to activate');assert.equal(document.querySelectorAll('.view.active').length,1);assert.equal(nav.getAttribute('aria-current'),'page');for(const b of section.querySelectorAll('button')){let form=b.parentElement;while(form&&form.tagName!=='FORM')form=form.parentElement;let bound=typeof b.onclick==='function'||(b.handlers.click||[]).length||((b.getAttribute('type')||'submit')==='submit'&&form&&typeof form.onsubmit==='function');if(!b.disabled&&!b.hidden&&!Object.hasOwn(b.attrs,'hidden'))assert.ok(bound,section.id+': '+b.id+' '+b.textContent+' unbound button')}}
 assert.ok(document.getElementById('voiceConfig28').tagName==='DETAILS');assert.ok(!document.getElementById('voiceConfig28').getAttribute('open'));document.getElementById('voiceConfigure28').click();assert.ok(document.getElementById('voiceConfig28').open);
 assert.ok(document.querySelector('.discovery14').querySelectorAll('.synapse-home27').length===1);
-console.log('PASS Polaris: 58/58 menu navigation, selected state, no duplicate DOM IDs or unbound enabled buttons, discoverable voice settings and dashboard priority');
+console.log('PASS Polaris: 59/59 menu navigation, selected state, no duplicate DOM IDs or unbound enabled buttons, discoverable voice settings and dashboard priority');
 
 // Strict validation, legacy midnight collision, all-or-none scheduling, quota failure recovery.
 vm.runInContext("learning3.blocks=[];save3()",ctx);
