@@ -16,6 +16,7 @@ try{
  put('.github/workflows/qa.yml',['npm test','npm run test:integration','npm run preflight'].join('\n'));
  put('docs/RELEASE_STATUS.md',['Actual Cloudflare account deployment','Windows RTX 4060','Physical iOS','Native mobile signed builds'].join('\n'));
  const ok=inspectRelease(root);assert.equal(ok.ok,true);assert.equal(ok.summary.failed,0);assert.equal(ok.warnings.length,4);assert.ok(ok.checks.some(x=>x.name==='learning-insights:panel'&&x.ok));
- rmSync(join(root,'web/app.js'));const broken=inspectRelease(root);assert.equal(broken.ok,false);assert.ok(broken.checks.some(x=>x.name==='assets:script-references'&&!x.ok));\n put('web/app.js');put('web/index.html','<script src="/app.js"></script>');const missingPanel=inspectRelease(root);assert.ok(missingPanel.checks.some(x=>x.name==='learning-insights:loaded'&&!x.ok));
+ rmSync(join(root,'web/app.js'));const broken=inspectRelease(root);assert.equal(broken.ok,false);assert.ok(broken.checks.some(x=>x.name==='assets:script-references'&&!x.ok));
+ put('web/app.js');put('web/index.html','<script src="/app.js"></script>');const missingPanel=inspectRelease(root);assert.ok(missingPanel.checks.some(x=>x.name==='learning-insights:loaded'&&!x.ok));
  console.log('PASS release preflight: required files, scripts, assets, migrations, security guards, CI wiring, external-gate warnings and missing-asset failure');
 }finally{rmSync(root,{recursive:true,force:true})}
