@@ -1,7 +1,7 @@
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const REQUIRED=['package.json','README_TR.md','SECURITY.md','wrangler.example.jsonc','worker/index.mjs','worker/access-auth.mjs','worker/backend.mjs','web/index.html','web/_headers','scripts/build-device.mjs','scripts/device-ai-worker-entry.mjs','.github/workflows/qa.yml','docs/RELEASE_STATUS.md','docs/LOCAL_QA.txt','docs/LEARNING_INSIGHTS.md','web/learning-insights-core.js','tests/learning-insights.test.mjs','tests/device-ai-study.test.mjs','docs/AI_STUDY_GENERATION.md'];
+const REQUIRED=['package.json','README_TR.md','SECURITY.md','wrangler.example.jsonc','worker/index.mjs','worker/access-auth.mjs','worker/backend.mjs','web/index.html','web/_headers','scripts/build-device.mjs','scripts/device-ai-worker-entry.mjs','.github/workflows/qa.yml','docs/RELEASE_STATUS.md','docs/LOCAL_QA.txt','docs/LEARNING_INSIGHTS.md','web/learning-insights-core.js','tests/learning-insights.test.mjs','tests/device-ai-study.test.mjs','docs/AI_STUDY_GENERATION.md','web/tus-core.js','web/tus.js','tests/tus-core.test.mjs'];
 export function inspectRelease(root=process.cwd()){
  root=resolve(root);const checks=[],warnings=[];const check=(name,ok,detail)=>checks.push({name,ok:Boolean(ok),detail});
  for(const file of REQUIRED){const present=existsSync(join(root,file));check('required:'+file,present,present?'present':'missing')}
@@ -45,6 +45,7 @@ export function inspectRelease(root=process.cwd()){
  check('ai-study:clinical-question',/studyBuildExam/.test(read('web/device-ai-core.js'))&&/studyValidateExam/.test(read('web/device-ai-core.js'))&&/studyBuildExam\(value,studyTitle26,pages\)/.test(read('web/v26.js'))&&/generateStudyExam26/.test(read('web/v26.js'))&&/addQuestion4/.test(read('web/v26.js'))&&/deviceStudyExam26/.test(read('web/index.html')),'source-grounded five-option clinical question flow is wired and validated');
  check('ai-study:local-booklet',/studyToBookletSections/.test(read('web/device-ai-core.js'))&&/studyChunkPages/.test(read('web/device-ai-core.js'))&&/bookletLocalAI26/.test(read('web/index.html'))&&/generateBookletLocalAI26/.test(read('web/v26.js'))&&/studyChunkPages\(pages.map/.test(read('web/v26.js'))&&/Cihaz içi AI/.test(read('web/index.html'))&&/studyToBookletSections/.test(studyTest),'on-device multi-section booklet builder preserves source evidence and page citations');
  check('booklet:academic-toc',/buildBookletContents/.test(read('web/booklet-engine.mjs'))&&/İçindekiler/.test(read('web/pdf-export.mjs'))&&/moduleContents8/.test(read('web/v8.js'))&&/booklet-outline.test.mjs/.test(read('scripts/test-suite.mjs')),'academic booklet table of contents and source chapters are included in HTML, PDF and Markdown');
+ check('tus:preparation-center',/id="tus"/.test(html)&&/data-view="tus"/.test(html)&&/tus-core.js/.test(html)&&/tus.js/.test(html)&&/BILVIONTUS/.test(read('web/tus-core.js'))&&/TUS hazırlık merkezi/.test(html),'TUS preparation center, curriculum, planner and progress tracker are wired');
  const failed=checks.filter(x=>!x.ok);
  return {ok:failed.length===0,checks,warnings,summary:{passed:checks.length-failed.length,failed:failed.length,warnings:warnings.length,scriptReferences:refs.length,migrations:migrations.length}};
 }
