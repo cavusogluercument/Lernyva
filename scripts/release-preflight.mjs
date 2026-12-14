@@ -1,7 +1,7 @@
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const REQUIRED=['package.json','README_TR.md','SECURITY.md','wrangler.example.jsonc','worker/index.mjs','worker/access-auth.mjs','worker/backend.mjs','web/index.html','web/_headers','scripts/build-device.mjs','scripts/device-ai-worker-entry.mjs','.github/workflows/qa.yml','docs/RELEASE_STATUS.md','docs/LOCAL_QA.txt','docs/LEARNING_INSIGHTS.md','web/learning-insights-core.js','tests/learning-insights.test.mjs'];
+const REQUIRED=['package.json','README_TR.md','SECURITY.md','wrangler.example.jsonc','worker/index.mjs','worker/access-auth.mjs','worker/backend.mjs','web/index.html','web/_headers','scripts/build-device.mjs','scripts/device-ai-worker-entry.mjs','.github/workflows/qa.yml','docs/RELEASE_STATUS.md','docs/LOCAL_QA.txt','docs/LEARNING_INSIGHTS.md','web/learning-insights-core.js','tests/learning-insights.test.mjs','tests/device-ai-study.test.mjs','docs/AI_STUDY_GENERATION.md'];
 export function inspectRelease(root=process.cwd()){
  root=resolve(root);const checks=[],warnings=[];const check=(name,ok,detail)=>checks.push({name,ok:Boolean(ok),detail});
  for(const file of REQUIRED){const present=existsSync(join(root,file));check('required:'+file,present,present?'present':'missing')}
@@ -38,6 +38,8 @@ export function inspectRelease(root=process.cwd()){
  check('learning-insights:panel',/id=["']learningInsightsPanel33["']/.test(html)&&/function renderLearningInsights33/.test(synapse)&&/renderLearningInsights33\(\)/.test(synapse),'Synapse renders the learning-insights panel');
  check('learning-insights:tested',/wilsonLowerBound/.test(analyticsTest)&&/objectiveAccuracy/.test(analyticsTest),'statistical and evidence-separation tests are present');
  check('learning-insights:documented',/Evidence rules/.test(read('docs/LEARNING_INSIGHTS.md'))&&/Known limitations/.test(read('docs/LEARNING_INSIGHTS.md')),'evidence rules and limitations documented');
+ const studyTest=read('tests/device-ai-study.test.mjs'),studyDoc=read('docs/AI_STUDY_GENERATION.md');
+ check('ai-study:source-validation',/studyValidate/.test(studyTest)&&/Unknown source IDs/.test(studyDoc),'source mapping and rejection behavior are tested and documented');
  const failed=checks.filter(x=>!x.ok);
  return {ok:failed.length===0,checks,warnings,summary:{passed:checks.length-failed.length,failed:failed.length,warnings:warnings.length,scriptReferences:refs.length,migrations:migrations.length}};
 }
