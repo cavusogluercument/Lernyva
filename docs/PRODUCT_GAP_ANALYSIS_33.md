@@ -156,3 +156,5 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - The scheduler is a lightweight SM-2-inspired study aid, not a validated clinical learning-outcome measure.
 
 - Expanded the starter bank to 30 questions across anatomy, histology, embryology, physiology, biochemistry, microbiology, pathology, pharmacology, immunology, genetics, public health, biostatistics and core clinical specialties.
+
+- Added a user-triggered JSON export for local question attempts, wrong-question IDs and spaced-repetition schedule so device-local study progress can be backed up.
