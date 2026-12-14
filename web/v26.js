@@ -150,7 +150,7 @@ async function generateBookletLocalAI26(){
  const title=$('bookletTitle7').value.trim()||'Yerel AI çalışma kitapçığı';
  let pages=Array.isArray(bookletPages8)&&bookletPages8.length?bookletPages8.map(p=>({...p})): [{source:title,page:null,text:$('bookletText7').value.trim()}];
  if(!pages.some(p=>String(p.text||'').trim().length>=40))return toast('Önce okunabilir bir PDF/TXT kaynağı yükle.');
- const chunks=[];for(const page of pages){for(const part of D26.sourceChunks(String(page.text||''),1400)){if(part.length<40)continue;chunks.push({source:String(page.source||title),page:Number.isInteger(page.page)?page.page:null,text:part});if(chunks.length>=5)break}if(chunks.length>=5)break}
+ let chunks;try{chunks=D26.studyChunkPages(pages.map(p=>({source:String(p.source||title),page:Number.isInteger(p.page)?p.page:null,text:String(p.text||'')})))}catch(e){return toast(e.message)}
  if(!chunks.length)return toast('Kaynakta yeterli metin bulunamadı.');
  const prior=button.textContent,job=++deviceJob26;deviceOp26='booklet';deviceProgress26=0;deviceText26='Kitapçık için kaynak bölümleri hazırlanıyor…';button.disabled=true;button.textContent='Kitapçık hazırlanıyor…';paintDevice26();syncDeviceControls26();
  try{
