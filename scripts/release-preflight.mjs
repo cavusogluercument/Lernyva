@@ -40,6 +40,7 @@ export function inspectRelease(root=process.cwd()){
  check('learning-insights:documented',/Evidence rules/.test(read('docs/LEARNING_INSIGHTS.md'))&&/Known limitations/.test(read('docs/LEARNING_INSIGHTS.md')),'evidence rules and limitations documented');
  const studyTest=read('tests/device-ai-study.test.mjs'),studyDoc=read('docs/AI_STUDY_GENERATION.md');
  check('ai-study:source-validation',/studyValidate/.test(studyTest)&&/Unknown source IDs/.test(studyDoc),'source mapping and rejection behavior are tested and documented');
+ check('ai-study:page-citations',/studyBuildPages/.test(read('web/device-ai-core.js'))&&/page-aware/.test(studyDoc.toLowerCase())&&/pageResult/.test(studyTest),'PDF page references survive source validation');
  const failed=checks.filter(x=>!x.ok);
  return {ok:failed.length===0,checks,warnings,summary:{passed:checks.length-failed.length,failed:failed.length,warnings:warnings.length,scriptReferences:refs.length,migrations:migrations.length}};
 }
