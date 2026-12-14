@@ -1,6 +1,6 @@
-# BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
+# BILVION Focus 33.0 — Bağımsız Cloudflare dağıtımı
 
-Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
+Bu sürüm mevcut BILVION Focus uygulamasının bağımsız dağıtım adayıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 59 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
 
 ## 32.1 mühendislik sertleştirmesi
 - `npm run preflight`: gerekli dosyaları, HTML script varlıklarını, migration sırasını, kimlik doğrulama kontrollerini, güvenlik başlıklarını, gizli yapılandırma ignore kurallarını ve CI adımlarını denetler. Gerçek Cloudflare/cihaz doğrulamalarını ayrıca bekleyen dış kapılar olarak raporlar.
