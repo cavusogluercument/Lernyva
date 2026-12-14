@@ -62,3 +62,9 @@ assert.equal(bookletSections.extracts[1].ref,'Yenidoğan · sayfa 9 · s. 9');
 assert.equal(bookletSections.questions[0].kind,'open');
 assert.throws(()=>ai.studyToBookletSections([]),/1–5 doğrulanmış/);
 assert.throws(()=>ai.studyToBookletSections([{summary:[],questions:[]}]),/kaynakla eşleşen/);
+
+const bookletChunks=ai.studyChunkPages([{source:'RDS.pdf',page:17,text:Array.from({length:50},(_,i)=>'Cümle '+i+' surfaktan alveollerin yüzey gerilimini azaltır.').join(' ')}]);
+assert.ok(bookletChunks.length<=5);
+assert.ok(bookletChunks.every(x=>x.text.length<=1400&&x.page===17&&x.source==='RDS.pdf'));
+assert.ok(bookletChunks.every(x=>pageAI.studyBuildPages([{page:x.page,text:x.text}],x.source).sources.length<=24));
+assert.throws(()=>ai.studyChunkPages([]),/kaynak sayfaları gerekli/);
