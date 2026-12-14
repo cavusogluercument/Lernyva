@@ -158,3 +158,10 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Expanded the starter bank to 30 questions across anatomy, histology, embryology, physiology, biochemistry, microbiology, pathology, pharmacology, immunology, genetics, public health, biostatistics and core clinical specialties.
 
 - Added a user-triggered JSON export for local question attempts, wrong-question IDs and spaced-repetition schedule so device-local study progress can be backed up.
+
+
+### Timed TUS mock exam — initial simulation
+- Added a timed exam mode with 10/20/30 question presets, mixed/basic/clinical selection, countdown timer, question palette, previous/next navigation, answer selection and mark-for-review state.
+- Submission shows correct/wrong/blank counts, a percentage score, topic-level performance and per-question explanations; wrong answers do not subtract from correct answers.
+- Exam history is saved locally and can be exported as JSON.
+- The current bank has 30 original questions, so this is a 30-question maximum starter simulation, not a 100-question full-length TUS exam or an official ÖSYM score.
