@@ -17,7 +17,7 @@ export function config(env){
         rawAllowed=String(env.ACCESS_ALLOWED_EMAILS||'').trim();
   if(!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,62})\.cloudflareaccess\.com$/.test(domain)||
      !/^[a-fA-F0-9]{64}$/.test(aud)||!validEmail(owner)||/example\.(com|org)$/.test(owner))fail();
-  const listed=rawAllowed?rawAllowed.split(/[;,\\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[owner];
+  const listed=rawAllowed?rawAllowed.split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[owner];
   if(listed.length>100||listed.some(x=>!validEmail(x)||/example\.(com|org)$/.test(x)))fail();
   const allowedEmails=new Set([owner,...listed]);
   return {domain,aud,owner,allowedEmails};
@@ -52,7 +52,7 @@ async function publicKeys(domain,fetcher,now,force=false){
 }
 export async function verifyAccess(request,env,{fetcher=fetch,now=Math.floor(Date.now()/1000)}={}){
   try{
-    const {domain,aud,owner}=config(env);
+    const {domain,aud,allowedEmails}=config(env);
     const token=request.headers.get('cf-access-jwt-assertion');
     if(!token||token.length>16000)fail();
     const parts=token.split('.');if(parts.length!==3)fail();
