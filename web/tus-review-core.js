@@ -10,7 +10,7 @@ function schedule(previous,grade,now=Date.now()){
  let ease=Math.max(1.3,Math.min(3,Number.isFinite(p.ease)?p.ease:2.5));
  if(grade===0){repetitions=0;interval=0}
  else if(grade===1){repetitions=0;interval=1;ease=Math.max(1.3,ease-.2)}
- else {repetitions++;if(repetitions===1)interval=1;else if(repetitions===2)interval=3;else interval=Math.min(3650,Math.round(interval*ease));if(grade===3)ease=Math.min(3,ease+.15);if(grade===2)ease=Math.max(1.3,ease-.05)}
+ else {repetitions++;if(repetitions===1)interval=1;else if(repetitions===2)interval=3;else interval=Math.min(3650,Math.round(interval*ease));if(grade===3)ease=Math.min(3,ease+.15)}
  return {repetitions,interval,ease,due:addDays(now,interval),lastReviewed:new Date(now).toISOString(),grade};
 }
 function isDue(record,now=Date.now()){return !record||!record.due||record.due<=dayKey(now)}
