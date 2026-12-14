@@ -165,3 +165,8 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Submission shows correct/wrong/blank counts, a percentage score, topic-level performance and per-question explanations; wrong answers do not subtract from correct answers.
 - Exam history is saved locally and can be exported as JSON.
 - The current bank has 30 original questions, so this is a 30-question maximum starter simulation, not a 100-question full-length TUS exam or an official ÖSYM score.
+
+### TUS bank expansion — 45 original questions
+- Added 15 additional clinical questions covering cardiology, endocrine emergencies, nephrology, infectious diseases, obstetrics, surgery, hematology, pulmonology, neurology, pediatrics and emergency medicine.
+- Updated the mock exam presets to 10/20/30/40/45, with a 45-question maximum for the mixed bank; section-specific exams remain limited by available questions.
+- Added tests for the expanded bank and representative new answer keys. Content remains educational starter material requiring ongoing faculty/reference review.
