@@ -38,3 +38,14 @@ assert.throws(()=>pageAI.studyBuildPages([{page:1,text:'a'.repeat(8000)}]),/24 k
 const splitPage=pageAI.studyBuildPages([{page:4,text:'Surfaktan alveollerin yüzey gerilimini azaltır. Prematüre bebeklerde surfaktan eksikliği alveoler kollapsa yol açabilir.'},{page:9,text:'Solunum desteği klinik duruma göre planlanır. Uygun hastada surfaktan replasmanı değerlendirilir.'}],'Sayfa bölme');
 assert.deepEqual(Array.from(splitPage.sources,x=>x.page),[4,4,9,9]);
 assert.equal(splitPage.sources.length,4);
+
+const examPayload=ai.studyBuildExam(sourceText,'RDS');
+assert.ok(examPayload.schema.properties.options);
+assert.equal(examPayload.schema.properties.options.minItems,5);
+const examOutput={question:'Surfaktanın temel işlevi nedir?',options:['Yüzey gerilimini azaltmak','Kan basıncını artırmak','Eritrosit üretmek','Bronşları genişletmek','Bilirubini bağlamak'],correctAnswer:'Yüzey gerilimini azaltmak',explanation:'Kaynakta surfaktanın alveoler yüzey gerilimini azalttığı belirtilir.',sourceId:'S1'};
+const examValidated=ai.studyValidateExam({text:JSON.stringify(examOutput),model:'untrusted'},examPayload);
+assert.equal(examValidated.correctAnswer,examOutput.correctAnswer);
+assert.equal(examValidated.evidence,examPayload.sources[0].text);
+assert.equal(examValidated.model,'');
+assert.throws(()=>ai.studyValidateExam({text:JSON.stringify({...examOutput,sourceId:'S999'})},examPayload),/doğrulamasından geçemedi/);
+assert.throws(()=>ai.studyValidateExam({text:JSON.stringify({...examOutput,options:['A','A','B','C','D']})},examPayload),/doğrulamasından geçemedi/);
