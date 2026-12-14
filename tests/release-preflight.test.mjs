@@ -25,7 +25,7 @@ try{
     engines:{node:'>=22.13.0'},
     scripts:{test:'node test','build-device':'node build',preflight:'node scripts/release-preflight.mjs'}
   }));
-  put('web/index.html','<script src="/app.js"></script>');
+  put('web/index.html','<meta name="viewport" content="width=device-width, initial-scale=1"><style>@media (max-width: 600px){body{padding:1rem}}</style><script src="/app.js"></script>');
   put('web/app.js');
   put('migrations/0000_base.sql');
   put('migrations/0001_next.sql');
@@ -53,7 +53,7 @@ try{
   assert.ok(broken.checks.some(x=>x.name==='assets:script-references'&&!x.ok));
 
   put('web/app.js');
-  put('web/index.html','<script src="/app.js"></script><script src="/missing.js"></script>');
+  put('web/index.html','<meta name="viewport" content="width=device-width, initial-scale=1"><style>@media (max-width: 600px){body{padding:1rem}}</style><script src="/app.js"></script><script src="/missing.js"></script>');
   const missing=inspectRelease(root);
   assert.ok(missing.checks.some(x=>x.name==='assets:script-references'&&!x.ok));
 
