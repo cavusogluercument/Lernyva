@@ -50,7 +50,7 @@ assert.equal(examValidated.model,'');
 assert.throws(()=>ai.studyValidateExam({text:JSON.stringify({...examOutput,sourceId:'S999'})},examPayload),/doğrulamasından geçemedi/);
 assert.throws(()=>ai.studyValidateExam({text:JSON.stringify({...examOutput,options:['A','A','B','C','D']})},examPayload),/doğrulamasından geçemedi/);
 
-const examPagePayload=ai.studyBuildExam(pageText,'Sayfa klinik soru',[{page:17,text:pageText}]);
+const examPagePayload=ai.studyBuildExam(sourceText,'Sayfa klinik soru',[{page:17,text:sourceText}]);
 const examPageResult=ai.studyValidateExam({text:JSON.stringify({...examOutput,sourceId:'S1'})},examPagePayload);
 assert.equal(examPageResult.page,17);
 
