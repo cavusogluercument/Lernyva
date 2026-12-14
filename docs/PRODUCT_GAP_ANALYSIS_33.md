@@ -134,3 +134,10 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - The learner can log Basic and Clinical Sciences practice results separately. Net figures are clearly labeled as a local practice estimate, not an official ÖSYM score.
 
 - Added separate 100-question TUS Basic Sciences and Clinical Sciences presets to the existing immersive exam hall. The user must set the exam duration and current rules from the applicable ÖSYM guide; the preset does not claim an official duration.
+
+
+### TUS original question practice — first content set
+- Added 15 original five-option practice questions split between Basic and Clinical Sciences, with topic and difficulty filters.
+- Answers reveal explanations and a source-topic label only after selection.
+- Incorrect questions are saved to a device-local wrong-answer list and can be filtered for another practice round.
+- The question bank is explicitly labeled as original educational material, not official ÖSYM questions. Medical explanations should be reviewed against current references.
