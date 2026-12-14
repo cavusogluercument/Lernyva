@@ -132,3 +132,5 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - The 7–60 day route schedules two daily study blocks and cycles through unfinished subjects, converting subsequent exposures into spaced revision.
 - The preview can transfer non-conflicting blocks into the existing study calendar; collisions and capacity limits are skipped rather than overwriting existing work.
 - The learner can log Basic and Clinical Sciences practice results separately. Net figures are clearly labeled as a local practice estimate, not an official ÖSYM score.
+
+- Added separate 100-question TUS Basic Sciences and Clinical Sciences presets to the existing immersive exam hall. The user must set the exam duration and current rules from the applicable ÖSYM guide; the preset does not claim an official duration.
