@@ -51,7 +51,7 @@ export function inspectRelease(root=process.cwd()){
     ['audience validation',/claims\.aud/],
     ['issuer validation',/claims\.iss/],
     ['expiry validation',/claims\.exp/],
-    ['owner email validation',/claims\.email\.toLowerCase\(\)!==owner/]
+    ['multi-user allowlist',/allowedEmails\.has\(claims\.email\.toLowerCase\(\)\)/]
   ])check('security:'+name,pattern.test(auth),pattern.test(auth)?'source guard present':'guard missing');
 
   const headers=read('web/_headers');
@@ -67,7 +67,7 @@ export function inspectRelease(root=process.cwd()){
   check('ci:release-preflight',/npm run preflight/.test(workflow),'release preflight is in CI');
 
   const tus=read('web/tus-core.js'),tusTest=read('tests/tus-core.test.mjs');
-  check('tus:core-api',/var BILVIONTUS=/.test(tus)&&/function sanitize\(/.test(tus)&&/function buildPlan\(/.test(tus),
+  check('tus:core-api',/BILVIONTUS=Object\.freeze/.test(tus)&&/function sanitize\(/.test(tus)&&/function buildPlan\(/.test(tus),
     'curriculum, validation and study-plan API are present');
   check('tus:core-tests',/T\.sanitize/.test(tusTest)&&/T\.buildPlan/.test(tusTest)&&/T\.net/.test(tusTest),
     'TUS data validation, planner and practice-net behavior are covered');
