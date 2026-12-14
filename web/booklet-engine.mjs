@@ -34,7 +34,7 @@ export function buildBookletContents(booklet){
   const group=groups.get(source)||{source,count:0,pages:new Set()};
   group.count++;
   if(Number.isInteger(item.page)&&item.page>0)group.pages.add(item.page);
-  else {const match=String(item.ref||'').match(/(?:s\\.|sayfa)\\s*(\\d+)/i);if(match)group.pages.add(Number(match[1]))}
+  else {const match=String(item.ref||'').match(/(?:s\.|sayfa)\s*(\d+)/i);if(match)group.pages.add(Number(match[1]))}
   groups.set(source,group);
  }
  const chapters=[...groups.values()].map(g=>({source:g.source,count:g.count,pages:[...g.pages].sort((a,b)=>a-b)}));
