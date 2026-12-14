@@ -126,3 +126,9 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Added separate basic/clinical mock-result logging with a transparent practice net calculation; it is not an official ÖSYM score prediction.
 - Added direct links to the existing booklet, adaptive exam and mistake-review workflows rather than duplicating those systems.
 - The curriculum is an editable study taxonomy, not an official ÖSYM weighting or question blueprint. Always verify current exam format and dates against the current ÖSYM guide.
+
+
+### TUS preparation center — calendar and study loop
+- The 7–60 day route schedules two daily study blocks and cycles through unfinished subjects, converting subsequent exposures into spaced revision.
+- The preview can transfer non-conflicting blocks into the existing study calendar; collisions and capacity limits are skipped rather than overwriting existing work.
+- The learner can log Basic and Clinical Sciences practice results separately. Net figures are clearly labeled as a local practice estimate, not an official ÖSYM score.
