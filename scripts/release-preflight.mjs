@@ -12,7 +12,7 @@ const REQUIRED=[
 export function inspectRelease(root=process.cwd()){
  root=resolve(root);const checks=[],warnings=[];
  const check=(name,ok,detail)=>checks.push({name,ok:Boolean(ok),detail});
- for(const file of REQUIRED){const present=existsSync(join(root,file));check(`required:${file}`,present,present?'present':'missing')}
+ for(const file of REQUIRED){const present=existsSync(join(root,file));check(\`required:\${file}\`,present,present?'present':'missing')}
  const read=path=>existsSync(join(root,path))?readFileSync(join(root,path),'utf8'):'';
  let pkg={};try{pkg=JSON.parse(read('package.json'))}catch{}
  check('package:node-engine',Boolean(pkg.engines?.node&&pkg.engines.node.includes('22')),pkg.engines?.node||'missing Node engine');
@@ -20,21 +20,21 @@ export function inspectRelease(root=process.cwd()){
  check('package:device-build',typeof pkg.scripts?.['build-device']==='string',pkg.scripts?.['build-device']||'missing');
  check('package:preflight-script',typeof pkg.scripts?.preflight==='string',pkg.scripts?.preflight||'missing');
  const html=read('web/index.html');
- const refs=[...html.matchAll(/<script\\b[^>]*\\bsrc=[\"']([^\"']+)[\"'][^>]*>/gi)].map(m=>m[1]).filter(x=>x.startsWith('/')&&!x.startsWith('//'));
- const missingAssets=refs.filter(src=>!existsSync(join(root,'web',src.replace(/^\\//,''))));
- check('assets:script-references',refs.length>0&&missingAssets.length===0,missingAssets.length?`missing: ${missingAssets.join(', ')}`:`${refs.length} local script references resolved`);
+ const refs=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m=>m[1]).filter(x=>x.startsWith('/')&&!x.startsWith('//'));
+ const missingAssets=refs.filter(src=>!existsSync(join(root,'web',src.replace(/^\//,''))));
+ check('assets:script-references',refs.length>0&&missingAssets.length===0,missingAssets.length?\`missing: \${missingAssets.join(', ')}\`:\`\${refs.length} local script references resolved\`);
  const migrationDir=join(root,'migrations');let migrations=[];
- if(existsSync(migrationDir))migrations=readdirSync(migrationDir).filter(x=>/^\\d{4}_.+\\.sql$/.test(x)).sort();
+ if(existsSync(migrationDir))migrations=readdirSync(migrationDir).filter(x=>/^\d{4}_.+\.sql$/.test(x)).sort();
  const nums=migrations.map(x=>Number(x.slice(0,4))),contiguous=nums.every((n,i)=>n===i);
  check('database:migration-sequence',migrations.length>0&&contiguous,migrations.length?migrations.join(', '):'no migrations found');
  const auth=read('worker/access-auth.mjs');
- for(const [name,pattern] of [['signature verification',/crypto\\.subtle\\.verify/],['audience validation',/claims\\.aud/],['issuer validation',/claims\\.iss/],['expiry validation',/claims\\.exp/],['owner email validation',/claims\\.email\\.toLowerCase\\(\\)!==owner/]])check(`security:${name}`,pattern.test(auth),pattern.test(auth)?'source guard present':'guard missing');
+ for(const [name,pattern] of [['signature verification',/crypto\.subtle\.verify/],['audience validation',/claims\.aud/],['issuer validation',/claims\.iss/],['expiry validation',/claims\.exp/],['owner email validation',/claims\.email\.toLowerCase\(\)!==owner/]])check(\`security:\${name}\`,pattern.test(auth),pattern.test(auth)?'source guard present':'guard missing');
  const headers=read('web/_headers');
- check('headers:nosniff',/X-Content-Type-Options:\\s*nosniff/i.test(headers),'static asset response hardening');
- check('headers:noindex',/X-Robots-Tag:\\s*noindex/i.test(headers),'private application indexing disabled');
+ check('headers:nosniff',/X-Content-Type-Options:\s*nosniff/i.test(headers),'static asset response hardening');
+ check('headers:noindex',/X-Robots-Tag:\s*noindex/i.test(headers),'private application indexing disabled');
  const ignore=read('.gitignore');
- check('secrets:wrangler-config-ignored',/^wrangler\\.jsonc$/m.test(ignore),'account-specific config ignored');
- check('secrets:env-files-ignored',/^\\.dev\\.vars$/m.test(ignore)&&/^\\.env$/m.test(ignore),'local environment files ignored');
+ check('secrets:wrangler-config-ignored',/^wrangler\.jsonc$/m.test(ignore),'account-specific config ignored');
+ check('secrets:env-files-ignored',/^\.dev\.vars$/m.test(ignore)&&/^\.env$/m.test(ignore),'local environment files ignored');
  const workflow=read('.github/workflows/qa.yml');
  check('ci:unit-tests',/npm test/.test(workflow),'unit/backend suite is in CI');
  check('ci:integration-tests',/npm run test:integration/.test(workflow),'synthetic DOM suite is in CI');
@@ -50,9 +50,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
  if(process.argv.includes('--json'))console.log(JSON.stringify(result,null,2));
  else{
   console.log('BILVION Focus — Release preflight');
-  for(const c of result.checks)console.log(`${c.ok?'PASS':'FAIL'} ${c.name} — ${c.detail}`);
-  for(const w of result.warnings)console.log(`PENDING ${w.gate} — ${w.status}`);
-  console.log(`\\n${result.summary.passed}/${result.checks.length} source checks passed; ${result.warnings.length} external gate(s) pending.`);
+  for(const c of result.checks)console.log(\`\${c.ok?'PASS':'FAIL'} \${c.name} — \${c.detail}\`);
+  for(const w of result.warnings)console.log(\`PENDING \${w.gate} — \${w.status}\`);
+  console.log(\`\\n\${result.summary.passed}/\${result.checks.length} source checks passed; \${result.warnings.length} external gate(s) pending.\`);
  }
  if(!result.ok)process.exitCode=1;
 }
