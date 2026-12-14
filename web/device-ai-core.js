@@ -1,5 +1,5 @@
 'use strict';
-const BILVIONDeviceAI=(()=>{
+var BILVIONDeviceAI=(()=>{
  const models=Object.freeze({small:{label:'Qwen 2.5 · 0,5B',base:'Qwen2.5-0.5B-Instruct',vram16:945,vram32:1061},balanced:{label:'Qwen 2.5 · 1,5B',base:'Qwen2.5-1.5B-Instruct',vram16:1630,vram32:1889}});
  const idFor=(family,f16)=>models[family]?models[family].base+'-'+(f16?'q4f16_1':'q4f32_1')+'-MLC':null;
  const modelIds=Object.freeze(Object.keys(models).flatMap(k=>[idFor(k,true),idFor(k,false)]));
