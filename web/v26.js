@@ -134,7 +134,7 @@ function renderStudyExam26(){
 }
 async function generateStudyExam26(){
  if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26())return;
- let prepared;try{const value=$('deviceStudyText26').value;prepared=studySelectedPage26!==null&&value===studySelectedText26?D26.studyBuildPages([{page:studySelectedPage26,text:studySelectedText26}],studyTitle26):D26.studyBuild(value,studyTitle26);prepared=D26.studyBuildExam(value,studyTitle26);if(studySelectedPage26!==null&&value===studySelectedText26)prepared=D26.studyBuildExam(value,studyTitle26); }catch(e){return studyStatus26(e.message)}
+ let prepared;try{const value=$('deviceStudyText26').value,pages=studySelectedPage26!==null&&value===studySelectedText26?[{page:studySelectedPage26,text:studySelectedText26}]:null;prepared=D26.studyBuildExam(value,studyTitle26,pages)}catch(e){return studyStatus26(e.message)}
  const job=++deviceJob26;deviceOp26='study';deviceProgress26=0;studyExamResult26=null;studyStatus26('Kaynak temelli klinik soru hazırlanıyor…');deviceText26='Cihaz içi klinik soru üretimi çalışıyor…';paintDevice26();syncStudyControls26();
  try{const res=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);if(job!==deviceJob26)return;studyExamResult26=D26.studyValidateExam(res,prepared);renderStudyExam26();studyStatus26('Klinik soru hazır. Doğru cevabı ve kanıtı kaynaktan kontrol et.');deviceText26='Kaynak temelli klinik soru üretimi tamamlandı.'}
  catch(e){if(job===deviceJob26)studyStatus26('Klinik soru üretilemedi: '+String(e.message||e).slice(0,220))}
