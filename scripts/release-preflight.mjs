@@ -42,7 +42,7 @@ export function inspectRelease(root=process.cwd()){
  check('ai-study:source-validation',/studyValidate/.test(studyTest)&&/Unknown source IDs/.test(studyDoc),'source mapping and rejection behavior are tested and documented');
  check('ai-study:page-citations',/studyBuildPages/.test(read('web/device-ai-core.js'))&&/page-aware/.test(studyDoc.toLowerCase())&&/pageResult/.test(studyTest),'PDF page references survive source validation');
  check('ai-study:pdf-ui-integration',/extractStudyPages26/.test(read('web/v26.js'))&&/studyBuildPages/.test(read('web/v26.js'))&&/PDF s\\./.test(read('web/v26.js')),'library PDF and Atlas page flow preserve page labels in local AI workshop');
- check('ai-study:clinical-question',/studyBuildExam/.test(read('web/device-ai-core.js'))&&/studyValidateExam/.test(read('web/device-ai-core.js'))&&/generateStudyExam26/.test(read('web/v26.js'))&&/deviceStudyExam26/.test(read('web/index.html')),'source-grounded five-option clinical question flow is wired and validated');
+ check('ai-study:clinical-question',/studyBuildExam/.test(read('web/device-ai-core.js'))&&/studyValidateExam/.test(read('web/device-ai-core.js'))&&/studyBuildExam\(value,studyTitle26,pages\)/.test(read('web/v26.js'))&&/generateStudyExam26/.test(read('web/v26.js'))&&/deviceStudyExam26/.test(read('web/index.html')),'source-grounded five-option clinical question flow is wired and validated');
  const failed=checks.filter(x=>!x.ok);
  return {ok:failed.length===0,checks,warnings,summary:{passed:checks.length-failed.length,failed:failed.length,warnings:warnings.length,scriptReferences:refs.length,migrations:migrations.length}};
 }
