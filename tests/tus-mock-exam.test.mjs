@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+const js=readFileSync(new URL('../web/tus-mock-exam.js',import.meta.url),'utf8');
+for(const id of ['tusMockSection34','tusMockCount34','tusMockDuration34','tusMockStart34','tusMockGrid34','tusMockFinish34','tusMockResult34','tusMockReview34','tusMockExport34'])assert.ok(html.includes('id="'+id+'"'), 'missing UI '+id);
+assert.ok(html.includes('<script src="/tus-mock-exam.js"></script>'));
+for(const feature of ['setInterval(tick,1000)','Math.max(0','exam.flags','exam.answers','tusMockPrev34','tusMockNext34','tusMockFinish34','localStorage.setItem','bilvion-tus-deneme-gecmisi.json','Yanlışlar doğruları götürmez'])assert.ok(js.includes(feature),'missing feature '+feature);
+assert.ok(!js.includes('innerHTML'),'question content must use safe text DOM APIs');
+assert.ok(js.includes("Math.min(+el('tusMockCount34').value||10,pool.length)"),'exam size must not exceed available questions');
+console.log('PASS TUS timed mock exam wiring and safety checks');
