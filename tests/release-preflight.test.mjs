@@ -29,12 +29,12 @@ try{
   put('web/app.js');
   put('migrations/0000_base.sql');
   put('migrations/0001_next.sql');
-  put('worker/access-auth.mjs','crypto.subtle.verify claims.aud claims.iss claims.exp claims.email.toLowerCase()!==owner');
+  put('worker/access-auth.mjs','crypto.subtle.verify claims.aud claims.iss claims.exp allowedEmails.has(claims.email.toLowerCase())');
   put('web/_headers','X-Content-Type-Options: nosniff\nX-Robots-Tag: noindex');
   put('.gitignore','wrangler.jsonc\n.dev.vars\n.env');
   put('.github/workflows/qa.yml','npm test\nnpm run test:integration\nnpm run preflight');
   put('docs/RELEASE_STATUS.md','Actual Cloudflare account deployment\nWindows RTX 4060\nPhysical iOS\nNative mobile signed builds');
-  put('web/tus-core.js','var BILVIONTUS=(()=>{function sanitize(){} function buildPlan(){}})();');
+  put('web/tus-core.js','root.BILVIONTUS=Object.freeze({sanitize(){},buildPlan(){}});');
   put('tests/tus-core.test.mjs','T.sanitize T.buildPlan T.net');
   put('web/device-ai-core.js','function studyBuildPages(){}');
   put('web/v26.js',"function extractStudyPages26(){ studyBuildPages(); } const label='PDF s.';");
