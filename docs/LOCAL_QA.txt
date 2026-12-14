@@ -63,3 +63,47 @@ PASS actual SQLite migration: atomic archived versions, retention of five, isola
 
 Pinned local worker rebuild SHA-256: a98809ff474b95344a072783c84ccf72c3be20634bb77ed2b0d166dbb144a6fd (identical to bundled worker).
 Cloudflare deployment, actual hardware/AI inference and native iOS/Android binaries: not verified.
+
+Full synthetic integration suite (exit code 0):
+PASS synthetic DOM startup: all HTML scripts, navigation, task creation, local search and resume state
+PASS synthetic DOM learning flow: five-option booklet → preflight → hall answer → result/journal → recovery → draft restore → portable archive
+PASS Compass: profile and goal, timer sharing, recommendation priority, collapsed navigation/search, analytics link
+PASS Momentum: real daily totals, heatmap range, collision-safe route, journal backup, desk selection
+PASS Orbit integration: quick counters, immersive entry, mini timer progress
+PASS Atlas text: saved resource, reading progress, bookmarks, favorite/filter, persistent note, notebook, search, source handoff and backup
+PASS Atlas PDF integration (stub): rendering state, extracted text, page navigation and exact page attribution
+PASS Atlas original-PDF and extracted-text progress remain separate
+PASS Viva: closed-book answer, persisted draft, paused timer, explicit rubric, weak review card, report and backup
+PASS Viva Atlas page source-derived oral questions
+PASS Viva simulated microphone permission, local audio playback/cleanup, latest score and per-topic progress
+PASS Nexus preview, unresolved conflict guard, explicit remote choice, CAS, merged device application, local recovery checkpoint
+PASS legacy backup preserves verified paper-key result, flags and matching exercise
+PASS Nexus multi-store rollback retains prior browser records and live state
+PASS Sanctuary simulated Web Audio: explicit playback, independent volume, scene preset, stop cleanup and saved preferences
+PASS Sanctuary actual completed focus log, intention, parking, task conversion and backup
+PASS Sanctuary simulated wake lock, mobile exam layout, answer counts, unchanged deadline and existing confirmation
+PASS Voyager goal, duplicate-aware bulk import, source link, preview, atomic rollback, calendar commit, paused timer protection, completed focus and backup
+PASS Voice local dialogue: simulated Turkish speech/recognition, 2 turns, no fake AI score, self grade, report and backup
+PASS Voice mocked AI assessment, explicit consent, request failure preserves draft, source-validated weighted grading
+PASS session-only key entry, verified request, AI assessment, clear password input, no storage/snapshot leakage, disconnect
+PASS credential file picker: local read, masked field, no persistent key, cleanup on navigation
+PASS hybrid mocked WebGPU load/real protocol, local-first route, adaptive question, invalid output preserves draft, zero cloud calls, report, backup, local source workshop, release and consent fallback
+PASS Synapse deduplicated objective/card evidence, hidden source answer, transactional rollback, verified correction, card scheduling and backup
+PASS Synapse actual recall draft resume, distinct self grading, planner collision guard including midnight, voice handoff and mobile dock
+PASS batch library preview, SHA-256 duplicate skip, explicit commit, saved resources and Voyager topic linkage
+PASS opt-in hands-free TTS-to-recognition, manual-stop safety, natural-final auto-submit and cleanup
+PASS expanded hybrid health status, update check and active-session refresh guard
+PASS unified search for Voyager, Synapse and voice reports with direct navigation
+PASS Polaris: 58/58 menu navigation, selected state, no duplicate DOM IDs or unbound enabled buttons, discoverable voice settings and dashboard priority
+PASS Polaris: planner invalid date/time, midnight bounds, equal-edge scheduling, multi-block atomicity, quota rollback
+PASS Polaris: failed core storage preserves form/draft; failed bank and optical hand-in retain active answers and support successful retry
+PASS Polaris: mutually exclusive bank/paper exams, failed marking preserves prior choice and elapsed deadline locks answers
+PASS Polaris: concurrent media permission guarded, leave cancels pending access, late microphone/camera stream stops immediately
+PASS Ultra Pro scoped source and question evidence, collision-safe preview, atomic linked planner commit, quota rollback
+PASS APEX: confidence setting, answer-change reset, quota rollback, immersive mode, atomic hand-in, validated backup, dashboard and real targeted exam
+PASS APEX evidence: selected text and archived page retrieval, no fabricated page numbers, explicit PDF page scan, exact quote and resource cleanup (PDF parser stub)
+PASS APEX review retention transaction, cross-store rollback and observed rate
+PASS APEX: cancel during pending PDF page, no late evidence result, document cleanup
+PASS Device Lab simulated GPU actual-value verification and mismatch detection, adapter denial, three fixed worker inference samples, metrics and cleanup (NOT physical GPU)
+PASS Device Lab simulated late microphone cancellation, explicit TTS heard confirmation and transcript-free STT result
+PASS Android recovery: compatibility GPU probe, no model download without core adapter, interim-only STT cannot pass, error-specific STT metrics

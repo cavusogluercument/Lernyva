@@ -2,9 +2,9 @@
 
 | Gate | Status |
 | --- | --- |
-| 58-menu synthetic regression | Previous version 32.0 passed; rerun included in CI |
-| Independent JWT owner verification, CSRF, fake identity rejection | Automated tests included |
-| D1 schema / SQLite migrations | Automated tests included |
+| 58-menu synthetic regression | Standalone RC rerun completed: 58/58 menus passed; included in CI |
+| Independent JWT owner verification, CSRF, fake identity rejection | Automated tests passed locally |
+| D1 schema / SQLite migrations | Automated tests passed locally |
 | Worker bundle source and pinned dependencies | Included |
 | Actual Cloudflare account deployment and OTP delivery | Pending |
 | Android GPU adapter and local model | Retest pending; historical 31.0 had no adapter |
