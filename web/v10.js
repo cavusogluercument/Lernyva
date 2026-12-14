@@ -46,7 +46,7 @@ let paper10;try{paper10=JSON.parse(localStorage.getItem('bilvion-paper-exam-v10'
 function savePaper10(){try{localStorage.setItem('bilvion-paper-exam-v10',JSON.stringify(paper10));return true}catch{toast('Optik form kaydedilemedi. Depolamada yer açmayı dene.');return false}}
 function say10(text){if(!hallAnnounce10||!('speechSynthesis'in window))return;try{let u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';u.rate=.85;u.pitch=.9;speechSynthesis.speak(u)}catch{}}
 function examHallInfo10(){$('examHallBank10').textContent=v4.bank.length+' soru bankada. Kendi basılı kitapçığınla da 150 dakikalık prova yapabilirsin.';$('hallContinue10').disabled=!(v4.active||paper10)}
-$('hallPreset10').onchange=e=>{if(e.target.value==='ales'){$('hallMinutes10').value=150;$('hallCount10').value=100}else if(e.target.value==='quick'){$('hallMinutes10').value=15;$('hallCount10').value=10}};
+$('hallPreset10').onchange=e=>{if(e.target.value==='ales'){$('hallMinutes10').value=150;$('hallCount10').value=100}else if(e.target.value==='quick'){$('hallMinutes10').value=15;$('hallCount10').value=10}else if(['tus-basic','tus-clinical'].includes(e.target.value)){$('hallCount10').value=100;$('hallSections11').value=1}};
 function hallState10(){let a=hallMode10==='bank'?v4.active:paper10;if(!a)return null;let index=hallMode10==='bank'?examIndex4:hallIndex10,count=hallMode10==='bank'?a.questions.length:a.count,answers=a.answers,flag=a.flags,time=a.end,questions=a.questions||null;return {a,index,count,answers,flag,time,questions}}
 function hallKey10(s,i){return hallMode10==='bank'?s.questions[i].id:String(i)}
 function hallOptions10(s,i){return hallMode10==='bank'?s.questions[i].options:['A','B','C','D','E']}
