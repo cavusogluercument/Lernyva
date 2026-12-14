@@ -2,6 +2,11 @@
 
 Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
 
+## 32.1 mühendislik sertleştirmesi
+- `npm run preflight`: gerekli dosyaları, HTML script varlıklarını, migration sırasını, kimlik doğrulama kontrollerini, güvenlik başlıklarını, gizli yapılandırma ignore kurallarını ve CI adımlarını denetler. Gerçek Cloudflare/cihaz doğrulamalarını ayrıca bekleyen dış kapılar olarak raporlar.
+- Ürün boşlukları ve 33+ geliştirme sırası için `docs/PRODUCT_GAP_ANALYSIS_33.md` dosyasına bak.
+- Depoda kişisel e-posta, telefon, hesap kimliği, Cloudflare takım bilgisi veya gerçek erişim yapılandırması tutulmamalıdır. Kurulum sırasında bu değerler yalnızca yerel `wrangler.jsonc` veya Cloudflare Dashboard üzerinde tanımlanır; örnek dosyalarda yalnızca yer tutucular kullanılır.
+
 ## Kimlik doğrulama
 - Cloudflare Access'in tek kullanımlık e-posta PIN yöntemi kullanılır. Parolalar saklanmaz.
 - Başlangıç **yalnızca tek onaylı sahip hesabıdır**. Kayıt formu, herkese açık üyelik veya çok kullanıcılı beta henüz yoktur.

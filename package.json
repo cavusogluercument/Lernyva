@@ -6,9 +6,10 @@
   "scripts": {
     "test": "node scripts/test-suite.mjs",
     "test:integration": "node tests/startup-dom.mjs",
-    "build-device": "node scripts/build-device.mjs"
+    "build-device": "node scripts/build-device.mjs",
+    "preflight": "node scripts/release-preflight.mjs"
   },
-  "description": "BILVION Focus \u2014 independent private study workspace",
+  "description": "BILVION Focus — independent private study workspace",
   "engines": {
     "node": ">=22.13.0"
   },

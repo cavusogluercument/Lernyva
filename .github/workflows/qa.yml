@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: npm run preflight
       - run: npm run build-device
       - run: npm test
       - run: python tests/nexus-migration-v20.py

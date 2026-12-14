@@ -1,0 +1,118 @@
+# BILVION Focus — Product Gap Analysis & Roadmap 33+
+
+Bu belge 32.0.0-rc.1 deposunun mevcut kodu ve RELEASE_STATUS/LOCAL_QA kayıtları üzerinden hazırlanmıştır. “Mevcut” ifadesi kaynak kodunda veya testlerde karşılığı bulunan özelliği; “doğrulanmadı” ifadesi gerçek hizmet/cihaz üzerinde kanıtlanmamış özelliği belirtir.
+
+## Ürün ilkeleri
+
+1. Mevcut 58 menü ve kullanıcı verileri korunur; yeni özellikler var olan Atlas, APEX, Synapse, Viva, Ultra Pro, Voyager, Nexus ve Device Lab akışlarına bağlanır.
+2. Aynı işi yapan ikinci bir modül oluşturulmaz. Yeni kabiliyet önce mevcut modüle eklenir.
+3. Yerel çalışma varsayılandır. Buluta veri aktarımı açık rıza ister; yerel AI hatası sessizce buluta geçişe neden olmaz.
+4. Öğrenci yanıtı, kişisel not, PDF metni, ses kaydı ve API anahtarı gereksiz yere loglanmaz veya yedeklere eklenmez.
+5. “Test geçti” ile “gerçek cihazda doğrulandı” ayrı raporlanır.
+6. Ana dala doğrudan büyük mimari değişiklik yapılmaz; her faz ayrı dal, test ve inceleme ile ilerler.
+
+## Mevcut kapsam — yeniden yapılmayacaklar
+
+| Alan | Mevcut temel |
+| --- | --- |
+| Odak ve görev yönetimi | Pomodoro, görevler, oturumlar, günlük/haftalık istatistik |
+| PDF ve ders kaynakları | Atlas PDF/metin okuma, sayfa ilerlemesi, yer imi, not, kaynak arama |
+| Soru ve sınav | Kitapçık üretimi, soru bankası, APEX sınavı, optik cevap ve analiz |
+| Hatırlama | Synapse aktif hatırlama, aralıklı tekrar, kanıt birleştirme |
+| Sözlü sınav | Viva ve Voice, kaynaklı değerlendirme, takip soruları, rıza kontrollü AI |
+| Planlama | Voyager müfredat, hedef, takvim ve çakışma kontrollü öneri |
+| Akıllı öneriler | Ultra Pro çok modüllü öneri ve planlama |
+| Veri taşıma | Yerel arşiv, yedek, Nexus birleştirme/çakışma koruması |
+| Çalışma grupları | Grup hedefleri, arkadaşlar ve WebRTC sinyal odası altyapısı |
+| Cihaz tanılama | Device Lab ve Android kurtarma kontrolleri |
+| Yerel AI | WebLLM/WebGPU sağlayıcı sınırı ve cihaz testleri |
+
+## P0 — 32.x yayın güvenilirliği
+
+### Tamamlanan bu dal kapsamı
+- [x] Release preflight komutu: zorunlu dosyalar, HTML script referansları, migration sıra kontrolü, JWT güvenlik kontrolleri, güvenlik başlıkları, secret ignore ve CI bağlantısını denetler.
+- [x] Preflight için otomatik test ve CI adımı.
+- [x] Dış ortam doğrulamalarını kaynak kodu testlerinden ayrı “pending” olarak raporlama.
+
+### Yayın öncesi hâlâ gerekli
+- [ ] Cloudflare hesabında Worker ve D1 dağıtımı; gerçek Access OTP ile giriş.
+- [ ] Yedek geri yükleme tatbikatı: yeni boş D1 üzerinde migration, yedek yükleme, geri okuma ve checksum karşılaştırması.
+- [ ] Windows 11 + RTX 4060 üzerinde gerçek WebGPU adaptör, model yükleme, 3+ tekrar benchmark ve bellek ölçümü.
+- [ ] Desteklenen gerçek Android cihazlarda WebGPU, mikrofon, Türkçe STT/TTS ve PWA yeniden test.
+- [ ] Gerçek iOS Safari/PWA testi; desteklenmeyen yetenekleri açıkça işaretleme.
+- [ ] Ağ kesintisi, 5xx, kota dolması, depolama dolması ve yarıda kesilen yedek senaryoları.
+- [ ] Release öncesi güvenlik gözden geçirmesi ve dışa aktarılmış raporlarda hassas veri taraması.
+
+## P1 — Eksik ürün kabiliyetleri
+
+### 1. Çok kullanıcılı hesap ve veri izolasyonu
+Durum: **Henüz yok; mevcut RC tek onaylı sahip hesabına göre tasarlanmış.**
+- [ ] Üye daveti/izin listesi, doğrulanmış kullanıcı subject kimliği ve hesap yaşam döngüsü.
+- [ ] Yerel kayıt anahtarlarını kullanıcı kimliğiyle adlandırma; hesap değişiminde yanlış profile ait verinin görünmesini engelleme.
+- [ ] Sunucu tablolarında kullanıcı/tenant kapsamı ve her sorguda yetki kontrolü.
+- [ ] Kullanıcıya özel yedek, geri yükleme, dışa aktarma ve hesap silme.
+- [ ] Eşzamanlı cihaz yazmalarında CAS/çatışma çözümü; oturum ve cihaz listesi.
+- [ ] Çok kullanıcılı beta açılmadan önce iki hesapla izolasyon ve yetkisiz erişim testleri.
+
+### 2. Eğitmen / sınıf çalışma alanı
+Durum: **Grup ve oda altyapısı var; tam LMS/eğitmen iş akışı yok.**
+- [ ] Eğitmen, yardımcı eğitmen ve öğrenci rolleri.
+- [ ] Sınıf davet kodu, katılım onayı, sınıf arşivleme ve üye yönetimi.
+- [ ] Kaynak/kitapçık/deneme atama; son tarih ve deneme politikası.
+- [ ] Sınıf düzeyinde toplu konu başarı görünümü; öğrencilerin özel notları ve bireysel cevapları varsayılan olarak gizli.
+- [ ] Öğrenciye özel geri bildirim ve yalnızca açıkça paylaşılan sonuçların eğitmene görünmesi.
+- [ ] LTI 1.3 / SCORM entegrasyonu ancak kimlik ve sınıf yetkilendirmesi tamamlandıktan sonra.
+
+### 3. Öğrenme deneyimi ve analitik
+Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabilirlik ve rapor sunumu geliştirilmeli.**
+- [ ] Haftalık öğrenme raporu: gerçek odak dakikası, konu bazlı doğruluk, tekrar yükü, tamamlanan hedefler.
+- [ ] Her öneride “neden bu öneri?” açıklaması ve hangi kayıtların kullanıldığının gösterilmesi.
+- [ ] Öğrencinin kendi belirlediği sınav tarihi/hedefine göre konu kapsama tahmini; tahmin belirsizliğini gösterme.
+- [ ] Kaynak kalitesi/kanıt kapsamı düşükse AI soru üretimini durdurma veya kullanıcıdan PDF sayfası doğrulaması isteme.
+- [ ] Öğrenme kazanımını yalnızca süre/XP ile değil, gecikmeli hatırlama ve yeni soru performansıyla ölçme.
+- [ ] AI değerlendirme puanlarını resmi not gibi göstermeme; öğrenci öz değerlendirmesini AI tahmininden ayırma.
+
+## P2 — Erişilebilirlik, dayanıklılık ve entegrasyon
+
+### Erişilebilirlik ve yerelleştirme
+- [ ] WCAG 2.2 AA denetimi: klavye, odak görünürlüğü, ekran okuyucu, renk kontrastı, hata duyuruları.
+- [ ] Metin büyütme, yüksek kontrast, azaltılmış hareket ve dokunma hedefi kontrolleri.
+- [ ] Türkçe/İngilizce dil kapsamı: dinamik hata mesajları, PDF araçları ve tüm yeni modüller.
+- [ ] Mobil/tablet kırılımında 58 menünün tamamı için görsel regresyon.
+
+### Bildirim ve takvim
+- [ ] Kullanıcı izinli tekrar/oturum hatırlatmaları; sessiz saatler ve kolay kapatma.
+- [ ] Bildirimlerin cihazlar arası yinelenmesini engelleme.
+- [ ] Takvim sağlayıcı entegrasyonu yalnızca kullanıcı seçimi ve OAuth kapsamlarıyla; ICS dışa aktarma mevcut işlevini koruma.
+
+### Operasyon ve kalite
+- [ ] CSP'yi önce Report-Only modunda ölç; inline script mimarisi ayrıştırılmadan zorlayıcı politika uygulama.
+- [ ] Hata izleme için içeriksiz/anonim teknik olaylar; soru, not, PDF, ses ve token içeriğini toplama.
+- [ ] Gerçek tarayıcı Playwright akışları ve ekran görüntüsü regresyonları.
+- [ ] D1 sorgu indeksleri, kota/performans ölçümü ve yük testi.
+- [ ] Sürüm/geri alma, migration geri dönüş planı ve olay müdahale rehberi.
+
+### Native mobil
+- [ ] Önce PWA fiziksel cihaz matrisi; ardından Android imzalı paket ve iOS dağıtım kararı.
+- [ ] Native AI adaptörü, model bütünlüğü kontrolü, termal/bellek sınırları ve iptal edilebilir indirme.
+- [ ] Native uygulama hazır olmadan APK/IPA veya çevrimdışı GPU desteği iddiasında bulunma.
+
+## Sıralı uygulama planı
+
+| Sürüm | Hedef | Çıkış ölçütü |
+| --- | --- | --- |
+| 32.1 | Release preflight ve CI sertleştirme | Preflight + mevcut QA yeşil |
+| 32.2 | Cloudflare dağıtım ve yedek geri yükleme | OTP, D1, geri yükleme tatbikatı |
+| 32.3 | Fiziksel cihaz doğrulama | Windows/Android/iOS sonuç matrisi |
+| 33.0 | Kullanıcı izolasyonu tasarımı ve güvenlik | Tehdit modeli, migration planı, iki hesaplı test |
+| 33.1 | Eğitmen/sınıf MVP | Rol ve veri erişim testleri |
+| 34.0 | Açıklanabilir öğrenme raporları | Kaynaklı öneri, gecikmeli öğrenme ölçümü |
+| 35.0 | Native mobil ve LMS entegrasyonları | İmzalı cihaz testleri ve entegrasyon kabulü |
+
+## Kabul ilkeleri
+
+- Yeni bir modül eklenmesi tek başına tamamlanma sayılmaz; mevcut menülerle veri akışı ve yedek uyumu test edilir.
+- Eski yedekler geriye uyumlu okunur; yeni alanlar varsayılan değerlerle eklenir.
+- Başarısız kayıt/ithal/AI isteği mevcut taslağı ve önceki doğru veriyi silmez.
+- Her kritik iş akışında iptal, yeniden deneme, boş veri, bozuk dosya, kota ve çevrimdışı senaryosu bulunur.
+- Fiziksel cihaz veya gerçek bulut testi yapılmadıysa sonuç “doğrulanmadı” kalır.
