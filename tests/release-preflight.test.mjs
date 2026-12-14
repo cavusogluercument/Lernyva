@@ -34,7 +34,7 @@ try{
   put('.gitignore','wrangler.jsonc\n.dev.vars\n.env');
   put('.github/workflows/qa.yml','npm test\nnpm run test:integration\nnpm run preflight');
   put('docs/RELEASE_STATUS.md','Actual Cloudflare account deployment\nWindows RTX 4060\nPhysical iOS\nNative mobile signed builds');
-  put('web/tus-core.js','root.BILVIONTUS=Object.freeze({sanitize(){},buildPlan(){}});');
+  put('web/tus-core.js','function sanitize(){} function buildPlan(){} root.BILVIONTUS=Object.freeze({sanitize,buildPlan});');
   put('tests/tus-core.test.mjs','T.sanitize T.buildPlan T.net');
   put('web/device-ai-core.js','function studyBuildPages(){}');
   put('web/v26.js',"function extractStudyPages26(){ studyBuildPages(); } const label='PDF s.';");
