@@ -8,7 +8,7 @@ const cp=c=>{let n=c.codePointAt(0);return F.metrics[n]?n:63};
 function bookletContents(booklet){
  const extracts=Array.isArray(booklet?.extracts)?booklet.extracts:(booklet?.summary||[]).map(text=>({text}));
  const groups=new Map();
- for(const item of extracts){const source=String(item.source||String(item.ref||'').split(' · s. ')[0]||booklet?.sources?.[0]||'Kaynak metin').trim(),g=groups.get(source)||{source,count:0,pages:new Set()};g.count++;if(Number.isInteger(item.page)&&item.page>0)g.pages.add(item.page);else{const m=String(item.ref||'').match(/(?:s\\.|sayfa)\\s*(\\d+)/i);if(m)g.pages.add(Number(m[1]))}groups.set(source,g)}
+ for(const item of extracts){const source=String(item.source||String(item.ref||'').split(' · s. ')[0]||booklet?.sources?.[0]||'Kaynak metin').trim(),g=groups.get(source)||{source,count:0,pages:new Set()};g.count++;if(Number.isInteger(item.page)&&item.page>0)g.pages.add(item.page);else{const m=String(item.ref||'').match(/(?:s\.|sayfa)\s*(\d+)/i);if(m)g.pages.add(Number(m[1]))}groups.set(source,g)}
  return [...groups.values()].map(g=>({...g,pages:[...g.pages].sort((a,b)=>a-b)}));
 }
 function bookletContentsSections(booklet){return [{title:'Kaynak özeti',count:(booklet.extracts||booklet.summary||[]).length},{title:'Kavram haritası',count:(booklet.map||[]).length},{title:'Soru bankası',count:(booklet.questions||[]).length},{title:'Cevap anahtarı ve kaynak kanıtları',count:(booklet.questions||[]).length}]}
