@@ -20,6 +20,7 @@ export function config(env){
   const listed=rawAllowed?rawAllowed.split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[owner];
   if(listed.length>100||listed.some(x=>!validEmail(x)||/example\.(com|org)$/.test(x)))fail();
   const allowedEmails=new Set([owner,...listed]);
+  if(allowedEmails.size>100)fail();
   return {domain,aud,owner,allowedEmails};
 }
 async function publicKeys(domain,fetcher,now,force=false){
