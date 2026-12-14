@@ -53,3 +53,12 @@ assert.throws(()=>ai.studyValidateExam({text:JSON.stringify({...examOutput,optio
 const examPagePayload=ai.studyBuildExam(pageText,'Sayfa klinik soru',[{page:17,text:pageText}]);
 const examPageResult=ai.studyValidateExam({text:JSON.stringify({...examOutput,sourceId:'S1'})},examPagePayload);
 assert.equal(examPageResult.page,17);
+
+const bookletSections=ai.studyToBookletSections([pageResult,{title:'Yenidoğan · sayfa 9',summary:[{text:'Solunum desteği klinik duruma göre planlanır.',evidence:'Solunum desteği klinik duruma göre planlanır.',sourceId:'S1',page:9}],questions:[{text:'Solunum desteği nasıl planlanır?',evidence:'Solunum desteği klinik duruma göre planlanır.',sourceId:'S1',page:9}]}]);
+assert.equal(bookletSections.summary.length,2);
+assert.equal(bookletSections.questions.length,2);
+assert.equal(bookletSections.extracts[0].page,4);
+assert.equal(bookletSections.extracts[1].ref,'Yenidoğan · sayfa 9 · s. 9');
+assert.equal(bookletSections.questions[0].kind,'open');
+assert.throws(()=>ai.studyToBookletSections([]),/1–5 doğrulanmış/);
+assert.throws(()=>ai.studyToBookletSections([{summary:[],questions:[]}]),/kaynakla eşleşen/);
