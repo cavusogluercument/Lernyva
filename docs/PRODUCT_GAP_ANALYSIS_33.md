@@ -141,3 +141,9 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 - Answers reveal explanations and a source-topic label only after selection.
 - Incorrect questions are saved to a device-local wrong-answer list and can be filtered for another practice round.
 - The question bank is explicitly labeled as original educational material, not official ÖSYM questions. Medical explanations should be reviewed against current references.
+
+
+### TUS question practice — initial bank
+- Added 15 original five-option questions: six in Basic Sciences and nine in Clinical Sciences.
+- Added section, subject and difficulty filters; immediate answer feedback; mechanism-based explanations; a device-local wrong-answer list; and practice accuracy tracking.
+- This is a starter set to validate the workflow, not a full TUS bank or a substitute for current textbooks, guidelines or official exam materials.
