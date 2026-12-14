@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const ctx={};vm.runInNewContext(readFileSync(new URL('../web/tus-review-core.js',import.meta.url),'utf8'),ctx);
 const R=ctx.BILVIONTUSREVIEW,now=Date.UTC(2027,0,1);
 const again=R.schedule({repetitions:4,interval:20,ease:2.5},0,now);
-assert.equal(again.repetitions,0);assert.equal(again.due,'2027-01-02');
+assert.equal(again.repetitions,0);assert.equal(again.due,'2027-01-01');assert.equal(R.isDue(again,now),true);
 const hard=R.schedule({},1,now);assert.equal(hard.interval,1);
 const good1=R.schedule({},2,now);assert.equal(good1.interval,1);
 const good2=R.schedule(good1,2,now);assert.equal(good2.interval,3);
