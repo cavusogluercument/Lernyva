@@ -41,6 +41,7 @@ export function inspectRelease(root=process.cwd()){
  const studyTest=read('tests/device-ai-study.test.mjs'),studyDoc=read('docs/AI_STUDY_GENERATION.md');
  check('ai-study:source-validation',/studyValidate/.test(studyTest)&&/Unknown source IDs/.test(studyDoc),'source mapping and rejection behavior are tested and documented');
  check('ai-study:page-citations',/studyBuildPages/.test(read('web/device-ai-core.js'))&&/page-aware/.test(studyDoc.toLowerCase())&&/pageResult/.test(studyTest),'PDF page references survive source validation');
+ check('ai-study:pdf-ui-integration',/extractStudyPages26/.test(read('web/v26.js'))&&/studyBuildPages/.test(read('web/v26.js'))&&/PDF s\\./.test(read('web/v26.js')),'library PDF and Atlas page flow preserve page labels in local AI workshop');
  const failed=checks.filter(x=>!x.ok);
  return {ok:failed.length===0,checks,warnings,summary:{passed:checks.length-failed.length,failed:failed.length,warnings:warnings.length,scriptReferences:refs.length,migrations:migrations.length}};
 }
