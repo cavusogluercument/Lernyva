@@ -43,6 +43,7 @@ const original=globalThis.fetch;globalThis.fetch=fetcher;
 try{
  let r=await worker.fetch(req(null,{'oai-authenticated-user-id':'verified-owner'}),env);assert.equal(r.status,403);
  r=await worker.fetch(req(good,{'oai-authenticated-user-id':'attacker'}),env);assert.equal(r.status,200);assert.deepEqual(await r.json(),{ai:false,social:true});
+ r=await worker.fetch(req(invitedToken),invitedEnv);assert.equal(r.status,200);assert.deepEqual(await r.json(),{ai:false,social:true});
  r=await worker.fetch(new Request('https://bilvion.example/api/backup',{method:'POST',headers:{'cf-access-jwt-assertion':good,Origin:'https://evil.invalid'},body:'{}'}),env);assert.equal(r.status,403);
 }finally{globalThis.fetch=original}
 console.log('PASS signed owner token, wrong owner/issuer/audience/time, tampered signature, forged ChatGPT header, missing configuration, unknown key, authenticated API and CSRF');
