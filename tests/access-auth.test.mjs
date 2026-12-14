@@ -23,7 +23,8 @@ const invitedEnv={...env,ACCESS_ALLOWED_EMAILS:'owner@bilvion.test,student@bilvi
 const invitedToken=await sign({...body,sub:'verified-student',email:'student@bilvion.test'});
 assert.equal(await verifyAccess(req(invitedToken),invitedEnv,{fetcher,now}),'access:verified-student');
 assert.equal(await verifyAccess(req(await sign({...body,sub:'unlisted-student',email:'other@bilvion.test'})),invitedEnv,{fetcher,now}),null);
-assert.throws(()=>config({...env,ACCESS_ALLOWED_EMAILS:Array.from({length:101},(_,i)=>'u'+i+'@bilvion.test').join(',')}));
+assert.throws(()=>config({...env,ACCESS_ALLOWED_EMAILS:Array.from({length:100},(_,i)=>'u'+i+'@bilvion.test').join(',')}));
+assert.equal(config({...env,ACCESS_ALLOWED_EMAILS:'owner@bilvion.test,student@bilvion.test,student@bilvion.test'}).allowedEmails.size,2);
 assert.equal(await verifyAccess(req(null,{'oai-authenticated-user-id':'owner','cf-access-authenticated-user-email':body.email}),env,{fetcher,now}),null);
 assert.equal(await verify(await sign({...body,email:'other@bilvion.test'})),null);
 assert.equal(await verify(await sign({...body,exp:now})),null);
