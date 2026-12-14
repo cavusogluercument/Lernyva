@@ -17,3 +17,8 @@ The existing local AI source workshop extracts up to 100 pages from a selected l
 ## Source-grounded clinical questions
 
 The local study workshop can also generate one five-option clinical knowledge question from the selected source excerpt. The answer must match one of five distinct options, and the selected evidence sentence must resolve to an actual source ID. When a PDF page is selected and its text is unchanged, the page number is retained in the evidence. This is a study aid, not patient-specific clinical decision support; verify the item against the source before using it.
+
+
+## On-device AI booklet generation
+
+The booklet workspace includes a separate on-device AI action. It requires the already loaded and locally verified WebGPU model; it does not call the hosted AI endpoint. To bound latency and device memory, at most five source chunks of up to 2,200 characters are processed sequentially. Each generated summary/question is mapped back to a validated source sentence and retains its original PDF page when available. The generated sections are merged into the existing booklet data model, preserving the existing editor, practice, PDF export, Markdown export, question-bank and flashcard workflows. If any chunk fails validation, the prior booklet remains unchanged. Scanned pages without extracted text still require OCR or manual transcription. The result is a study draft and must be checked against the original source.
