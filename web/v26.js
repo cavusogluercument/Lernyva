@@ -9,6 +9,7 @@ function deviceSupported26(){return !!(navigator.gpu?.requestAdapter&&typeof Wor
 function deviceBusyVoice26(){return voiceBusy23||voiceListening23||voiceRecordPending23||voiceRecorder23?.state==='recording'||!!voiceClip23}
 function syncDeviceControls26(){const busy=deviceBusyVoice26();$('deviceLoad26').disabled=!deviceSupported26()||!$('deviceDownloadConsent26').checked||!!deviceOp26||busy||deviceIsReady26()&&deviceLoaded26.startsWith((D26.models[$('deviceModel26').value]||D26.models.small).base+'-');$('deviceCancel26').hidden=!deviceOp26&&!(devicePending26&&voiceBusy23);$('deviceRelease26').disabled=!deviceWorker26||!!deviceOp26||busy;$('deviceModel26').disabled=!!deviceOp26||busy;$('deviceCache26').disabled=typeof Worker!=='function'||!!deviceOp26||busy;$('deviceDelete26').disabled=typeof Worker!=='function'||!!deviceOp26||busy;if(typeof syncStudyControls26==='function'&&typeof studyChunks26!=='undefined')syncStudyControls26()}
 function paintDevice26(){
+ syncBookletLocalAI26();
  const supported=deviceSupported26(),ready=deviceIsReady26(),family=$('deviceModel26').value||'small',meta=D26.models[family]||D26.models.small;
  $('deviceSupport26').textContent=supported?(deviceGpu26?'WebGPU bağdaştırıcısı bulundu. Modelin çalışması gerçek yükleme ve üretim testiyle doğrulanır.':'WebGPU arayüzü mevcut; donanım uygunluğu yüklerken test edilecek.'):'Bu tarayıcıda WebGPU veya model çalışma işçisi yok. Cihaz içi AI kullanılamaz; bulut veya klasik prova açık kalır.';
  $('deviceBadge26').textContent=ready?'Cihaz içi AI hazır':deviceOp26?'İşlem sürüyor':'Model yüklenmedi';
@@ -142,6 +143,36 @@ async function generateStudyExam26(){
  finally{if(job===deviceJob26){deviceOp26='';paintDevice26();syncStudyControls26()}}
 }
 $('deviceStudyGenerate26').onclick=generateStudy26;$('deviceStudyExam26').onclick=generateStudyExam26;$('deviceStudyExport26').onclick=()=>{let r=studyResult26||{title:studyTitle26,model:'',summary:[],questions:[]};if(!studyResult26&&!studyExamResult26)return;let lines=['# BILVION · Cihaz içi çalışma taslağı',r.title,'Model: '+r.model,'Öğrenme amaçlı taslak; kaynakla kontrol et.','','## Özet',...r.summary.flatMap(x=>['- '+x.text,'  Kaynak: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence]),'','## Sorular',...r.questions.flatMap(x=>['- '+x.text,'  Kaynak cevabı: '+(x.page?'PDF s. '+x.page+' · ':'')+x.evidence])];if(studyExamResult26){const q=studyExamResult26;lines.push('','## Klinik soru',q.question,...q.options.map((o,i)=>(i+1)+'. '+o),'Doğru cevap: '+q.correctAnswer,'Açıklama: '+q.explanation,'Kanıt: '+(q.page?'PDF s. '+q.page+' · ':'')+q.evidence)}download('bilvion-yerel-kaynak-'+day()+'.md',lines.join('\n'),'text/markdown;charset=utf-8')};
+
+function syncBookletLocalAI26(){const b=$('bookletLocalAI26');if(b)b.disabled=!deviceIsReady26()||!!deviceOp26||deviceBusyVoice26()||!!bookletReading8}
+async function generateBookletLocalAI26(){
+ const button=$('bookletLocalAI26');if(!deviceIsReady26()||deviceOp26||deviceBusyVoice26()||bookletReading8)return;
+ const title=$('bookletTitle7').value.trim()||'Yerel AI çalışma kitapçığı';
+ let pages=Array.isArray(bookletPages8)&&bookletPages8.length?bookletPages8.map(p=>({...p})): [{source:title,page:null,text:$('bookletText7').value.trim()}];
+ if(!pages.some(p=>String(p.text||'').trim().length>=40))return toast('Önce okunabilir bir PDF/TXT kaynağı yükle.');
+ const chunks=[];for(const page of pages){for(const part of D26.sourceChunks(String(page.text||''),2200)){if(part.length<40)continue;chunks.push({source:String(page.source||title),page:Number.isInteger(page.page)?page.page:null,text:part});if(chunks.length>=5)break}if(chunks.length>=5)break}
+ if(!chunks.length)return toast('Kaynakta yeterli metin bulunamadı.');
+ const prior=button.textContent,job=++deviceJob26;deviceOp26='booklet';deviceProgress26=0;deviceText26='Kitapçık için kaynak bölümleri hazırlanıyor…';button.disabled=true;button.textContent='Kitapçık hazırlanıyor…';paintDevice26();syncDeviceControls26();
+ try{
+  const results=[];
+  for(let i=0;i<chunks.length;i++){
+   if(job!==deviceJob26)throw Error('İşlem durduruldu.');
+   const page=chunks[i],prepared=Number.isInteger(page.page)?D26.studyBuildPages([{page:page.page,text:page.text}],page.source):D26.studyBuild(page.text,page.source);
+   deviceText26='Yerel AI kitapçık bölümü '+(i+1)+' / '+chunks.length+' hazırlanıyor…';deviceProgress26=i/chunks.length;paintDevice26();
+   const response=await rpcDevice26('chat',{messages:prepared.messages,schema:prepared.schema,maxTokens:prepared.maxTokens},180000);
+   if(job!==deviceJob26)throw Error('İşlem durduruldu.');
+   results.push(D26.studyValidate(response,prepared));
+  }
+  const sections=D26.studyToBookletSections(results),engine=await engine8();
+  const basePages=pages.slice(0,5).map(p=>({source:p.source||title,page:Number.isInteger(p.page)?p.page:null,text:String(p.text||'').slice(0,200000)}));
+  const base=engine.generateBooklet(basePages,{title,summaryCount:8,questionCount:8,format:'open',optionCount:4});
+  if(job!==deviceJob26)return;
+  booklet7={...base,id:uid(),...sections,ai:true,aiMode:'on-device',aiSections:results.length,sourceCitations:true};
+  renderBooklet8();deviceText26='Yerel AI kitapçığı hazır. Kaynak sayfalarını ve her maddeyi orijinal PDF ile karşılaştır.';toast(sections.questions.length+' kaynaklı soru ve '+sections.summary.length+' özet maddesi kitapçığa eklendi.');
+ }catch(e){if(job===deviceJob26){deviceText26='Yerel kitapçık üretilemedi: '+String(e.message||e).slice(0,220);studyStatus26(deviceText26)}}
+ finally{if(job===deviceJob26){deviceOp26='';button.textContent=prior;paintDevice26();syncDeviceControls26();syncBookletLocalAI26()}}
+}
+$('bookletLocalAI26').onclick=generateBookletLocalAI26;
 syncStudyControls26();
 
 paintDevice26();
