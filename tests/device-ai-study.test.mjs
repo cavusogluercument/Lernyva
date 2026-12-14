@@ -23,3 +23,14 @@ assert.throws(()=>ai.studyValidate({text:'not-json'},prepared),/yapılandırılm
 assert.throws(()=>ai.studyBuild('çok kısa'),/40–2800 karakter/);
 assert.throws(()=>ai.studyBuild('x'.repeat(2801)),/40–2800 karakter/);
 console.log('PASS source-grounded study generation: bounded input, stable source IDs, exact evidence mapping, untrusted model metadata and invalid citation rejection');
+
+import {readFileSync as readCore} from 'node:fs';
+const coreContext={};vm.runInNewContext(readCore(new URL('../web/device-ai-core.js',import.meta.url),'utf8'),coreContext);
+const pageAI=coreContext.BILVIONDeviceAI;
+const pagePayload=pageAI.studyBuildPages([{page:4,text:'Surfaktan alveollerin yüzey gerilimini azaltır. Prematüre bebeklerde surfaktan eksikliği alveoler kollapsa yol açabilir.'},{page:9,text:'Solunum desteği klinik duruma göre planlanır. Uygun hastada surfaktan replasmanı değerlendirilir.'}],'Yenidoğan');
+assert.deepEqual(Array.from(pagePayload.sources,x=>x.page),[4,4,9,9]);
+const pageResult=pageAI.studyValidate({text:JSON.stringify({summary:[{text:'Surfaktan yüzey gerilimini azaltır.',sourceId:'S1'}],questions:[{question:'Surfaktanın etkisi nedir?',sourceId:'S3'}]})},pagePayload);
+assert.equal(pageResult.summary[0].page,4);assert.equal(pageResult.questions[0].page,9);
+assert.throws(()=>pageAI.studyBuildPages([]),/1–100 sayfa/);
+assert.throws(()=>pageAI.studyBuildPages([{page:0,text:'Geçersiz sayfa numarası yeterince uzun.'}]),/yeterli metin/);
+assert.throws(()=>pageAI.studyBuildPages([{page:1,text:'a'.repeat(8000)}]),/24 kaynak parçası/);
