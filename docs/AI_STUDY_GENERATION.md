@@ -1,23 +1,9 @@
-# Source-grounded AI study generation
+# Page-aware source-grounded study generation
 
-## Current capability
+The page-aware study builder accepts extracted PDF pages as explicit page-number/text pairs. Each source segment keeps the original page number through model-output validation. A generated summary or question can therefore be traced to the exact extracted page and original source text.
 
-The device AI core prepares a short study task from a selected text excerpt. It splits the excerpt into source segments with stable IDs, sends the segments as untrusted source data, and requests concise summaries and open questions in a strict JSON schema.
+The model cannot choose arbitrary page numbers: the application creates source IDs and resolves each ID back to its original page and text. Unknown IDs and malformed output are rejected. This provides traceability, not a guarantee of factual correctness, OCR quality, or full document coverage.
 
-## Evidence contract
+The builder accepts at most 100 pages and 24 source segments per request to keep local-model prompts bounded. Scanned pages without extracted text need OCR or manual text input. The feature prepares a prompt only; the existing inference engine controls whether execution is local or hosted and must retain its consent boundary.
 
-- Every generated summary item and question must refer to a source ID issued by the application.
-- Validation resolves that ID back to the exact original source segment; model-supplied evidence text is never trusted.
-- Unknown source IDs, malformed JSON, empty output, unsupported model identifiers and out-of-range source input are rejected.
-- A valid source mapping proves traceability, not factual correctness or complete coverage. The learner should verify the output against the original material.
-- The engine rejects out-of-range text rather than silently truncating it.
-
-## Privacy and safety
-
-The local study builder prepares a prompt payload and validates a model result; it does not itself upload documents or call a remote API. The selected inference engine determines whether processing is local or hosted. Hosted processing must remain behind explicit user consent and existing engine-selection controls. Do not place API keys or personal identifiers in prompts, logs, exports, or repository fixtures.
-
-For medical education, generated questions are study aids only. They are not patient-specific clinical advice and must not replace the source, lecturer guidance, or current clinical references.
-
-## Test coverage
-
-The device AI study test covers input bounds, stable source IDs, exact evidence resolution, malformed output, unknown source IDs, and untrusted model metadata.
+Validation: the page-aware test verifies that source page numbers survive generation and that malformed or oversized inputs are rejected.
