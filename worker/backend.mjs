@@ -6,6 +6,7 @@ async function api(req,env,url,uid){
  if(!uid) return json({error:'Önce site hesabınla giriş yap.'},401);
  const db=env.DB;const q=(sql,...args)=>db.prepare(sql).bind(...args),first=(sql,...args)=>q(sql,...args).first(),all=async(sql,...args)=>(await q(sql,...args).all()).results,run=(sql,...args)=>q(sql,...args).run();
  const path=url.pathname.slice(5);
+ if(path==='exam-scope'&&req.method==='GET'){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bilvion-exam-outbox-v1:'+uid));return json({scope:Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')});}
  if(path==='status')return json({ai:!!env.OPENAI_API_KEY,social:!!db});
  if(req.method!=='GET'&&req.method!=='POST')return json({error:'Geçersiz yöntem'},405);
  if(req.method==='POST'&&req.headers.get('Origin')!==url.origin)return json({error:'Geçersiz kaynak'},403);
