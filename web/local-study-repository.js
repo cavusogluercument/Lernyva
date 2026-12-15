@@ -7,6 +7,14 @@ function createRepository(transport){
  return {namespace,key};
  }
  return Object.freeze({
+ async listKeys(namespace,after=''){
+ identity(namespace,after||'_');
+ if(typeof transport.listKeys!=='function')throw Error('Listing unavailable');
+ const r=await transport.listKeys({namespace,after});
+ if(!Array.isArray(r?.keys)||r.keys.length>100||typeof r.more!=='boolean'||(r.more&&!r.keys.length)||new Set(r.keys).size!==r.keys.length)throw Error('Invalid listing response');
+ for(const key of r.keys)identity(namespace,key);
+ return {keys:r.keys.slice(),more:r.more,next:r.more?r.keys[r.keys.length-1]:null};
+ },
  async read(namespace,key){
  const r=await transport.read(identity(namespace,key));
  if(r?.found===false)return null;
