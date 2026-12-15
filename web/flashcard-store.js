@@ -8,5 +8,6 @@ function idCheck(id){if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(id))t
 async function put(scope,card){idCheck(card.id);root.BILVIONFLASHCARDS.create(card,card.createdAt);if(!Number.isSafeInteger(card.dueAt)||card.dueAt<0||!Number.isSafeInteger(card.reviewCount)||card.reviewCount<0)throw Error('Invalid card state');return tx(scope,'readwrite',s=>s.put({...card,scope}));}
 async function list(scope,{exam,query=''}={}){const rows=await tx(scope,'readonly',s=>s.index('scope').getAll(scope));const q=String(query).toLocaleLowerCase('tr');return rows.filter(c=>(!exam||c.exam===exam)&&[c.topic,c.front,c.back].some(v=>String(v).toLocaleLowerCase('tr').includes(q))).map(({scope,...c})=>c);}
 async function remove(scope,id){idCheck(id);return tx(scope,'readwrite',s=>s.delete([scope,id]));}
-root.BILVIONFLASHCARDSTORE={put,list,remove};
+async function add(scope,card){idCheck(card.id);root.BILVIONFLASHCARDS.create(card,card.createdAt);try{await tx(scope,'readwrite',s=>s.add({...card,scope}));return true;}catch(e){if(e?.name==='ConstraintError')return false;throw e;}}
+root.BILVIONFLASHCARDSTORE={put,list,remove,add};
 })(globalThis);
