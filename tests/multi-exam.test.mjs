@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import '../web/multi-exam-core.js';
 const E=globalThis.BILVIONEXAMS34;
-assert.equal(Object.keys(E.catalog).length,13);
+assert.equal(Object.keys(E.catalog).length,17);
 assert.equal(E.summarize(20,4,2,.25).net,19);
 assert.equal(E.summarize(20,4,2,0).net,20);
 assert.throws(()=>E.summarize(-1,0,0,0));
@@ -13,3 +13,5 @@ console.log('PASS multi-exam catalog and isolated analytics');
 for(const exam of ["KPSS-Lisans","KPSS-Önlisans","KPSS-Ortaöğretim"])assert.equal(E.plan(exam,[]).length,7);
 
 assert.equal(E.plan('KPSS-A',[]).length,9);
+
+assert.equal(E.plan('MEB-AGS',[]).length,6);
