@@ -52,6 +52,9 @@ jobs:
           convert -size 1200x240 xc:white -font DejaVu-Sans -pointsize 64 -fill black -gravity center -annotate 0 'Choose the correct answer' /tmp/ocr-fixtures/eng.png
           convert -size 1400x700 xc:white -font DejaVu-Sans -pointsize 48 -fill black -gravity northwest -annotate +50+50 $'Which number is even?\nA) Three\nB) Five\nC) Four\nD) Seven\nE) Nine' /tmp/ocr-fixtures/question.png
           convert -size 1400x700 xc:white -font DejaVu-Sans -pointsize 48 -fill black -gravity northwest -annotate +50+50 $'Hangisi çift sayıdır?\nA) Üç\nB) Beş\nC) Dört\nD) Yedi\nE) Dokuz' /tmp/ocr-fixtures/question-tur.png
+          convert /tmp/ocr-fixtures/question-tur.png -resize 50% /tmp/ocr-fixtures/tur-small.png
+          convert /tmp/ocr-fixtures/question-tur.png -blur 0x2 /tmp/ocr-fixtures/tur-blur.png
+          convert /tmp/ocr-fixtures/question-tur.png -background white -rotate 5 /tmp/ocr-fixtures/tur-tilt.png
           node --input-type=module <<'JS'
           import {createWorker} from 'tesseract.js';
           import {resolve} from 'node:path';
@@ -89,6 +92,14 @@ jobs:
             metrics.push({fixture:'question-tur',...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',result.data.text)});
             console.log('PASS Turkish OCR question extraction');
           }finally{await turWorker.terminate();}
+          const stressWorker=await createWorker('tur',1,{langPath:resolve('web/ocr-assets/lang'),cacheMethod:'none',gzip:true});
+          try{
+            for(const fixture of ['tur-small','tur-blur','tur-tilt']){
+              const result=await stressWorker.recognize('/tmp/ocr-fixtures/'+fixture+'.png');
+              const parsed=globalThis.BILVIONOCRQUESTION.parse(result.data.text);
+              metrics.push({fixture,...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',result.data.text),parsed:parsed.ok});
+            }
+          }finally{await stressWorker.terminate();}
           await writeFile('/tmp/ocr-fixtures/metrics.json',JSON.stringify(metrics,null,2));
           console.log(JSON.stringify(metrics));
           JS
