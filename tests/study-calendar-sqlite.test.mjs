@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {route} from '../worker/backend.mjs';
 
 const origin='https://example.test';
-const migration=readFileSync(new URL('../docs/study-calendar-migration.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../migrations/0008_study_calendars.sql',import.meta.url),'utf8');
 
 function fixture(t){
   const db=new DatabaseSync(':memory:');
