@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../web/ocr-perspective-core.js';
+const {rectify}=globalThis.BILVIONOCRPERSPECTIVE;
+const width=8,height=8,data=new Uint8ClampedArray(width*height*4);
+for(let y=0;y<height;y++)for(let x=0;x<width;x++)data.set([x*30,y*30,0,255],(y*width+x)*4);
+const image={width,height,data};
+test('identity transform preserves every pixel',()=>{const r=rectify(image,[[0,0],[7,0],[7,7],[0,7]]);assert.equal(r.width,8);assert.equal(r.height,8);assert.deepEqual(r.data,data);});
+test('trapezoid maps all four corners',()=>{const corners=[[2,0],[5,0],[7,7],[0,7]],r=rectify(image,corners);const indices=[0,r.width-1,r.width*r.height-1,r.width*(r.height-1)];indices.forEach((i,j)=>assert.deepEqual([...r.data.slice(i*4,i*4+4)],[corners[j][0]*30,corners[j][1]*30,0,255]));});
+test('reject crossed, reversed, degenerate and out-of-bounds corners',()=>{for(const c of [[[0,0],[7,7],[7,0],[0,7]],[[0,0],[0,7],[7,7],[7,0]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[8,0],[7,7],[0,7]]])assert.throws(()=>rectify(image,c));});
+test('reject oversized image before allocation',()=>assert.throws(()=>rectify({width:3000,height:3000,data:[]},[[0,0],[7,0],[7,7],[0,7]])));
