@@ -8,7 +8,7 @@ export default {
   if(!url.pathname.startsWith('/api/'))return new Response('Not found',{status:404});
   const user=await verifyAccess(request,env);
   if(!user)return deny();
-  const principal=verifiedPrincipal(user);
+  const principal=verifiedPrincipal(user.id,user.role);
   if(!allows(principal,'study:sync'))return deny();
   if(url.pathname==='/api/auth/session'){
    if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET','Cache-Control':'private, no-store'}});
