@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const R=root.BILVIONREADING34;
-function validate(task){if(!R)throw Error('Reading assessment core required');const t=R.validate(task);if(typeof task.transcript!=='string'||!task.transcript.trim()||task.transcript.length>16000)throw Error('Invalid listening transcript');const audio=task.audioUrl??null;if(audio!==null&&(typeof audio!=='string'||audio.length>2000||!(audio.startsWith('/')&&!audio.startsWith('//'))&&!(typeof URL!=='undefined'&&(()=>{try{return new URL(audio).protocol==='https:';}catch{return false;}})())))throw Error('Audio must use same-origin path or HTTPS');return {...t,transcript:task.transcript.trim(),audioUrl:audio};}
+function validate(task){if(!R)throw Error('Reading assessment core required');const t=R.validate(task);if(typeof task.transcript!=='string'||!task.transcript.trim()||task.transcript.length>16000)throw Error('Invalid listening transcript');const audio=task.audioUrl??null;if(audio!==null&&(typeof audio!=='string'||audio.length>2000||!(audio.startsWith('/')&&!audio.startsWith('//')&&!audio.includes('\\')&&!/[\u0000-\u0020]/.test(audio))&&!(typeof URL!=='undefined'&&(()=>{try{return new URL(audio).protocol==='https:';}catch{return false;}})())))throw Error('Audio must use same-origin path or HTTPS');return {...t,transcript:task.transcript.trim(),audioUrl:audio};}
 function grade(task,responses){const t=validate(task);return R.grade(t,responses);}
 function playerSource(task){const t=validate(task);return t.audioUrl;}
 function revealTranscript(task){return validate(task).transcript;}
