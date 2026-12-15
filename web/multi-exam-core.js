@@ -36,5 +36,7 @@ function plan(exam,records){
  return {topic,attempted:correct+wrong,accuracy:correct+wrong?correct/(correct+wrong):null};
  }).sort((a,b)=>(a.accuracy??-1)-(b.accuracy??-1));
 }
-root.BILVIONEXAMS34=Object.freeze({catalog,summarize,plan});
+function dusSection(topic){const i=catalog.DUS.indexOf(topic);return i<0?null:i<8?'basic':'clinical';}
+function dusPool(questions,section='all'){if(!['all','basic','clinical'].includes(section))throw Error('Invalid DUS section');return questions.filter(q=>q.exam==='DUS'&&dusSection(q.topic)&&(section==='all'||dusSection(q.topic)===section));}
+root.BILVIONEXAMS34=Object.freeze({catalog,summarize,plan,dusSection,dusPool});
 })(globalThis);
