@@ -10,5 +10,13 @@ function summarize(records,{exam,days=30,now=Date.now()}={}){
  }
  return {sessions,correct,total,activeMs,timedSessions,timedQuestions,averageMsPerQuestion:timedQuestions?activeMs/timedQuestions:null,accuracy:total?correct/total:null,trend:[...groups.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(g=>({...g,accuracy:g.correct/g.total}))};
 }
-root.BILVIONMISTAKEPERFORMANCE={summarize};
+function readiness(records,options={}){
+ const a=summarize(records,options);
+ const n=a.total;
+ if(!n)return {observations:0,accuracy:null,lowerBound:null,evidence:'none'};
+ const p=a.accuracy,z=1.96,d=1+z*z/n;
+ const lower=Math.max(0,(p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d);
+ return {observations:n,accuracy:p,lowerBound:lower,evidence:n<30?'limited':n<100?'moderate':'substantial'};
+}
+root.BILVIONMISTAKEPERFORMANCE={summarize,readiness};
 })(globalThis);
