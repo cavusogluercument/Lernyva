@@ -1,0 +1,20 @@
+(function(root){
+'use strict';
+async function mount(host){
+ const C=root.BILVIONFLASHCARDS,S=root.BILVIONFLASHCARDSTORE,O=root.BILVIONOUTBOX34;
+ if(!host||!C||!S||!O||!root.BILVIONSPACED)throw Error('Flashcard dependencies unavailable');
+ const scope=await O.verifiedScope();
+ const make=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
+ const status=make('p'),form=make('form'),results=make('div'),search=make('input'),filter=make('input');
+ search.placeholder='Kart ara';filter.placeholder='Sınav filtresi';
+ const fields={};for(const [key,label] of Object.entries({exam:'Sınav',topic:'Konu',front:'Soru',back:'Cevap'})){const l=make('label',label+' '),i=make('input');i.required=true;i.maxLength=10000;fields[key]=i;l.append(i);form.append(l);}
+ const submit=make('button','Kart kaydet');submit.type='submit';form.append(submit);
+ let busy=false,editing=null;
+ async function run(fn){if(busy)return;busy=true;try{await fn();status.textContent='';}catch(e){status.textContent='İşlem tamamlanamadı: '+e.message;}finally{busy=false;}}
+ async function render(){const cards=await S.list(scope,{exam:filter.value.trim()||undefined,query:search.value});const due=new Set(C.queue(cards,{limit:500}).map(c=>c.id));results.replaceChildren(make('p','Kart: '+cards.length+' · Bekleyen (en fazla 500): '+due.size));for(const c of cards){const row=make('article'),answer=make('p',c.back);answer.hidden=true;row.append(make('h4',c.exam+' · '+c.topic),make('p',c.front),answer);const button=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;row.append(b);return b;};button('Cevabı göster',()=>{answer.hidden=!answer.hidden;});button('Düzenle',()=>{editing=c;for(const k of Object.keys(fields))fields[k].value=c[k];});button('Sil',()=>run(async()=>{if(!confirm('Kart silinsin mi?'))return;await S.remove(scope,c.id);if(editing?.id===c.id){editing=null;form.reset();}await render();}));if(due.has(c.id))for(const [q,label] of [[0,'Hatırlayamadım'],[3,'Zor'],[4,'Orta'],[5,'Kolay']])button(label,()=>run(async()=>{if(answer.hidden)throw Error('Önce cevabı gösterin');await S.put(scope,C.review(c,q));await render();}));results.append(row);}}
+ form.onsubmit=e=>{e.preventDefault();void run(async()=>{const data=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]));const card=editing?{...editing,...data}:C.create({id:crypto.randomUUID(),...data});await S.put(scope,card);editing=null;form.reset();await render();});};
+ search.onchange=filter.onchange=()=>run(render);
+ host.replaceChildren(form,search,filter,status,results);await render();
+}
+root.BILVIONFLASHCARDUI={mount};
+})(globalThis);
