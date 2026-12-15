@@ -13,9 +13,9 @@ async function mount(host){
  async function run(fn){if(busy)return;busy=true;try{await fn();status.textContent='';}catch(e){status.textContent='İşlem tamamlanamadı: '+e.message;}finally{busy=false;}}
  planButton.onclick=()=>run(async()=>{
  const P=root.BILVIONMISTAKEPLAN;if(!P)throw Error('Plan motoru yüklenmedi');
- const p=P.plan(await S.list(scope),{exam:filter.value.trim()||undefined,minutes:Number(budget.value)});
- planOutput.replaceChildren(make('p',p.allocated+' dakika planlandı · '+p.due+' bekleyen kart · '+p.remaining+' dakika boş'));
- for(const task of p.tasks){const row=make('div'),b=make('button','Bu konuyu çalış');b.type='button';b.onclick=()=>{filter.value=task.exam;quizTopic.value=task.topic;quizLimit.value=String(task.count);start.click();};row.append(make('p',task.exam+' · '+task.topic+' · '+task.count+' kart · '+task.minutes+' dk'),b);planOutput.append(row);}
+ const exam=filter.value.trim()||undefined;const pace=root.BILVIONMISTAKEPERFORMANCE.summarize(await root.BILVIONMISTAKEHISTORY.list(scope),{exam,days:30});const p=P.plan(await S.list(scope),{exam,minutes:Number(budget.value),averageMsPerQuestion:pace.averageMsPerQuestion,timedQuestions:pace.timedQuestions});
+ planOutput.replaceChildren(make('p',p.allocated.toFixed(1)+' dakika planlandı · '+p.due+' bekleyen kart · '+p.remaining.toFixed(1)+' dakika boş · Kart başına '+p.secondsPerCard+' sn'));
+ for(const task of p.tasks){const row=make('div'),b=make('button','Bu konuyu çalış');b.type='button';b.onclick=()=>{filter.value=task.exam;quizTopic.value=task.topic;quizLimit.value=String(task.count);start.click();};row.append(make('p',task.exam+' · '+task.topic+' · '+task.count+' kart · '+task.minutes.toFixed(1)+' dk'),b);planOutput.append(row);}
  });
  async function renderAnalytics(){
  const H=root.BILVIONMISTAKEHISTORY,P=root.BILVIONMISTAKEPERFORMANCE;if(!H||!P)throw Error('Performans motoru yüklenmedi');
