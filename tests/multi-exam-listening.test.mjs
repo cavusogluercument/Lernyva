@@ -1,1 +1,3 @@
 import assert from 'node:assert/strict';import '../web/multi-exam-reading.js';import '../web/multi-exam-listening.js';const L=globalThis.BILVIONLISTENING34;const t=L.sample();assert.equal(L.grade(t,{l1:'6 pm',l2:'external drop box',l3:2}).correct,3);assert.equal(L.playerSource(t),null);assert.equal(L.revealTranscript(t).includes('maintenance'),true);assert.throws(()=>L.validate({...t,audioUrl:'javascript:alert(1)'}));assert.throws(()=>L.validate({...t,audioUrl:'//evil.example/audio.mp3'}));assert.throws(()=>L.validate({...t,transcript:'x'.repeat(16001)}));console.log('PASS IELTS listening assessment core');
+assert.throws(()=>L.validate({...t,audioUrl:'/\\evil.example/audio.mp3'}));
+assert.equal(L.playerSource({...t,audioUrl:'/audio/sample.mp3'}),'/audio/sample.mp3');
