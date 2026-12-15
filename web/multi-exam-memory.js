@@ -16,5 +16,6 @@ if(!Number.isSafeInteger(due))throw Error('Invalid due date');
 return {stability,difficulty,at:now,due,rating,retention:r};
 }
 function replay(events,target=.9){const states=new Map(),seen=new Set();for(const e of [...events].sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)))){if(!e||typeof e.id!=='string'||typeof e.question_id!=='string'||![true,false,0,1].includes(e.correct))throw Error('Invalid event');if(seen.has(e.id))continue;seen.add(e.id);states.set(e.question_id,update(states.get(e.question_id),e.correct?3:1,e.at,target));}return states;}
-root.BILVIONMEMORY34=Object.freeze({retention,interval,update,replay});
+function prioritize(ids,states,now=Date.now()){if(!Array.isArray(ids)||!Number.isSafeInteger(now)||now<0)throw Error('Invalid queue');return [...new Set(ids)].map(id=>{const s=states.get(id);return {id,retention:s?retention(Math.max(0,now-s.at)/86400000,s.stability):null,due:s?s.due<=now:false};}).sort((a,b)=>Number(b.due)-Number(a.due)||(a.retention??-1)-(b.retention??-1)||a.id.localeCompare(b.id));}
+root.BILVIONMEMORY34=Object.freeze({retention,interval,update,replay,prioritize});
 })(globalThis);
