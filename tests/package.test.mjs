@@ -11,6 +11,10 @@ const paths=JSON.parse(sw.match(/const FILES=(\[[^\]]+\])/)[1].replaceAll("'",'"
 for(const f of paths)assert.ok(fs.existsSync('web'+(f==='/'?'/index.html':f)),'Missing shell asset '+f);
 assert.match(fs.readFileSync('web/_headers','utf8'),/X-Bilvion-Asset: 32/);
 assert.match(html,/cdn-cgi\/access\/logout/);
+assert.match(html,/multiAccountPerformance34/);
+assert.match(html,/multiAccountRefresh34/);
+assert.match(fs.readFileSync('web/multi-exam-ui.js','utf8'),/\/api\/performance\?days=/);
+assert.match(fs.readFileSync('worker/backend.mjs','utf8'),/path==='performance'&&req.method==='GET'/);
 assert.ok(!fs.readFileSync('worker/backend.mjs','utf8').includes('oai-authenticated-user-id'));
 const migrations=fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).sort();
 assert.deepEqual(migrations,['0000_studio_social.sql','0001_personal_backups.sql','0002_study_groups.sql','0003_backup_history.sql','0004_exam_history.sql','0005_exam_review_events.sql','0006_study_sessions.sql','0007_profile_fields.sql']);
