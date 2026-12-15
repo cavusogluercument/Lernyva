@@ -39,6 +39,10 @@ jobs:
             gzip -t "web/ocr-assets/lang/${lang}.traineddata.gz"
           done
           sha256sum web/ocr-assets/lang/*.gz > web/ocr-assets/lang/SHA256SUMS
+      - name: Verify release OCR assets
+        run: |
+          npm run build-ocr -- --require-models
+          sha256sum -c web/ocr-assets/lang/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-browser-assets
