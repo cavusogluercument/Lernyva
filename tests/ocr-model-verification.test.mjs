@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
+import {mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {verifyModel,verifyModels} from '../scripts/verify-ocr-models.mjs';
+const bytes=gzipSync('synthetic fixture, not a trained model');
+const hash=createHash('sha256').update(bytes).digest('hex');
+test('valid digest',()=>assert.doesNotThrow(()=>verifyModel(bytes,hash)));
+test('tampered bytes',()=>assert.throws(()=>verifyModel(gzipSync('different'),hash),/mismatch/));
+test('invalid digest',()=>assert.throws(()=>verifyModel(bytes,'bad'),/SHA-256/));
+test('invalid gzip',()=>assert.throws(()=>verifyModel(Buffer.from('bad'),hash),/gzip/));
+test('both languages required',async()=>{const dir=await mkdtemp(join(tmpdir(),'ocr-test-'));try{await assert.rejects(verifyModels(dir));await writeFile(join(dir,'sha256.json'),JSON.stringify({'tur.traineddata.gz':hash,'eng.traineddata.gz':hash}));await writeFile(join(dir,'tur.traineddata.gz'),bytes);await assert.rejects(verifyModels(dir));await writeFile(join(dir,'eng.traineddata.gz'),bytes);await verifyModels(dir);}finally{await rm(dir,{recursive:true,force:true});}});
