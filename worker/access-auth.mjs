@@ -14,14 +14,20 @@ export function config(env){
   const domain=String(env.ACCESS_TEAM_DOMAIN||'').trim().replace(/\/$/,''),
         aud=String(env.ACCESS_AUDIENCE||'').trim(),
         owner=String(env.ACCESS_OWNER_EMAIL||'').trim().toLowerCase(),
-        rawAllowed=String(env.ACCESS_ALLOWED_EMAILS||'').trim();
+        rawAllowed=String(env.ACCESS_ALLOWED_EMAILS||'').trim(),
+        rawAdmins=String(env.ACCESS_ADMIN_EMAILS||'').trim(),
+        rawInstructors=String(env.ACCESS_INSTRUCTOR_EMAILS||'').trim();
   if(!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,62})\.cloudflareaccess\.com$/.test(domain)||
      !/^[a-fA-F0-9]{64}$/.test(aud)||!validEmail(owner)||/example\.(com|org)$/.test(owner))fail();
   const listed=rawAllowed?rawAllowed.split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[owner];
   if(listed.length>100||listed.some(x=>!validEmail(x)||/example\.(com|org)$/.test(x)))fail();
   const allowedEmails=new Set([owner,...listed]);
   if(allowedEmails.size>100)fail();
-  return {domain,aud,owner,allowedEmails};
+  const parseRoleList=raw=>raw?raw.split(/[;,\\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[];
+  const admins=new Set([owner,...parseRoleList(rawAdmins)]),instructors=new Set(parseRoleList(rawInstructors));
+  if(admins.size>20||instructors.size>100||[...admins,...instructors].some(x=>!validEmail(x)||!allowedEmails.has(x)||/example\\.(com|org)$/.test(x)))fail();
+  for(const email of instructors)if(admins.has(email))fail();
+  return {domain,aud,owner,allowedEmails,admins,instructors};
 }
 async function publicKeys(domain,fetcher,now,force=false){
   let item=cache.get(domain);
@@ -53,7 +59,7 @@ async function publicKeys(domain,fetcher,now,force=false){
 }
 export async function verifyAccess(request,env,{fetcher=fetch,now=Math.floor(Date.now()/1000)}={}){
   try{
-    const {domain,aud,allowedEmails}=config(env);
+    const {domain,aud,allowedEmails,admins,instructors}=config(env);
     const token=request.headers.get('cf-access-jwt-assertion');
     if(!token||token.length>16000)fail();
     const parts=token.split('.');if(parts.length!==3)fail();
@@ -69,6 +75,8 @@ export async function verifyAccess(request,env,{fetcher=fetch,now=Math.floor(Dat
     if(!key){keys=await publicKeys(domain,fetcher,now,true);key=keys.get(header.kid)}
     if(!key||!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64(parts[2]),utf8.encode(parts[0]+'.'+parts[1])))fail();
     // Use a distinct stable ID namespace; never pass the unverified email or a supplied header.
-    return 'access:'+claims.sub;
+    const email=claims.email.toLowerCase();
+    const role=admins.has(email)?'admin':instructors.has(email)?'instructor':'student';
+    return Object.freeze({id:'access:'+claims.sub,email,role});
   }catch{return null}
 }
