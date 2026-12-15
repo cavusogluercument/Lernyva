@@ -47,6 +47,13 @@ export function inspectRelease(root=process.cwd()){
   check('database:migration-sequence',migrations.length>0&&contiguous,
     migrations.length?migrations.join(', '):'no migrations found');
 
+  const calendarMigration=migrations.some(file=>/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?study_calendars\b/i.test(read('migrations/'+file)));
+  check('database:study-calendar-migration',calendarMigration,
+    calendarMigration?'calendar table migration present':'calendar table missing from numbered migrations');
+  let lock={};
+  try{lock=JSON.parse(read('package-lock.json'))}catch{}
+  check('package:lock-version',Boolean(pkg.version&&pkg.version===lock.version&&pkg.version===lock.packages?.['']?.version),'package and lockfile root versions must match');
+
   const auth=read('worker/access-auth.mjs');
   for(const [name,pattern] of [
     ['signature verification',/crypto\.subtle\.verify/],
