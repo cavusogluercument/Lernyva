@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feature/34-multi-exam']
-    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'package.json', 'package-lock.json']
+    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'scripts/ocr-metrics.mjs', 'tests/ocr-metrics.test.mjs', 'package.json', 'package-lock.json']
 permissions:
   contents: read
 jobs:
@@ -57,11 +57,15 @@ jobs:
           import {resolve} from 'node:path';
           import assert from 'node:assert/strict';
           import './web/ocr-question-core.js';
+          import {measureOCR} from './scripts/ocr-metrics.mjs';
+          import {writeFile} from 'node:fs/promises';
+          const metrics=[];
           for(const [lang,expected] of [['tur','Ankara Türkiye'],['eng','Choose the correct answer']]){
             const worker=await createWorker(lang,1,{langPath:resolve('web/ocr-assets/lang'),cacheMethod:'none',gzip:true});
             try{
               const result=await worker.recognize('/tmp/ocr-fixtures/'+lang+'.png');
               assert.equal(result.data.text.trim().replace(/\s+/g,' '),expected);
+              metrics.push({fixture:lang,...measureOCR(expected,result.data.text)});
               console.log('PASS OCR '+lang);
             }finally{await worker.terminate();}
           }
@@ -72,6 +76,7 @@ jobs:
             assert.equal(parsed.ok,true,JSON.stringify(parsed));
             assert.equal(parsed.stem,'Which number is even?');
             assert.deepEqual(parsed.options,['Three','Five','Four','Seven','Nine']);
+            metrics.push({fixture:'question-eng',...measureOCR('Which number is even? A) Three B) Five C) Four D) Seven E) Nine',result.data.text)});
             console.log('PASS OCR question extraction');
           }finally{await worker.terminate();}
           const turWorker=await createWorker('tur',1,{langPath:resolve('web/ocr-assets/lang'),cacheMethod:'none',gzip:true});
@@ -81,9 +86,18 @@ jobs:
             assert.equal(parsed.ok,true,JSON.stringify(parsed));
             assert.equal(parsed.stem,'Hangisi çift sayıdır?');
             assert.deepEqual(parsed.options,['Üç','Beş','Dört','Yedi','Dokuz']);
+            metrics.push({fixture:'question-tur',...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',result.data.text)});
             console.log('PASS Turkish OCR question extraction');
           }finally{await turWorker.terminate();}
+          await writeFile('/tmp/ocr-fixtures/metrics.json',JSON.stringify(metrics,null,2));
+          console.log(JSON.stringify(metrics));
           JS
+          node --test tests/ocr-metrics.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocr-accuracy-report
+          path: /tmp/ocr-fixtures/metrics.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-browser-assets
