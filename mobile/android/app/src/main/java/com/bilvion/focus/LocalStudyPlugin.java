@@ -49,6 +49,23 @@ public class LocalStudyPlugin extends Plugin {
             call.reject("Local database write failed", "STORAGE_ERROR");
         }
     }
+    @PluginMethod public void listKeys(PluginCall call) {
+        try {
+            String after = call.getString("after", "");
+            org.json.JSONArray keys = store.listKeys(call.getString("namespace"), after);
+            boolean more = keys.length() > 100;
+            if (more) keys.remove(100);
+            JSObject result = new JSObject();
+            result.put("keys", keys);
+            result.put("more", more);
+            call.resolve(result);
+        } catch (IllegalArgumentException e) {
+            call.reject("Invalid listing parameters", "INVALID_INPUT");
+        } catch (RuntimeException e) {
+            call.reject("Local database listing failed", "STORAGE_ERROR");
+        }
+    }
+
     @Override protected void handleOnDestroy() {
         if (store != null) store.close();
         super.handleOnDestroy();
