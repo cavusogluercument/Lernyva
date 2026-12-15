@@ -92,6 +92,11 @@ async function api(req,env,url,principal){
    if(!res.ok)return json({error:'Yapay zekâ yanıtı alınamadı.'},502);const a=await res.json();return json({text:a.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('')||''});
  }
  if(!db)return json({error:'Topluluk veri tabanı henüz hazır değil.'},503);
+ if(path==='study-calendar/export'&&req.method==='GET'){
+   if(req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap kapsamı gerekli'},409);
+   const rows=await all('SELECT exam,revision,payload FROM study_calendars WHERE user_id=? ORDER BY exam LIMIT 40',uid);
+   return json({format:'bilvion-study-calendars-v1',calendars:rows.map(row=>({exam:row.exam,revision:row.revision,calendar:JSON.parse(row.payload)}))});
+ }
  if(path==='study-calendar'){
    if(req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap kapsamı gerekli'},409);
    const exam=req.method==='GET'?url.searchParams.get('exam'):body.exam;
