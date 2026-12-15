@@ -17,7 +17,10 @@ YDS:['Kelime','Dil Bilgisi','Okuma','Çeviri'],
 "MEB-AGS":["Sözel Yetenek","Sayısal Yetenek","Tarih","Türkiye Coğrafyası","Eğitimin Temelleri","Mevzuat"],
 "ÖABT-Matematik":["Alan Bilgisi","Alan Eğitimi"],
 "ÖABT-Türkçe":["Alan Bilgisi","Alan Eğitimi"],
-"ÖABT-Fen":["Alan Bilgisi","Alan Eğitimi"]
+"ÖABT-Fen":["Alan Bilgisi","Alan Eğitimi"],
+"IELTS-Academic":["Reading","Listening","Writing","Speaking","Vocabulary","Grammar"],
+"IELTS-General":["Reading","Listening","Writing","Speaking","Vocabulary","Grammar"],
+"TOEFL-iBT":["Reading","Listening","Writing","Speaking","Vocabulary","Grammar"]
 });
 Object.values(catalog).forEach(Object.freeze);
 function summarize(correct,wrong,blank,penalty){
