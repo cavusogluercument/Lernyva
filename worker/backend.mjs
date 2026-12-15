@@ -142,6 +142,20 @@ async function api(req,env,url,uid){
    const league=await all('SELECT code,name,score FROM profiles WHERE opt=1 AND week=? ORDER BY score DESC,name LIMIT 50',week());
    return json({profile,friends,league});
  }
+ if(path==='performance'&&req.method==='GET'){
+   const days=Number(url.searchParams.get('days')||30);
+   if(![7,30,90].includes(days))return json({error:'Dönem 7, 30 veya 90 gün olmalı.'},400);
+   const since=Date.now()-days*86400000;
+   const [exams,sessions,profile]=await Promise.all([
+     all('SELECT id,exam,at,correct,wrong,blank,penalty FROM exam_history WHERE user_id=? AND at>? ORDER BY at DESC,id LIMIT 500',uid,since),
+     all('SELECT session_id AS id,series,ended_at AS endedAt,minutes FROM study_sessions WHERE user_id=? AND ended_at>? ORDER BY ended_at DESC,session_id LIMIT 10000',uid,since),
+     first('SELECT daily_goal,timezone,target_exam FROM profiles WHERE user_id=?',uid)
+   ]);
+   const correct=exams.reduce((n,x)=>n+Number(x.correct),0),wrong=exams.reduce((n,x)=>n+Number(x.wrong),0),blank=exams.reduce((n,x)=>n+Number(x.blank),0),minutes=sessions.reduce((n,x)=>n+Number(x.minutes),0);
+   const byExam={};for(const x of exams){const v=byExam[x.exam]||(byExam[x.exam]={attempts:0,correct:0,wrong:0,blank:0});v.attempts++;v.correct+=Number(x.correct);v.wrong+=Number(x.wrong);v.blank+=Number(x.blank);}
+   const byDay={};for(const x of sessions){const day=new Date(x.endedAt).toISOString().slice(0,10);byDay[day]=(byDay[day]||0)+Number(x.minutes);}
+   return json({days,summary:{examCount:exams.length,correct,wrong,blank,accuracy:correct+wrong?correct/(correct+wrong):null,studyMinutes:Math.round(minutes*10)/10,studyHours:Math.round(minutes/60*10)/10},byExam,studyByDay:Object.entries(byDay).sort((a,b)=>a[0].localeCompare(b[0])).map(([date,minutes])=>({date,minutes:Math.round(minutes*10)/10})),recentExams:exams.slice(0,10),dailyGoal:profile?.daily_goal||60,targetExam:profile?.target_exam||null,timezone:profile?.timezone||'Europe/Istanbul'});
+ }
  if(path==='profile'&&req.method==='GET'){const profile=await first('SELECT code,name,opt,education_level,institution,target_exam,daily_goal,timezone,updated_at FROM profiles WHERE user_id=?',uid);return json({profile})}
  if(path==='profile'&&req.method==='POST'){
    const name=str(body.name,30),education=str(body.education_level,40),institution=str(body.institution,100),targetExam=str(body.target_exam,30),timezone=str(body.timezone,64),dailyGoal=Number(body.daily_goal),opt=body.opt===true?1:0;
