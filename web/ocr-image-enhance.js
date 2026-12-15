@@ -10,4 +10,13 @@ function enhance({width,height,data},{sharpen=0.35}={}){
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=y*width+x;let v=g[i];if(x>0&&x<width-1&&y>0&&y<height-1)v+=sharpen*(v-(g[i-1]+g[i+1]+g[i-width]+g[i+width])/4);out.set([v,v,v,255],i*4);}
  return {width,height,data:out,gain};
 }
-root.BILVIONOCRENHANCE={enhance};})(globalThis);
+function estimateSkew({width,height,data}){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<3||height<3||width*height>4194304||!data||data.length!==width*height*4)throw Error('Invalid image');
+ const step=Math.max(1,Math.ceil(Math.max(width,height)/480)),points=[];
+ for(let y=0;y<height;y+=step)for(let x=0;x<width;x+=step){const i=(y*width+x)*4;if(data[i+3]>200&&(data[i]+data[i+1]+data[i+2])/3<100)points.push([x/step,y/step]);}
+ if(points.length<40||points.length>width*height/(step*step)*0.4)return {angle:0,reliable:false};
+ const scores=[];for(let angle=-10;angle<=10;angle+=0.5){const bins=new Map(),slope=Math.tan(angle*Math.PI/180);for(const [x,y] of points){const k=Math.round(y-x*slope);bins.set(k,(bins.get(k)||0)+1);}scores.push({angle,score:[...bins.values()].reduce((s,n)=>s+n*n,0)});}
+ const zero=scores.find(s=>s.angle===0),best=scores.reduce((a,b)=>b.score>a.score?b:a,zero);
+ return {angle:best.score>zero.score*1.12&&Math.abs(best.angle)<10?best.angle:0,reliable:best.score>zero.score*1.12&&Math.abs(best.angle)<10};
+}
+root.BILVIONOCRENHANCE={enhance,estimateSkew};})(globalThis);
