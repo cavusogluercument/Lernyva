@@ -35,3 +35,6 @@ Read [Türkçe kurulum rehberi](README_TR.md). Copy `wrangler.example.jsonc` to 
 - No user data, account credentials, model weights or production database exports are included.
 
 Private proprietary project. Third-party assets retain their respective licenses included in the web directory.
+
+### AI request limits
+The example Wrangler configuration binds `AI_RATE_LIMITER` with a proposed 10 requests per 60 seconds per authenticated account across the four hosted AI routes. Choose an unused namespace ID in your Cloudflare account and review the limit before deployment. Cloudflare rate limits are location-local and are not a strict global spending quota. Existing local configurations must be updated manually; without the binding the application does not enforce this limit. Local device inference is unaffected. CI mocks the binding and does not verify live enforcement.
