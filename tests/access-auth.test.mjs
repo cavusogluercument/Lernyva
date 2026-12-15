@@ -32,6 +32,12 @@ assert.throws(()=>config({...env,ACCESS_ALLOWED_EMAILS:Array.from({length:100},(
 assert.equal(config({...env,ACCESS_ALLOWED_EMAILS:'owner@bilvion.test,student@bilvion.test,student@bilvion.test'}).allowedEmails.size,2);
 assert.equal(await verifyAccess(req(null,{'oai-authenticated-user-id':'owner','cf-access-authenticated-user-email':body.email}),env,{fetcher,now}),null);
 assert.equal(await verify(await sign({...body,email:'other@bilvion.test'})),null);
+const publicEnv={...env,ACCESS_PUBLIC_SIGNUP:'true'};
+const publicStudent=await sign({...body,sub:'new-public-student',email:'new.student@example.net'});
+assert.deepEqual(await verifyAccess(req(publicStudent),publicEnv,{fetcher,now}),{id:'access:new-public-student',email:'new.student@example.net',role:'student'});
+assert.equal(await verifyAccess(req(publicStudent),env,{fetcher,now}),null);
+assert.equal((await verifyAccess(req(await sign({...body,sub:'public-instructor',email:'teacher@example.net'})),{...publicEnv,ACCESS_INSTRUCTOR_EMAILS:'teacher@example.net'},{fetcher,now})).role,'instructor');
+assert.equal(await verifyAccess(req(await sign({...body,sub:'blocked-admin',email:'other.admin@example.net'})),{...publicEnv,ACCESS_ADMIN_EMAILS:'other.admin@example.net',ACCESS_INSTRUCTOR_EMAILS:'other.admin@example.net'},{fetcher,now}),null);
 assert.equal(await verify(await sign({...body,exp:now})),null);
 assert.equal(await verify(await sign({...body,nbf:now+90})),null);
 assert.equal(await verify(await sign({...body,iat:now+90})),null);
