@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+if(!globalThis.crypto)Object.defineProperty(globalThis,'crypto',{value:webcrypto});
+import '../web/multi-exam-plan.js';
+import '../web/multi-exam-calendar.js';
+const C=globalThis.BILVIONCALENDAR34;
+test('excludes exam day and respects weekdays and budget',()=>{const r=C.build('2026-12-14','2026-12-21',[{topic:'Matematik',accuracy:.4}],120,[1,3,5]);assert.deepEqual(r.map(x=>x.date),['2026-12-14','2026-12-16','2026-12-18']);assert.ok(r.every(x=>x.tasks.reduce((s,t)=>s+t.minutes,0)===120));});
+test('rejects impossible dates and excessive ranges',()=>{assert.throws(()=>C.build('2026-02-30','2026-03-05',[],120));assert.throws(()=>C.build('2026-01-01','2028-01-01',[],120));});
+test('exports all-day events and escaped text',()=>{const r=C.build('2026-12-14','2026-12-15',[{topic:'A,B;C',accuracy:null}],30);const s=C.ics(r,'TYT',Date.UTC(2026,11,14));assert.ok(s.includes('DTSTART;VALUE=DATE:20261214'));assert.ok(s.includes('DTEND;VALUE=DATE:20261215'));assert.ok(s.includes('A\\,B\\;C'));assert.ok(s.endsWith('END:VCALENDAR\r\n'));});
