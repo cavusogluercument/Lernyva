@@ -11,14 +11,18 @@ const body={exam:'TUS',revision:0,calendar};
 assert.equal((await call('alice','study-calendar',b,body)).status,409);
 assert.equal(rows.size,0);
 assert.equal((await call('alice','study-calendar',a,body)).status,200);
-assert.equal((await call('alice','study-calendar',a,body)).status,409);
+assert.deepEqual(await (await call('alice','study-calendar',a,body)).json(),{ok:true,revision:1});
+assert.equal((await call('alice','study-calendar',a,{...body,calendar:{...calendar,completed:[JSON.stringify(['2027-01-01','A'])]}})).status,409);
 assert.deepEqual(await (await call('bob','study-calendar?exam=TUS',b)).json(),{revision:0,calendar:null});
 assert.deepEqual(await (await call('alice','study-calendar?exam=DUS',a)).json(),{revision:0,calendar:null});
 assert.equal((await call('alice','study-calendar',a,{...body,revision:1,calendar:{...calendar,completed:['invalid']}})).status,400);
 assert.equal((await call('alice','study-calendar',a,{...body,revision:1})).status,200);
-assert.equal((await call('alice','study-calendar',a,{...body,revision:1})).status,409);
+assert.deepEqual(await (await call('alice','study-calendar',a,{...body,revision:1})).json(),{ok:true,revision:2});
+assert.equal((await call('alice','study-calendar',a,body)).status,409);
+assert.equal((await call('alice','study-calendar',a,{...body,revision:2,calendar:{...calendar,plan:[{...calendar.plan[0],date:'2027-02-29'}]}})).status,400);
 assert.deepEqual(await (await call('alice','study-calendar?exam=TUS',a)).json(),{revision:2,calendar});
 
 assert.equal((await call('alice','study-calendar?exam=TUS')).status,409);
 assert.equal((await route(new Request(origin+'/api/study-calendar',{method:'POST',headers:{Origin:'https://evil.test','Content-Type':'application/json','X-Bilvion-Exam-Scope':a},body:JSON.stringify({...body,revision:2})}),{DB},{},{kind:'account',id:'alice',role:'student'})).status,403);
 assert.deepEqual(await (await call('alice','study-calendar?exam=TUS',a)).json(),{revision:2,calendar});
+
