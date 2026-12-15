@@ -240,8 +240,8 @@ async function api(req,env,url,principal){
      await run('DELETE FROM study_group_members WHERE group_code=? AND user_id=?',c,uid);return json({ok:true});
    }
    if(path==='groups/archive'&&req.method==='POST'){
-     if(g.owner!==uid)return json({error:'Yalnızca grup sahibi arşivleyebilir.'},403);
-     await run('UPDATE study_groups SET archived=1 WHERE code=? AND owner=?',c,uid);return json({ok:true});
+      if(!canManageGroup(g))return json({error:'Eğitmen/yönetici yetkisi gerekli.'},403);
+      await run('UPDATE study_groups SET archived=1 WHERE code=? AND owner=?',c,g.owner);return json({ok:true});
    }
  }
  if(path==='my-rooms'&&req.method==='GET'){
