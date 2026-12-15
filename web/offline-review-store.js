@@ -20,6 +20,14 @@ function createReviewStore(repository){
  if(r&&now<r.value.lastReviewed)throw Error('Review time moved backwards');
  return repository.write(ns,id,schedule(r?.value,quality,now),revision);
  },
+ async recordAttempt(id,attempt){
+ if(!attempt||typeof attempt.id!=='string'||!attempt.id||!['correct','wrong','blank'].includes(attempt.outcome)||!Number.isSafeInteger(attempt.timestamp)||attempt.timestamp<0)throw Error('Invalid attempt');
+ const r=await repository.read(ns,id);
+ if(r?.value.lastAttemptId===attempt.id)return {ok:true,duplicate:true};
+ if(r&&attempt.timestamp<=r.value.lastReviewed)return {ok:false,stale:true};
+ const next=schedule(r?.value,attempt.outcome==='correct'?4:1,attempt.timestamp);
+ return repository.write(ns,id,{...next,lastAttemptId:attempt.id},r?.revision||0);
+ },
  async duePage(after='',now=Date.now()){
  const p=await repository.listKeys(ns,after),rows=[];
  for(const id of p.keys){const r=await repository.read(ns,id);if(r&&r.value.due<=now)rows.push({id,revision:r.revision,...r.value});}
