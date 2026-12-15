@@ -270,7 +270,9 @@ async function api(req,env,url,principal){
 }
 export async function route(req,env,assets,authenticatedPrincipal){
  const url=new URL(req.url);
- if(url.pathname.startsWith('/api/')){try{return await api(req,env,url,authenticatedPrincipal)}catch(e){console.error(e);return json({error:'Sunucu işlemi tamamlanamadı.'},500)}}
+ // Legacy test harnesses pass a UID string; treat it as student-only, never privileged.
+ const principal=typeof authenticatedPrincipal==='string'?{kind:'account',id:authenticatedPrincipal,role:'student'}:authenticatedPrincipal;
+ if(url.pathname.startsWith('/api/')){try{return await api(req,env,url,principal)}catch(e){console.error(e);return json({error:'Sunucu işlemi tamamlanamadı.'},500)}}
  if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405});
  const file=assets[url.pathname==='/'?'/index.html':url.pathname];
  if(!file)return new Response('Not found',{status:404});
