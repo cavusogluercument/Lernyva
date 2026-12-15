@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+import '../web/ocr-question-bank.js';
+const {prepare,addBatch,list}=globalThis.BILVIONOCRBANK;
+const q={stem:'Hangisi çift sayıdır?',options:['Üç','Dört']},meta={exam:'TUS',topic:'Temel'};
+test('normalizes and deduplicates identical questions without inventing answers',async()=>{const r=await prepare([q,{stem:' '+q.stem+' ',options:['U\u0308ç','Dört']}],meta);assert.equal(r.length,1);assert.equal(r[0].answer,null);assert.match(r[0].id,/^[a-f0-9]{64}$/);});
+test('identity is stable and scoped to exam and topic',async()=>{const [a]=await prepare([q],meta),[b]=await prepare([q],meta),[c]=await prepare([q],{...meta,exam:'DUS'}),[d]=await prepare([q],{...meta,topic:'Klinik'});assert.equal(a.id,b.id);assert.notEqual(a.id,c.id);assert.notEqual(a.id,d.id);});
+test('reject invalid metadata and questions',async()=>{for(const rows of [[],[{stem:'',options:['a','b']}],[{stem:'x',options:['a']}],[{stem:'x',options:['a','']}],Array(101).fill(q)])await assert.rejects(prepare(rows,meta));await assert.rejects(prepare([q],{exam:'',topic:'x'}));});
+test('reject unauthorized scope before opening storage',async()=>{await assert.rejects(addBatch('invalid',[q],meta),/Account verification/);await assert.rejects(list('a'.repeat(64)),/Account verification/);});
