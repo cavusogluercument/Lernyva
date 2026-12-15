@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-mock.js';const M=globalThis.BILVIONMOCK34;
+test('sixth option is a valid answer and blank clears it',()=>{const s=M.start(['q'],60,0);assert.equal(M.answer(s,'q',5,1),true);assert.equal(M.answer(s,'q',6,1),false);assert.equal(M.answer(s,'q',null,2),true);assert.equal(M.finish(s,()=>{throw Error('blank must not be evaluated')},.25).blank,1);});
