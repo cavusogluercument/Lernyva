@@ -7,5 +7,7 @@ function list(scope,kind){return transaction(scope,kind,'readonly',(store,done)=
 function remove(scope,kind,id){return transaction(scope,kind,'readwrite',store=>store.delete([scope,kind,id]));}
 async function verifiedScope(){const response=await fetch('/api/exam-scope',{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Account verification required');const data=await response.json();if(typeof data.scope!=='string'||!/^[a-f0-9]{64}$/.test(data.scope))throw Error('Invalid scope');return data.scope;}
 async function exclusive(scope,kind,action){scopeCheck(scope,kind);if(typeof action!=='function')throw Error('Invalid action');const locks=globalThis.navigator?.locks;if(!locks?.request)return action();return locks.request('bilvion-outbox:'+scope+':'+kind,{mode:'exclusive'},action);}
-root.BILVIONOUTBOX34=Object.freeze({put,list,remove,verifiedScope,exclusive});
+function subscribe(scope,kind,onChange){scopeCheck(scope,kind);if(typeof onChange!=='function')throw Error('Invalid listener');if(typeof globalThis.BroadcastChannel!=='function')return ()=>{};const channel=new BroadcastChannel('bilvion-outbox-v1');channel.onmessage=event=>{const m=event.data;if(m?.scope===scope&&m.kind===kind&&m.type==='synced')onChange();};return ()=>channel.close();}
+function notify(scope,kind){scopeCheck(scope,kind);if(typeof globalThis.BroadcastChannel!=='function')return;const channel=new BroadcastChannel('bilvion-outbox-v1');try{channel.postMessage({scope,kind,type:'synced'});}finally{channel.close();}}
+root.BILVIONOUTBOX34=Object.freeze({put,list,remove,verifiedScope,exclusive,subscribe,notify});
 })(globalThis);
