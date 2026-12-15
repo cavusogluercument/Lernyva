@@ -2,7 +2,7 @@ name: Multi-exam validation
 on:
   pull_request:
   push:
-    branches: [feature/34-multi-exam]
+    branches: [feature/34-multi-exam, feature/34-integration]
   workflow_dispatch:
 permissions:
   contents: read
