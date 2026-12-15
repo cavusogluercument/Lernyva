@@ -1,0 +1,11 @@
+(function(root){'use strict';
+const PREFIX='bilvion.guest.study.v1:',LIMIT=500;
+function create(storage,session){
+ function key(){const p=session.current();if(!p||p.mode!=='guest'||!/^guest:[a-f0-9]{32}$/.test(p.id))throw Error('Guest session required');return PREFIX+p.id;}
+ function read(k){const raw=storage.getItem(k);if(!raw)return [];const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>LIMIT)throw Error('Invalid guest data');return rows;}
+ function list(){return read(key());}
+ function save(record){const k=key();if(!record||typeof record.exam!=='string'||!record.exam.trim()||record.exam.length>80||!Number.isSafeInteger(record.correct)||!Number.isSafeInteger(record.wrong)||!Number.isSafeInteger(record.blank)||[record.correct,record.wrong,record.blank].some(n=>n<0)||record.correct+record.wrong+record.blank>1000)throw Error('Invalid guest result');const rows=read(k);if(rows.length>=LIMIT)throw Error('Guest history limit reached');const item={id:root.crypto.randomUUID(),exam:record.exam.trim(),correct:record.correct,wrong:record.wrong,blank:record.blank,at:Date.now()};storage.setItem(k,JSON.stringify([...rows,item]));return item;}
+ function clear(){storage.removeItem(key());}
+ return Object.freeze({list,save,clear});
+}
+root.BILVIONGUESTSTUDY={create};})(globalThis);
