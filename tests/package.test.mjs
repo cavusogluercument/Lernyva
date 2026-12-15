@@ -13,5 +13,5 @@ assert.match(fs.readFileSync('web/_headers','utf8'),/X-Bilvion-Asset: 32/);
 assert.match(html,/cdn-cgi\/access\/logout/);
 assert.ok(!fs.readFileSync('worker/backend.mjs','utf8').includes('oai-authenticated-user-id'));
 const migrations=fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).sort();
-assert.deepEqual(migrations,['0000_studio_social.sql','0001_personal_backups.sql','0002_study_groups.sql','0003_backup_history.sql','0004_exam_history.sql','0005_exam_review_events.sql','0006_study_sessions.sql']);
+assert.deepEqual(migrations,['0000_studio_social.sql','0001_personal_backups.sql','0002_study_groups.sql','0003_backup_history.sql','0004_exam_history.sql','0005_exam_review_events.sql','0006_study_sessions.sql','0007_profile_fields.sql']);
 console.log('PASS deployment structure, bundled AI worker, all PWA shell files, release headers, independent identity and migrations');
