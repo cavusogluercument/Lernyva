@@ -10,3 +10,5 @@ test('prioritizes largest due topic without exceeding budget',()=>{const r=P.pla
 test('empty and invalid inputs',()=>{assert.equal(P.plan([]).allocated,0);assert.throws(()=>P.plan([],{minutes:0}));});
 
 test('adaptive pace requires ten measured cards and respects bounds',()=>{const cards=Array.from({length:20},(_,i)=>c(String(i),'A'));assert.equal(P.plan(cards,{minutes:5,averageMsPerQuestion:1000,timedQuestions:9}).secondsPerCard,120);const r=P.plan(cards,{minutes:5,averageMsPerQuestion:1000,timedQuestions:10});assert.equal(r.secondsPerCard,30);assert.equal(r.tasks[0].count,10);assert.equal(r.allocated,5);assert.equal(P.plan(cards,{minutes:5,averageMsPerQuestion:999999,timedQuestions:10}).secondsPerCard,300);});
+
+test('review urgency grows with elapsed time and unknown history stays unknown',()=>{const a={lastReviewedAt:0,interval:1};assert.equal(P.risk(a,0),0);assert.ok(P.risk(a,172800000)>P.risk(a,86400000));assert.equal(P.risk({},0),null);const r=P.plan([c('a','A',{lastReviewedAt:86400000,interval:1}),c('b','B',{lastReviewedAt:0,interval:1})],{now:172800000,minutes:5});assert.equal(r.tasks[0].topic,'B');});
