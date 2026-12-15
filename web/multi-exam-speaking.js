@@ -1,0 +1,6 @@
+(function(root){'use strict';
+const prompts=Object.freeze([Object.freeze({part:1,prep:0,seconds:60,prompt:'What do you enjoy doing in your free time, and why?'}),Object.freeze({part:2,prep:60,seconds:120,prompt:'Describe a skill you would like to learn. Say what it is, how you would learn it, why it interests you, and how it could help you.'}),Object.freeze({part:3,prep:0,seconds:90,prompt:'How should schools balance practical skills and academic knowledge?'})]);
+function start(part,now=Date.now()){const task=prompts.find(t=>t.part===part);if(!task||!Number.isSafeInteger(now)||now<0)throw Error('Invalid session');return {part,ready:now+task.prep*1000,end:now+(task.prep+task.seconds)*1000};}
+function status(s,now=Date.now()){if(!Number.isSafeInteger(now)||now<0||!s||!Number.isSafeInteger(s.ready)||!Number.isSafeInteger(s.end)||s.end<=s.ready)throw Error('Invalid time');return now<s.ready?{phase:'prepare',seconds:Math.ceil((s.ready-now)/1000)}:now<s.end?{phase:'speak',seconds:Math.ceil((s.end-now)/1000)}:{phase:'finished',seconds:0};}
+root.BILVIONSPEAKING34=Object.freeze({prompts,start,status});
+})(globalThis);

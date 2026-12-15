@@ -1,0 +1,1 @@
+import assert from 'node:assert/strict';import '../web/multi-exam-speaking.js';const S=globalThis.BILVIONSPEAKING34;const s=S.start(2,1000);assert.equal(S.status(s,1000).phase,'prepare');assert.equal(S.status(s,61000).seconds,120);assert.equal(S.status(s,181000).phase,'finished');assert.equal(S.status(S.start(1,0),0).phase,'speak');assert.throws(()=>S.start(4,0));
