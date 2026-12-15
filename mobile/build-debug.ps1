@@ -1,9 +1,15 @@
 # BILVION Focus local Android debug build
+param([string]$LlamaDir)
 $ErrorActionPreference = 'Stop'
 function Invoke-Checked {
     param([string]$Command, [string[]]$Arguments)
     & $Command @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Command failed (exit $LASTEXITCODE)" }
+}
+$gradleArgs = @('assembleDebug','--no-daemon')
+if ($LlamaDir) {
+    $LlamaDir = (Resolve-Path -LiteralPath $LlamaDir).Path
+    $gradleArgs += "-PbilvionLlamaDir=$LlamaDir"
 }
 Push-Location $PSScriptRoot
 try {
@@ -12,6 +18,14 @@ try {
     if (-not $sdk) { $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
     if (-not (Test-Path (Join-Path $sdk 'platforms\android-36\android.jar'))) {
         throw 'Install Android SDK Platform 36 in Android Studio SDK Manager.'
+    }
+    if ($LlamaDir) {
+        if (-not (Test-Path (Join-Path $sdk 'ndk\28.2.13676358\source.properties'))) {
+            throw 'Install Android NDK (Side by side) 28.2.13676358 in SDK Manager.'
+        }
+        if (-not (Test-Path (Join-Path $sdk 'cmake\3.22.1\bin\cmake.exe'))) {
+            throw 'Install CMake 3.22.1 in SDK Manager.'
+        }
     }
     $env:ANDROID_HOME = $sdk
     if (-not $env:JAVA_HOME) {
@@ -27,7 +41,7 @@ try {
     Invoke-Checked 'npm.cmd' @('run','android:sync')
     Push-Location android
     try {
-        Invoke-Checked '.\gradlew.bat' @('assembleDebug','--no-daemon')
+        Invoke-Checked '.\gradlew.bat' $gradleArgs
         $apk = Get-Item 'app\build\outputs\apk\debug\app-debug.apk'
         Get-FileHash $apk.FullName -Algorithm SHA256
         Write-Host "Debug APK: $($apk.FullName)"

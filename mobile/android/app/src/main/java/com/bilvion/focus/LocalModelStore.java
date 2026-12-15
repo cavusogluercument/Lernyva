@@ -2,8 +2,6 @@ package com.bilvion.focus;
 
 import java.io.*;
 import java.security.MessageDigest;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 
 public final class LocalModelStore {
     private final File directory;
@@ -41,9 +39,14 @@ public final class LocalModelStore {
             StringBuilder hex = new StringBuilder();
             for (byte b : digest.digest()) hex.append(String.format(java.util.Locale.ROOT,"%02x",b & 255));
             if (count!=expectedBytes || !hex.toString().equalsIgnoreCase(sha256)) throw new IOException("Model integrity mismatch");
-            Files.move(temp.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE);
+            if (!temp.renameTo(target)) throw new IOException("Model promotion failed");
             return target;
-        } finally { Files.deleteIfExists(temp.toPath()); }
+        } finally { if (temp.exists()) temp.delete(); }
+    }
+    public File installed(String id) throws IOException {
+        File file = model(id);
+        if (!file.isFile()) throw new IOException("Model not installed");
+        return file;
     }
     public synchronized String[] list() throws IOException {
         String[] names = directory.list((dir,name)->name.matches("[a-zA-Z0-9_-]{1,80}\\.gguf"));
@@ -52,6 +55,9 @@ public final class LocalModelStore {
         return names;
     }
     public synchronized boolean remove(String id) throws IOException {
-        return Files.deleteIfExists(model(id).toPath());
+        File file = model(id);
+        if (!file.exists()) return false;
+        if (!file.delete()) throw new IOException("Model removal failed");
+        return true;
     }
 }
