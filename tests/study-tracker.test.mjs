@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-scoring.js';
+test('study timer tracks explicit sessions by series',()=>{let now=0;const t=globalThis.BILVIONSCORE34.studyTracker(()=>now);t.start('TYT');assert.throws(()=>t.start('AYT'));now=60000;assert.equal(t.stop().minutes,1);t.start('AYT');now=180000;t.stop();assert.equal(t.minutes('TYT'),1);assert.equal(t.minutes('AYT'),2);t.start('TYT');now=240000;t.cancel();assert.equal(t.minutes('TYT'),1);assert.throws(()=>t.stop());assert.equal(t.status(),null);});
