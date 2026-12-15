@@ -8,3 +8,5 @@ const P=ctx.BILVIONMISTAKEPLAN;
 const c=(id,topic,extra={})=>({id,topic,exam:'TUS',origin:'wrong-answer',dueAt:0,...extra});
 test('prioritizes largest due topic without exceeding budget',()=>{const r=P.plan([c('a','A'),c('b','B'),c('c','B'),c('d','B'),c('e','A',{exam:'DUS'}),c('f','A',{dueAt:20}),c('a','A')],{exam:'TUS',minutes:5,now:10});assert.equal(r.due,4);assert.equal(r.tasks[0].topic,'B');assert.equal(r.tasks[0].count,2);assert.equal(r.allocated,4);assert.equal(r.remaining,1);});
 test('empty and invalid inputs',()=>{assert.equal(P.plan([]).allocated,0);assert.throws(()=>P.plan([],{minutes:0}));});
+
+test('adaptive pace requires ten measured cards and respects bounds',()=>{const cards=Array.from({length:20},(_,i)=>c(String(i),'A'));assert.equal(P.plan(cards,{minutes:5,averageMsPerQuestion:1000,timedQuestions:9}).secondsPerCard,120);const r=P.plan(cards,{minutes:5,averageMsPerQuestion:1000,timedQuestions:10});assert.equal(r.secondsPerCard,30);assert.equal(r.tasks[0].count,10);assert.equal(r.allocated,5);assert.equal(P.plan(cards,{minutes:5,averageMsPerQuestion:999999,timedQuestions:10}).secondsPerCard,300);});
