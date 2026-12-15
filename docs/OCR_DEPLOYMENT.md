@@ -13,3 +13,11 @@ Current native TextDetector support is optional and device-dependent. Manual tra
 - Verify the production CSP and authenticated asset routing permit the worker and WASM without broadening policy unnecessarily.
 
 This document is an implementation gate, not a claim that Tesseract is installed or deployed.
+
+## Model provisioning and release gate
+
+The build requires `web/ocr-assets/lang/tur.traineddata.gz`, `eng.traineddata.gz` and `sha256.json` when invoked with `npm run build-ocr -- --require-models`.
+
+Obtain compatible compressed traineddata from a reviewed upstream release. Record the upstream repository, immutable release or commit, license, and independently verified SHA-256 for each exact compressed artifact. The manifest maps each filename to its lowercase 64-character SHA-256 digest. Do not generate a trusted manifest from unverified downloads.
+
+Run `node --test tests/ocr-model-verification.test.mjs` before the build. Synthetic fixtures test integrity checks only; they do not establish OCR accuracy. Release requires actual Turkish and English recognition fixtures and same-origin asset loading in the deployed browser. Do not mark OCR production-ready until these checks pass.
