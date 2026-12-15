@@ -42,7 +42,7 @@ export async function prepareWeb({ webRoot = source, outDir = target,
   const v2 = await readFile(path.join(webRoot, 'v2.js'), 'utf8');
   const v26 = await readFile(path.join(webRoot, 'v26.js'), 'utf8');
   const localIndex = replaceOnce(
-    replaceOnce(index, '<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + CSP + '"><script src="/android-offline-runtime.js"></script><script src="/local-study-repository.js"></script>', 'head'),
+    replaceOnce(index, '<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + CSP + '"><script src="/android-offline-runtime.js"></script><script src="/local-study-repository.js"></script><script src="/offline-notes.js"></script><script src="/offline-notes-ui.js"></script>', 'head'),
     '<body>', '<body>' + banner, 'body'
   );
   const localV2 = replaceOnce(v2, swRegistration, "/* Android: assets are bundled, no PWA service worker. */", 'PWA registration');
