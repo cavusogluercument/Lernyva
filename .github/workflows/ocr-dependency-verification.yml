@@ -103,6 +103,13 @@ jobs:
               const input='/tmp/ocr-fixtures/'+fixture+'.png';
               const [width,height]=execFileSync('identify',['-format','%w %h',input],{encoding:'utf8'}).trim().split(' ').map(Number);
               const rgba=execFileSync('convert',[input,'-depth','8','rgba:-'],{maxBuffer:20*1024*1024});
+              if(fixture==='tur-tilt'){
+                const skew=globalThis.BILVIONOCRENHANCE.estimateSkew({width,height,data:rgba});
+                const deskewed='/tmp/ocr-fixtures/tur-tilt-deskewed.png';
+                execFileSync('convert',[input,'-background','white','-rotate',String(skew.reliable?-skew.angle:0),deskewed]);
+                const corrected=await stressWorker.recognize(deskewed);
+                metrics.push({fixture:'tur-tilt-deskewed',angle:skew.angle,reliable:skew.reliable,...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',corrected.data.text),parsed:globalThis.BILVIONOCRQUESTION.parse(corrected.data.text).ok});
+              }
               const enhanced=globalThis.BILVIONOCRENHANCE.enhance({width,height,data:rgba});
               const output='/tmp/ocr-fixtures/'+fixture+'-enhanced.png';
               execFileSync('convert',['-size',width+'x'+height,'-depth','8','rgba:-',output],{input:Buffer.from(enhanced.data)});
