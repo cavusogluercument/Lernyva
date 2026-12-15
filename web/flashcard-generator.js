@@ -10,7 +10,7 @@ async function generate(exam,rows,{includeBlank=false,now=Date.now(),core=root.B
   const key=JSON.stringify([exam,r.topic,front,back]);
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
   const id=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
-  if(!cards.has(id))cards.set(id,core.create({id,exam,topic:r.topic,front,back},now));
+  if(!cards.has(id))cards.set(id,{...core.create({id,exam,topic:r.topic,front,back},now),origin:r.selected==null?'blank-answer':'wrong-answer'});
  }
  return [...cards.values()];
 }
