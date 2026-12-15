@@ -13,3 +13,7 @@ assert.equal((await call('groups/archive','instructor')).status,200);
 assert.equal((await call('groups/archive','admin','other')).status,200);
 assert.equal(writes,3);
 console.log('PASS group role authorization');
+
+const report=(role,id='owner')=>route(new Request(origin+'/api/groups/report?code=GROUP'),{DB:db},{},{kind:'account',role,id});
+assert.equal((await report('student')).status,403);
+assert.equal((await report('instructor','other')).status,403);
