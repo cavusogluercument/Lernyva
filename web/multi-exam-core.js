@@ -12,7 +12,8 @@ YDS:['Kelime','Dil Bilgisi','Okuma','Çeviri'],
 'YÖKDİL-Sosyal':['Kelime','Dil Bilgisi','Sosyal Bilimler Okuma','Çeviri'],
 "KPSS-Lisans":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"],
 "KPSS-Önlisans":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"],
-"KPSS-Ortaöğretim":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"]
+"KPSS-Ortaöğretim":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"],
+"KPSS-A":["Hukuk","İktisat","Maliye","Muhasebe","İşletme","Kamu Yönetimi","Uluslararası İlişkiler","Çalışma Ekonomisi","İstatistik"]
 });
 Object.values(catalog).forEach(Object.freeze);
 function summarize(correct,wrong,blank,penalty){
