@@ -14,6 +14,6 @@ export default {
    if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET','Cache-Control':'private, no-store'}});
    return Response.json({authenticated:true,role:principal.role,mode:'access'},{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   }
-  return route(request,env,{},principal.id);
+  return route(request,env,{},principal);
  }
 };
