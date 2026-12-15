@@ -13,5 +13,9 @@ Accepted product direction: Android first, offline first, zero paid infrastructu
 ## Cost and release gates
 No paid services, no automatic cloud CI, no Play registration until separately approved. Build APK locally, keep signing keys outside Git, verify signed release and update path. Android distribution requirements must be checked before public release. No production deployment or main merge in this phase.
 
-## Status
-Architecture accepted; Android shell, native persistence, device builds and tests are not yet implemented.
+## Status — Android preview foundation
+- Separate Capacitor 8.7.1 project, dependency lockfile, Android API 24 minimum / compile and target API 36, and generated Gradle wrapper in `mobile/`.
+- Android-only staging reuses shared web source without modifying it. Preview configuration uses bundled assets, disables the legacy service worker and model downloads, and returns explicit offline errors for cloud API calls. The preview manifest removes internet permission and disables automatic backup.
+- Host tests validate the staging, dependency/configuration and offline fetch policy. Root-relative static references in the existing index were checked against the repository web directory listing.
+- Debug build and physical-device validation remain pending (current build environment lacks Android SDK). Native storage is still unimplemented; existing browser storage is temporary and must not be treated as SQLite durability.
+- Next: native build on Android Studio, cold-start device tests, then Kotlin/SQLite repository and safe import/migrations. See `mobile/README.md`.

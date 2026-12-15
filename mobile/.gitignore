@@ -1,0 +1,4 @@
+# Uncommitted staging output and crash leftovers
+dist/
+.android-stage-*/
+node_modules/
