@@ -2,10 +2,10 @@
 const E=globalThis.BILVIONEXAMS34, get=id=>document.getElementById(id);
 const exam=get('multiExam34'),topic=get('multiTopic34');if(!exam||!topic||!E)return;
 const records=[];
-function options(node,values){node.textContent='';for(const value of values){const o=document.createElement('option');o.value=value;o.textContent=value;node.appendChild(o);}}
+function options(node,values){node.textContent='';for(const value of values){const o=document.createElement('option');o.value=value;o.textContent=value;node.append(o);}}
 function render(){get('multiPlan34').textContent=E.plan(exam.value,records).map(x=>x.topic+': '+(x.accuracy===null?'Henüz ölçülmedi':Math.round(x.accuracy*100)+'%')).join(' | ');}
 function change(){options(topic,E.catalog[exam.value]);get("multiQuestion34").textContent="";render();}
-options(exam,Object.keys(E.catalog));exam.onchange=change;change();
+options(exam,Object.keys(E.catalog));exam.value=Object.keys(E.catalog)[0];exam.onchange=change;change();
 get('multiSave34').onclick=()=>{try{
 const nums=['multiCorrect34','multiWrong34','multiBlank34'].map(id=>{const v=get(id).value;if(v.trim()==='')throw Error('empty');return Number(v);});
 const result=E.summarize(...nums,Number(get('multiPenalty34').value));
@@ -17,12 +17,12 @@ const P=globalThis.BILVIONPRACTICE34;
 get('multiPractice34').onclick=()=>{
 const host=get('multiQuestion34');host.textContent='';
 const q=P.questions(exam.value)[0];if(!q)return;
-const stem=document.createElement('p');stem.textContent=q.stem;host.appendChild(stem);
+const stem=document.createElement('p');stem.textContent=q.stem;host.append(stem);
 const buttons=[];let answered=false;
-q.options.forEach((option,i)=>{const b=document.createElement('button');b.className='btn tus-choice33';b.textContent=option;buttons.push(b);host.appendChild(b);b.onclick=()=>{
+q.options.forEach((option,i)=>{const b=document.createElement('button');b.className='btn tus-choice33';b.textContent=option;buttons.push(b);host.append(b);b.onclick=()=>{
 if(answered)return;answered=true;
 const r=P.evaluate(q.id,i);buttons.forEach(x=>x.disabled=true);
-const feedback=document.createElement('p');feedback.textContent=(r.correct?'Doğru. ':'Yanlış. Doğru cevap: '+q.options[r.answer]+'. ')+r.explanation;host.appendChild(feedback);
+const feedback=document.createElement('p');feedback.textContent=(r.correct?'Doğru. ':'Yanlış. Doğru cevap: '+q.options[r.answer]+'. ')+r.explanation;host.append(feedback);
 records.push({exam:q.exam,topic:q.topic,...E.summarize(r.correct?1:0,r.correct?0:1,0,Number(get('multiPenalty34').value))});render();
 };});
 };
