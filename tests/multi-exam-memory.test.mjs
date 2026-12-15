@@ -5,3 +5,5 @@ assert.ok(M.retention(20,10)<M.retention(10,10));assert.ok(M.retention(10,20)>M.
 for(const s of [1,10,100])for(const t of [.7,.8,.9,.95,.99])assert.ok(Math.abs(M.retention(M.interval(s,t),s)-t)<1e-12);
 assert.throws(()=>M.retention(-1,1));assert.throws(()=>M.retention(1,0));assert.throws(()=>M.interval(1,1));assert.throws(()=>M.interval(NaN,.9));
 console.log('PASS memory curve and inverse interval');
+
+const now=1700000000000,first=M.update(null,3,now);const next=now+86400000;const again=M.update(first,1,next),hard=M.update(first,2,next),good=M.update(first,3,next),easy=M.update(first,4,next);assert.ok(again.stability<first.stability);assert.ok(hard.stability<good.stability&&good.stability<easy.stability);assert.ok(again.difficulty>easy.difficulty);assert.ok(again.due<=next+600000);assert.throws(()=>M.update(first,5,next));assert.throws(()=>M.update(first,3,now-1));
