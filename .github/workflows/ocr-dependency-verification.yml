@@ -28,6 +28,17 @@ jobs:
           test -s web/ocr-assets/worker.min.js
           node --check web/ocr-assets/engine.mjs
           ls -lh web/ocr-assets
+      - name: Prepare pinned OCR language models
+        run: |
+          mkdir -p web/ocr-assets/lang
+          npm pack @tesseract.js-data/tur@1.0.0 --ignore-scripts --pack-destination /tmp
+          npm pack @tesseract.js-data/eng@1.0.0 --ignore-scripts --pack-destination /tmp
+          for lang in tur eng; do
+            archive="/tmp/tesseract.js-data-${lang}-1.0.0.tgz"
+            tar -xOzf "$archive" "package/4.0.0_best_int/${lang}.traineddata.gz" > "web/ocr-assets/lang/${lang}.traineddata.gz"
+            gzip -t "web/ocr-assets/lang/${lang}.traineddata.gz"
+          done
+          sha256sum web/ocr-assets/lang/*.gz > web/ocr-assets/lang/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-browser-assets
