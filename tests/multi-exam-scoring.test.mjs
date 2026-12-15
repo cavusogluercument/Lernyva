@@ -17,3 +17,5 @@ test('public exam indices validate education level and test weights',()=>{const 
 
 test('medical indices require explicit weights',()=>{const m={year:2026,source:'synthetic',basic:{net:30,mean:20,sd:5},clinical:{net:20,mean:20,sd:5},basicWeight:.6};assert.equal(S.medicalIndex('TUS','T',m).index,62);assert.equal(S.medicalIndex('DUS','DUS',m).official,false);assert.throws(()=>S.medicalIndex('DUS','K',m));assert.throws(()=>S.medicalIndex('TUS','K',{...m,basicWeight:1}));});
 test('TOEFL scales are separate',()=>{assert.equal(S.toeflLegacy([25,26,24,25]).total,100);assert.equal(S.toeflBand([5,5.5,5,5.5]).overall,5.5);assert.throws(()=>S.toeflBand([25,25,25,25]));assert.throws(()=>S.toeflLegacy([31,25,25,25]));});
+
+test('target score inverse calculations',()=>{assert.equal(S.languageTarget(70,48).additional,8);assert.equal(S.languageTarget(71).required,57);assert.throws(()=>S.languageTarget(101));const m={target:65,mean:20,sd:10,weight:.5,otherContribution:30,minNet:-10,maxNet:50};assert.equal(S.targetNet(m).required,40);assert.equal(S.targetNet({...m,target:90}).possible,false);});
