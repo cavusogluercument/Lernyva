@@ -154,7 +154,7 @@ async function api(req,env,url,principal){
  if(path==='backup/history'&&req.method==='GET'){
    const selected=url.searchParams.get('revision');
    if(selected===null){const versions=await all('SELECT revision,archived_at,length(CAST(payload AS BLOB)) AS bytes FROM personal_backup_history WHERE user_id=? ORDER BY revision DESC LIMIT 5',uid);return json({versions})}
-   const revision=Number(selected);if(!Number.isSafeInteger(revision)||revision<0)return json({error:'Geçersiz yedek sürümü.'},400);
+   const revision=Number(selected);if(!/^(0|[1-9]\d*)$/.test(selected)||!Number.isSafeInteger(revision)||revision<0)return json({error:'Geçersiz yedek sürümü.'},400);
    const row=await first('SELECT payload,revision,archived_at FROM personal_backup_history WHERE user_id=? AND revision=?',uid,revision);
    return row?json({backup:JSON.parse(row.payload),updated:row.revision,archived_at:row.archived_at}):json({error:'Yedek sürümü bulunamadı.'},404);
  }
