@@ -92,6 +92,20 @@ async function api(req,env,url,principal){
    if(!res.ok)return json({error:'Yapay zekâ yanıtı alınamadı.'},502);const a=await res.json();return json({text:a.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('')||''});
  }
  if(!db)return json({error:'Topluluk veri tabanı henüz hazır değil.'},503);
+ if(path==='study-calendar'){
+   if(req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap kapsamı gerekli'},409);
+   const exam=req.method==='GET'?url.searchParams.get('exam'):body.exam;
+   if(typeof exam!=='string'||!exam.trim()||exam.length>120)return json({error:'Geçersiz sınav'},400);
+   if(req.method==='GET'){const row=await first('SELECT revision,payload FROM study_calendars WHERE user_id=? AND exam=?',uid,exam);return json(row?{revision:row.revision,calendar:JSON.parse(row.payload)}:{revision:0,calendar:null});}
+   const {revision,calendar}=body;
+   if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER||!calendar||calendar.version!==1||!Array.isArray(calendar.plan)||calendar.plan.length<1||calendar.plan.length>365||!Array.isArray(calendar.completed)||calendar.completed.length>1095)return json({error:'Geçersiz takvim'},400);
+   const keys=new Set();let previous='';for(const row of calendar.plan){if(!row||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||row.date<=previous||!Array.isArray(row.tasks)||row.tasks.length>3||!Number.isInteger(row.minutes)||row.minutes<0||row.minutes>720)return json({error:'Geçersiz gün'},400);previous=row.date;let sum=0;for(const t of row.tasks){if(!t||typeof t.topic!=='string'||!t.topic||t.topic.length>200||typeof t.reason!=='string'||t.reason.length>300||!Number.isInteger(t.minutes)||t.minutes<1||t.minutes>720)return json({error:'Geçersiz görev'},400);const k=JSON.stringify([row.date,t.topic]);if(keys.has(k))return json({error:'Tekrarlanan görev'},400);keys.add(k);sum+=t.minutes;}if(sum!==row.minutes)return json({error:'Geçersiz süre'},400);}
+   if(new Set(calendar.completed).size!==calendar.completed.length||calendar.completed.some(k=>!keys.has(k)))return json({error:'Geçersiz ilerleme'},400);
+   const payload=JSON.stringify(calendar);if(payload.length>110000)return json({error:'Takvim çok büyük'},413);
+   const result=revision===0?await run('INSERT INTO study_calendars(user_id,exam,revision,payload) SELECT ?,?,1,? WHERE (SELECT COUNT(*) FROM study_calendars WHERE user_id=?)<40 ON CONFLICT(user_id,exam) DO NOTHING',uid,exam,payload,uid):await run('UPDATE study_calendars SET revision=revision+1,payload=? WHERE user_id=? AND exam=? AND revision=?',payload,uid,exam,revision);
+   if(result?.meta?.changes!==1)return json({error:'Takvim sürümü çakıştı veya kapasite dolu'},409);
+   return json({ok:true,revision:revision+1});
+ }
  if(path==='exam-review'&&req.method==='GET'){
    return json({events:await all('SELECT id,question_id,correct,at FROM exam_review_events WHERE user_id=? ORDER BY at,id LIMIT 10000',uid)});
  }
