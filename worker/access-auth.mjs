@@ -23,9 +23,9 @@ export function config(env){
   if(listed.length>100||listed.some(x=>!validEmail(x)||/example\.(com|org)$/.test(x)))fail();
   const allowedEmails=new Set([owner,...listed]);
   if(allowedEmails.size>100)fail();
-  const parseRoleList=raw=>raw?raw.split(/[;,\\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[];
+  const parseRoleList=raw=>raw?raw.split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[];
   const admins=new Set([owner,...parseRoleList(rawAdmins)]),instructors=new Set(parseRoleList(rawInstructors));
-  if(admins.size>20||instructors.size>100||[...admins,...instructors].some(x=>!validEmail(x)||!allowedEmails.has(x)||/example\\.(com|org)$/.test(x)))fail();
+  if(admins.size>20||instructors.size>100||[...admins,...instructors].some(x=>!validEmail(x)||!allowedEmails.has(x)||/example\.(com|org)$/.test(x)))fail();
   for(const email of instructors)if(admins.has(email))fail();
   return {domain,aud,owner,allowedEmails,admins,instructors};
 }
