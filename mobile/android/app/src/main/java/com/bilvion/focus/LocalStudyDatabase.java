@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 /** Local-only schema foundation. Cloud identities are not stored here. */
-public final class LocalStudyDatabase extends SQLiteOpenHelper {
+public class LocalStudyDatabase extends SQLiteOpenHelper {
     public static final int VERSION = 1;
     public LocalStudyDatabase(Context context) {
         super(context.getApplicationContext(), "bilvion-study.db", null, VERSION);
