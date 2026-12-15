@@ -1,0 +1,6 @@
+(function(root){'use strict';
+const R=root.BILVIONREADING34,L=root.BILVIONLISTENING34;
+function reading(){return R.validate({id:'toefl-reading-1',title:'Campus bicycle program',passage:'The university introduced a bicycle lending program to reduce short car journeys. Students can borrow bicycles for up to four hours. The program also offers free repair workshops.',questions:[{id:'tr1',type:'single',prompt:'Why was the program introduced?',options:['To reduce short car journeys','To sell bicycles','To extend parking hours'],answer:0,explanation:'The first sentence states the purpose.'},{id:'tr2',type:'single',prompt:'How long may students borrow a bicycle?',options:['Two hours','Four hours','One week'],answer:1}]});}
+function listening(){return L.validate({id:'toefl-listening-1',title:'Office hours',passage:'Listen to the announcement.',transcript:'Professor Lee will hold office hours on Thursday instead of Wednesday this week. Students who need help with the research assignment should bring their outline.',questions:[{id:'tl1',type:'single',prompt:'When are office hours this week?',options:['Wednesday','Thursday','Friday'],answer:1},{id:'tl2',type:'single',prompt:'What should students bring?',options:['Their outline','Their textbook','Their exam'],answer:0}]});}
+root.BILVIONTOEFL34=Object.freeze({reading,listening});
+})(globalThis);
