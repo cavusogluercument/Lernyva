@@ -109,7 +109,10 @@ async function api(req,env,url,uid){
    const {id,exam,at,correct,wrong,blank,penalty}=body;
    if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(id)||!['DUS','TYT','AYT','YDT','DGS','ALES','YDS','YÖKDİL-Fen','YÖKDİL-Sağlık','YÖKDİL-Sosyal','KPSS-Lisans','KPSS-Önlisans','KPSS-Ortaöğretim','KPSS-A','MEB-AGS','ÖABT-Matematik','ÖABT-Türkçe','ÖABT-Fen','IELTS-Academic','IELTS-General','TOEFL-iBT'].includes(exam)||!Number.isSafeInteger(at)||at<0||at>Date.now()+300000||![correct,wrong,blank].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=10000)||![0,.25,1/3].includes(penalty))return json({error:'Geçersiz sınav kaydı.'},400);
    await db.batch([q('INSERT OR IGNORE INTO exam_history(user_id,id,exam,at,correct,wrong,blank,penalty) VALUES(?,?,?,?,?,?,?,?)',uid,id,exam,at,correct,wrong,blank,penalty),q('DELETE FROM exam_history WHERE user_id=? AND id NOT IN (SELECT id FROM exam_history WHERE user_id=? ORDER BY at DESC,id LIMIT 500)',uid,uid)]);
-   return json({ok:true});
+   const saved=await first('SELECT exam,at,correct,wrong,blank,penalty FROM exam_history WHERE user_id=? AND id=?',uid,id);
+   if(!saved)return json({error:'Sınav kaydı arşiv sınırı dışında.'},409);
+   if(saved.exam!==exam||Number(saved.at)!==at||Number(saved.correct)!==correct||Number(saved.wrong)!==wrong||Number(saved.blank)!==blank||Number(saved.penalty)!==penalty)return json({error:'Sınav kayıt kimliği çakışıyor.'},409);
+   return json({ok:true,id});
  }
  if(path==='backup'&&req.method==='GET'){
    const row=await first('SELECT payload,updated FROM personal_backups WHERE user_id=?',uid);
