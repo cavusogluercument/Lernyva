@@ -6,7 +6,7 @@ function Invoke-Checked {
     & $Command @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Command failed (exit $LASTEXITCODE)" }
 }
-$gradleArgs = @('assembleDebug','--no-daemon')
+$gradleArgs = @('testDebugUnitTest','assembleDebug','--no-daemon')
 if ($LlamaDir) {
     $LlamaDir = (Resolve-Path -LiteralPath $LlamaDir).Path
     $gradleArgs += "-PbilvionLlamaDir=$LlamaDir"
@@ -43,6 +43,14 @@ try {
     try {
         Invoke-Checked '.\gradlew.bat' $gradleArgs
         $apk = Get-Item 'app\build\outputs\apk\debug\app-debug.apk'
+        $tools = Get-ChildItem (Join-Path $sdk 'build-tools') -Directory | Where-Object { (Test-Path (Join-Path $_.FullName 'zipalign.exe')) -and (Test-Path (Join-Path $_.FullName 'apksigner.bat')) -and (Test-Path (Join-Path $_.FullName 'aapt.exe')) } | Sort-Object Name -Descending
+        $bt = $tools | Select-Object -First 1
+        if (-not $bt) { throw 'Install Android SDK Build Tools.' }
+        Invoke-Checked (Join-Path $bt.FullName 'apksigner.bat') @('verify','--verbose',$apk.FullName)
+        Invoke-Checked (Join-Path $bt.FullName 'zipalign.exe') @('-c','-P','16','-v','4',$apk.FullName)
+        $permissions = & (Join-Path $bt.FullName 'aapt.exe') dump permissions $apk.FullName
+        if ($LASTEXITCODE -ne 0) { throw 'APK permission inspection failed' }
+        if (($permissions -join "`n") -match 'android\.permission\.INTERNET') { throw 'Offline APK unexpectedly requests INTERNET' }
         Get-FileHash $apk.FullName -Algorithm SHA256
         Write-Host "Debug APK: $($apk.FullName)"
     } finally { Pop-Location }
