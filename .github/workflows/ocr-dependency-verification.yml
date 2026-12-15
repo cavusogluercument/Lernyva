@@ -1,6 +1,9 @@
 name: OCR dependency verification
 on:
   workflow_dispatch:
+  push:
+    branches: ['feature/34-multi-exam']
+    paths: ['.github/workflows/ocr-dependency-verification.yml']
 permissions:
   contents: read
 jobs:
