@@ -43,3 +43,20 @@ await assert.rejects(O.list('', 'study'));
 await assert.rejects(O.list(a, 'invalid'));
 await assert.rejects(O.list(a, 'study'), /IndexedDB unavailable/);
 console.log('PASS fail-closed account verification, study isolation and unavailable storage');
+
+
+const delays=[];let tries=0;
+const transient=Object.assign(Error('Temporary failure'),{retryable:true});
+assert.equal(await O.retry(async()=>{if(++tries<4)throw transient;return 42;},{sleep:async ms=>delays.push(ms)}),42);
+assert.deepEqual(delays,[500,1000,2000]);
+tries=0;
+await assert.rejects(O.retry(async()=>{tries++;throw Error('Permanent failure');},{sleep:async()=>{throw Error('Unexpected sleep');}}),/Permanent failure/);
+assert.equal(tries,1);
+tries=0;delays.length=0;
+await assert.rejects(O.retry(async()=>{tries++;throw transient;},{attempts:3,baseDelay:500,maxDelay:600,sleep:async ms=>delays.push(ms)}),/Temporary failure/);
+assert.equal(tries,3);assert.deepEqual(delays,[500,600]);
+await assert.rejects(O.retry(()=>42,{attempts:0}),/Invalid retry options/);
+await assert.rejects(O.retry(()=>42,{signal:{aborted:true}}),/Retry cancelled/);
+let cancelled=false;
+await assert.rejects(O.retry(async()=>{throw transient;},{signal:{get aborted(){return cancelled;}},sleep:async()=>{cancelled=true;}}),/Retry cancelled/);
+console.log('PASS bounded retry, permanent errors, delay cap and cancellation');
