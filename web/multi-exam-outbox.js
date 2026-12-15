@@ -1,0 +1,9 @@
+(function(root){'use strict';
+function connect(factory=globalThis.indexedDB){return new Promise((resolve,reject)=>{if(!factory)return reject(Error('IndexedDB unavailable'));const req=factory.open('bilvion-exam-outbox-v1',1);req.onupgradeneeded=()=>{req.result.createObjectStore('outbox',{keyPath:['scope','kind','id']});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Database blocked'));});}
+function scopeCheck(scope,kind){if(typeof scope!=='string'||!scope||scope.length>256||!['exam','review'].includes(kind))throw Error('Invalid scope');}
+async function transaction(scope,kind,mode,action){scopeCheck(scope,kind);const db=await connect();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('outbox',mode),store=tx.objectStore('outbox');let result;tx.oncomplete=()=>resolve(result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Transaction failed'));try{action(store,v=>{result=v;});}catch(e){tx.abort();reject(e);}});}finally{db.close();}}
+function put(scope,kind,record){if(!record||typeof record.id!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(record.id))throw Error('Invalid id');return transaction(scope,kind,'readwrite',store=>store.put({scope,kind,id:record.id,record}));}
+function list(scope,kind){return transaction(scope,kind,'readonly',(store,done)=>{const req=store.getAll(IDBKeyRange.bound([scope,kind,''],[scope,kind,'\uffff']));req.onsuccess=()=>done(req.result.map(x=>x.record));});}
+function remove(scope,kind,id){return transaction(scope,kind,'readwrite',store=>store.delete([scope,kind,id]));}
+root.BILVIONOUTBOX34=Object.freeze({put,list,remove});
+})(globalThis);
