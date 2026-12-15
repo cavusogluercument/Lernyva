@@ -4,3 +4,5 @@ test('DUS net is not represented as official score',()=>{const r=S.result('DUS',
 test('IELTS quarter and three-quarter rounding',()=>{assert.equal(S.ielts([6.5,6.5,6,6]).overall,6.5);assert.equal(S.ielts([7,7,6.5,6.5]).overall,7);assert.throws(()=>S.ielts([10,7,7,7]));});
 
 test('provisional defaults and manual overrides',()=>{assert.equal(S.rule('DUS').verifiedYear,null);assert.equal(S.result('DUS',{correct:20,wrong:4,blank:0}).net,19);assert.equal(S.result('DUS',{correct:20,wrong:4,blank:0,penalty:0}).net,20);assert.equal(S.rule('YDS').penalty,0);});
+
+test('weighted standardized index is explicitly unofficial',()=>{const sections=[{name:'A',net:30,mean:20,sd:5,weight:.4},{name:'B',net:40,mean:40,sd:10,weight:.6}];const r=S.weightedEstimate({year:2026,source:'synthetic fixture',sections});assert.equal(r.index,58);assert.equal(r.official,false);assert.throws(()=>S.weightedEstimate({year:2026,source:'synthetic',sections:[sections[0]]}));assert.throws(()=>S.standardize(10,10,0));});
