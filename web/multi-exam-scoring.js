@@ -15,5 +15,8 @@ function weightedEstimate({year,source,sections}){if(!Number.isInteger(year)||ye
 function obp(diploma,{reduced=false}={}){if(!Number.isFinite(diploma)||diploma<0||diploma>100||typeof reduced!=='boolean')throw Error('Invalid diploma grade');const value=Math.max(50,diploma)*5;return {obp:value,contribution:value*(reduced?.06:.12),reduced,verifiedYear:null};}
 function obpPlacement(base,diploma,options){if(!Number.isFinite(base)||base<0||base>500)throw Error('Invalid base score');const r=obp(diploma,options);return {...r,base,placement:base+r.contribution,official:false};}
 function dgsObp(diploma){if(!Number.isFinite(diploma)||diploma<0||diploma>100)throw Error('Invalid diploma grade');return {obp:Math.max(50,diploma)*.8,verifiedYear:null};}
-root.BILVIONSCORE34=Object.freeze({result,ielts,rule,standardize,weightedEstimate,obp,obpPlacement,dgsObp});
+const tytTests=['TYT-Türkçe','TYT-Sosyal','TYT-Matematik','TYT-Fen'];
+const yksTests=Object.freeze({TYT:Object.freeze([...tytTests]),SAY:Object.freeze([...tytTests,'AYT-Matematik','AYT-Fen']),EA:Object.freeze([...tytTests,'AYT-Matematik','AYT-Edebiyat-Sosyal1']),SÖZ:Object.freeze([...tytTests,'AYT-Edebiyat-Sosyal1','AYT-Sosyal2']),DİL:Object.freeze([...tytTests,'YDT'])});
+function yksIndex(type,model){if(!Object.hasOwn(yksTests,type)||!Array.isArray(model?.sections))throw Error('Invalid YKS model');const required=yksTests[type];if(model.sections.length!==required.length||!required.every(name=>model.sections.some(s=>s.name===name)))throw Error('Missing or unexpected test');return {...weightedEstimate(model),exam:'YKS',type};}
+root.BILVIONSCORE34=Object.freeze({result,ielts,rule,standardize,weightedEstimate,obp,obpPlacement,dgsObp,yksTests,yksIndex});
 })(globalThis);
