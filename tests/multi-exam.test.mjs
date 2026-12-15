@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import '../web/multi-exam-core.js';
 const E=globalThis.BILVIONEXAMS34;
-assert.equal(Object.keys(E.catalog).length,20);
+assert.equal(Object.keys(E.catalog).length,21);
+assert.equal(E.catalog.DUS.length,16);
+assert.equal(E.dusSection('Anatomi'),'basic');
 assert.equal(E.summarize(20,4,2,.25).net,19);
 assert.equal(E.summarize(20,4,2,0).net,20);
 assert.throws(()=>E.summarize(-1,0,0,0));
