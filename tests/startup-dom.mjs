@@ -1,5 +1,7 @@
 // Intentional synthetic DOM for initialization and event-level smoke tests; not a browser test.
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {pathToFileURL} from 'node:url';import path from 'node:path';
+// Fail with diagnostics instead of waiting for the outer CI timeout.
+const watchdog=setTimeout(()=>{console.error('Startup integration exceeded 120 seconds');console.error('Active resources:',process.getActiveResourcesInfo());process.exit(1);},120000);watchdog.unref();
 const tree=JSON.parse(execFileSync('python',['tests/dom_fixture.py'],{encoding:'utf8',maxBuffer:10*1024*1024}));
 const datasetKey=k=>k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase());
 class Node{
