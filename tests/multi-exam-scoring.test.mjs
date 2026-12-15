@@ -2,3 +2,5 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import '.
 test('language raw score ignores wrong answer penalty',()=>{assert.equal(S.result('YDS',{correct:56,wrong:20,blank:4,penalty:.25}).score,70);assert.throws(()=>S.result('YÖKDİL-Fen',{correct:56,wrong:0,blank:0}));});
 test('DUS net is not represented as official score',()=>{const r=S.result('DUS',{correct:80,wrong:20,blank:20,penalty:.25});assert.equal(r.net,75);assert.equal(r.score,null);});
 test('IELTS quarter and three-quarter rounding',()=>{assert.equal(S.ielts([6.5,6.5,6,6]).overall,6.5);assert.equal(S.ielts([7,7,6.5,6.5]).overall,7);assert.throws(()=>S.ielts([10,7,7,7]));});
+
+test('provisional defaults and manual overrides',()=>{assert.equal(S.rule('DUS').verifiedYear,null);assert.equal(S.result('DUS',{correct:20,wrong:4,blank:0}).net,19);assert.equal(S.result('DUS',{correct:20,wrong:4,blank:0,penalty:0}).net,20);assert.equal(S.rule('YDS').penalty,0);});
