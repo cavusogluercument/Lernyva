@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const catalog=Object.freeze({
+DUS:["Anatomi","Histoloji ve Embriyoloji","Fizyoloji","Tıbbi Biyokimya","Tıbbi Mikrobiyoloji","Tıbbi Patoloji","Tıbbi Farmakoloji","Tıbbi Biyoloji ve Genetik","Restoratif Diş Tedavisi","Protetik Diş Tedavisi","Ağız, Diş ve Çene Cerrahisi","Ağız, Diş ve Çene Radyolojisi","Periodontoloji","Ortodonti","Endodonti","Çocuk Diş Hekimliği"],
 TYT:['Türkçe','Temel Matematik','Geometri','Tarih','Coğrafya','Felsefe','Din Kültürü','Fizik','Kimya','Biyoloji'],
 AYT:['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türk Dili ve Edebiyatı','Tarih','Coğrafya','Felsefe Grubu','Din Kültürü'],
 YDT:['Kelime','Dil Bilgisi','Okuma','Çeviri'],
