@@ -2,8 +2,11 @@ const json=(o,status=200)=>Response.json(o,{status,headers:{'Cache-Control':'pri
 const code=()=>crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
 const str=(x,n)=>String(x??'').trim().slice(0,n);
 const week=()=>{let d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
-async function api(req,env,url,uid){
- if(!uid) return json({error:'Önce site hesabınla giriş yap.'},401);
+async function api(req,env,url,principal){
+ const uid=principal?.id;
+ if(!uid||principal?.kind!=='account'||!['student','instructor','admin'].includes(principal.role)) return json({error:'Önce site hesabınla giriş yap.'},401);
+ const canManageGroups=principal.role==='instructor'||principal.role==='admin';
+ const canManageGroup=g=>canManageGroups&&(g?.owner===uid||principal.role==='admin');
  const db=env.DB;const q=(sql,...args)=>db.prepare(sql).bind(...args),first=(sql,...args)=>q(sql,...args).first(),all=async(sql,...args)=>(await q(sql,...args).all()).results,run=(sql,...args)=>q(sql,...args).run();
  const path=url.pathname.slice(5);
  const examScope=async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bilvion-exam-outbox-v1:'+uid))),b=>b.toString(16).padStart(2,'0')).join('');
@@ -201,7 +204,7 @@ async function api(req,env,url,uid){
      return json({group:{code:c,name:g.name,description:g.description,own:g.owner===uid},members,goals});
    }
    if(path==='groups/goal'&&req.method==='POST'){
-     if(g.owner!==uid)return json({error:'Yalnızca grup sahibi hedef ekleyebilir.'},403);
+     if(!canManageGroup(g))return json({error:'Bu grup için eğitmen/yönetici yetkisi gerekli.'},403);
      const title=str(body.title,120),target=Number(body.target),deadline=str(body.deadline,10),today=new Date().toISOString().slice(0,10);
      if(!title||!Number.isInteger(target)||target<10||target>100000||!/^\d{4}-\d{2}-\d{2}$/.test(deadline)||Number.isNaN(Date.parse(deadline))||deadline<today)return json({error:'Geçerli hedef, süre ve tarih gerekli.'},400);
      const id=crypto.randomUUID();await run('INSERT INTO study_group_goals(id,group_code,title,target_minutes,deadline,created) VALUES(?,?,?,?,?,?)',id,c,title,target,deadline,Date.now());return json({ok:true});
@@ -214,7 +217,7 @@ async function api(req,env,url,uid){
      await run('INSERT INTO study_group_progress(goal_id,user_id,day,minutes) VALUES(?,?,?,?) ON CONFLICT(goal_id,user_id,day) DO UPDATE SET minutes=excluded.minutes',id,uid,today,minutes);return json({ok:true});
    }
    if(path==='groups/close-goal'&&req.method==='POST'){
-     if(g.owner!==uid)return json({error:'Yalnızca grup sahibi hedefi kapatabilir.'},403);
+     if(!canManageGroup(g))return json({error:'Bu grup için eğitmen/yönetici yetkisi gerekli.'},403);
      await run('UPDATE study_group_goals SET closed=1 WHERE id=? AND group_code=?',str(body.goal,60),c);return json({ok:true});
    }
    if(path==='groups/leave'&&req.method==='POST'){
@@ -265,9 +268,9 @@ async function api(req,env,url,uid){
  }
  return json({error:'İşlem bulunamadı'},404);
 }
-export async function route(req,env,assets,authenticatedUid){
+export async function route(req,env,assets,authenticatedPrincipal){
  const url=new URL(req.url);
- if(url.pathname.startsWith('/api/')){try{return await api(req,env,url,authenticatedUid)}catch(e){console.error(e);return json({error:'Sunucu işlemi tamamlanamadı.'},500)}}
+ if(url.pathname.startsWith('/api/')){try{return await api(req,env,url,authenticatedPrincipal)}catch(e){console.error(e);return json({error:'Sunucu işlemi tamamlanamadı.'},500)}}
  if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405});
  const file=assets[url.pathname==='/'?'/index.html':url.pathname];
  if(!file)return new Response('Not found',{status:404});
