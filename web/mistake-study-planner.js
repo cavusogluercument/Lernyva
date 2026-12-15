@@ -14,5 +14,11 @@ function plan(cards,{exam,minutes=30,now=Date.now(),averageMsPerQuestion=null,ti
  for(const g of ranked){const count=Math.min(g.due,Math.floor(remaining/secondsPerCard));if(!count)break;tasks.push({...g,risk:g.riskCount?g.riskSum/g.riskCount:null,count,minutes:count*secondsPerCard/60});remaining-=count*secondsPerCard;}
  return {minutes,allocated:minutes-remaining/60,remaining:remaining/60,secondsPerCard,tasks,due:seen.size};
 }
-root.BILVIONMISTAKEPLAN={plan,risk};
+function topics(cards,{exam,now=Date.now()}={}){
+ if(!Array.isArray(cards)||!Number.isSafeInteger(now))throw Error('Invalid topic input');
+ const groups=new Map(),seen=new Set();
+ for(const c of cards){if(!c||typeof c.id!=='string'||seen.has(c.id)||typeof c.exam!=='string'||typeof c.topic!=='string'||(exam&&c.exam!==exam))continue;seen.add(c.id);const key=JSON.stringify([c.exam,c.topic]),g=groups.get(key)||{exam:c.exam,topic:c.topic,total:0,due:0,measured:0,sum:0};g.total++;if(Number.isSafeInteger(c.dueAt)&&c.dueAt<=now)g.due++;const x=risk(c,now);if(x!==null){g.measured++;g.sum+=x;}groups.set(key,g);}
+ return [...groups.values()].map(({sum,...g})=>({...g,urgency:g.measured?sum/g.measured:null,coverage:g.measured/g.total})).sort((a,b)=>b.due-a.due||a.topic.localeCompare(b.topic,'tr'));
+}
+root.BILVIONMISTAKEPLAN={plan,risk,topics};
 })(globalThis);
