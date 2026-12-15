@@ -9,8 +9,14 @@ async function mount(host){
  search.placeholder='Kart ara';filter.placeholder='Sınav filtresi';
  const mistakes=make('div'),onlyWrong=make('input');onlyWrong.type='checkbox';const wrongLabel=make('label',' Yalnızca yanlış cevap kartları');wrongLabel.prepend(onlyWrong);const fields={};for(const [key,label] of Object.entries({exam:'Sınav',topic:'Konu',front:'Soru',back:'Cevap'})){const l=make('label',label+' '),i=make('input');i.required=true;i.maxLength=10000;fields[key]=i;l.append(i);form.append(l);}
  const submit=make('button','Kart kaydet');submit.type='submit';form.append(submit);
- const analytics=make('section'),period=make('select'),report=make('div'),refresh=make('button','Performansı yenile');refresh.type='button';period.setAttribute('aria-label','Performans tarih aralığı');for(const d of [7,30,90,365]){const o=make('option',d+' gün');o.value=String(d);period.append(o);}period.value='30';analytics.append(make('h3','Mini sınav performansı'),period,refresh,report);let busy=false,editing=null;const quiz=make('div'),start=make('button','Yanlışlardan mini sınav');start.type='button';const quizLimit=make('input'),quizTopic=make('input');quizLimit.type='number';quizLimit.min='1';quizLimit.max='100';quizLimit.value='10';quizLimit.setAttribute('aria-label','Mini sınav soru sayısı');quizTopic.placeholder='Mini sınav konusu (isteğe bağlı)';quizTopic.setAttribute('aria-label','Mini sınav konusu');
+ const analytics=make('section'),period=make('select'),report=make('div'),refresh=make('button','Performansı yenile');refresh.type='button';period.setAttribute('aria-label','Performans tarih aralığı');for(const d of [7,30,90,365]){const o=make('option',d+' gün');o.value=String(d);period.append(o);}period.value='30';analytics.append(make('h3','Mini sınav performansı'),period,refresh,report);const planner=make('section'),budget=make('input'),planButton=make('button','Günlük plan oluştur'),planOutput=make('div');budget.type='number';budget.min='5';budget.max='180';budget.value='30';budget.setAttribute('aria-label','Günlük çalışma süresi (dakika)');planButton.type='button';planner.append(make('h3','Akıllı çalışma planı'),budget,planButton,planOutput);let busy=false,editing=null;const quiz=make('div'),start=make('button','Yanlışlardan mini sınav');start.type='button';const quizLimit=make('input'),quizTopic=make('input');quizLimit.type='number';quizLimit.min='1';quizLimit.max='100';quizLimit.value='10';quizLimit.setAttribute('aria-label','Mini sınav soru sayısı');quizTopic.placeholder='Mini sınav konusu (isteğe bağlı)';quizTopic.setAttribute('aria-label','Mini sınav konusu');
  async function run(fn){if(busy)return;busy=true;try{await fn();status.textContent='';}catch(e){status.textContent='İşlem tamamlanamadı: '+e.message;}finally{busy=false;}}
+ planButton.onclick=()=>run(async()=>{
+ const P=root.BILVIONMISTAKEPLAN;if(!P)throw Error('Plan motoru yüklenmedi');
+ const p=P.plan(await S.list(scope),{exam:filter.value.trim()||undefined,minutes:Number(budget.value)});
+ planOutput.replaceChildren(make('p',p.allocated+' dakika planlandı · '+p.due+' bekleyen kart · '+p.remaining+' dakika boş'));
+ for(const task of p.tasks){const row=make('div'),b=make('button','Bu konuyu çalış');b.type='button';b.onclick=()=>{filter.value=task.exam;quizTopic.value=task.topic;quizLimit.value=String(task.count);start.click();};row.append(make('p',task.exam+' · '+task.topic+' · '+task.count+' kart · '+task.minutes+' dk'),b);planOutput.append(row);}
+ });
  async function renderAnalytics(){
  const H=root.BILVIONMISTAKEHISTORY,P=root.BILVIONMISTAKEPERFORMANCE;if(!H||!P)throw Error('Performans motoru yüklenmedi');
  const now=Date.now(),days=Number(period.value),exam=filter.value.trim()||undefined,rows=(await H.list(scope)).filter(r=>(!exam||r.exam===exam)&&r.at>=now-days*86400000&&r.at<=now),a=P.summarize(rows,{days,now,exam});
@@ -32,7 +38,7 @@ async function mount(host){
  });
  form.onsubmit=e=>{e.preventDefault();void run(async()=>{const data=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]));const card=editing?{...editing,...data}:C.create({id:crypto.randomUUID(),...data});await S.put(scope,card);editing=null;form.reset();await render();});};
  search.onchange=filter.onchange=onlyWrong.onchange=()=>run(render);
- host.replaceChildren(form,search,filter,wrongLabel,status,mistakes,analytics,quizLimit,quizTopic,start,quiz,results);await render();await run(renderAnalytics);
+ host.replaceChildren(form,search,filter,wrongLabel,status,mistakes,analytics,planner,quizLimit,quizTopic,start,quiz,results);await render();await run(renderAnalytics);
 }
 root.BILVIONFLASHCARDUI={mount};
 })(globalThis);
