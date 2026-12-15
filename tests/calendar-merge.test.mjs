@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import '../web/multi-exam-adaptive.js';
+const A=globalThis.BILVIONADAPTIVE34;
+const date='2027-01-01',a=JSON.stringify([date,'A']),b=JSON.stringify([date,'B']);
+const plan=[{date,minutes:60,tasks:[{topic:'A',minutes:30,reason:'Review'},{topic:'B',minutes:30,reason:'Review'}]}];
+const c=completed=>({version:1,plan,completed});
+test('independent completions merge',()=>assert.deepEqual(A.mergeCalendar(c([]),c([a]),c([b])).calendar.completed,[a,b]));
+test('unchecking is preserved against unchanged remote',()=>assert.deepEqual(A.mergeCalendar(c([a]),c([]),c([a,b])).calendar.completed,[b]));
+test('changed plan requires explicit resolution',()=>assert.equal(A.mergeCalendar(c([]),c([]),{...c([]),plan:[]}).status,'plan-conflict'));
+test('unknown completion is rejected',()=>assert.throws(()=>A.mergeCalendar(c([]),c(['unknown']),c([]))));
