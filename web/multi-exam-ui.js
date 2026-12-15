@@ -20,10 +20,10 @@ records.push({exam:exam.value,topic:topic.value,...result});
 get('multiResult34').textContent='Net: '+result.net.toFixed(2)+' | Puan tahmini değildir.';render();
 }catch{get('multiResult34').textContent='Geçerli, negatif olmayan tam sayılar gir.';}};
 get('multiSchedule34').onclick=()=>{const host=get('multiScheduleResult34');host.textContent='';try{const rows=globalThis.BILVIONPLAN34.schedule(E.plan(exam.value,records),Number(get('multiMinutes34').value));for(const r of rows){const p=document.createElement('p');p.textContent=r.topic+' — '+r.minutes+' dk — '+r.reason;host.append(p);}}catch{host.textContent='15–720 dakika arasında tam sayı gir.';}};
-function practice(review=false){
+function practice(review=false,adaptive=false){
 const host=get('multiQuestion34');host.textContent='';
-const pool=P.questions(exam.value);if(!pool.length)return;const index=cursor.get(exam.value)||0;const pending=R.due([...reviews.values()]).find(r=>pool.some(q=>q.id===r.id));const q=review?pool.find(q=>q.id===pending?.id):pool[index%pool.length];if(!q){get("multiReviewStatus34").textContent="Şu anda vadesi gelen soru yok.";return;}if(!review)cursor.set(exam.value,index+1);
-const stem=document.createElement('p');stem.textContent=(review?'Tekrar':(index%pool.length+1)+' / '+pool.length)+' — '+q.stem;host.append(stem);
+const pool=P.questions(exam.value);if(!pool.length)return;const index=cursor.get(exam.value)||0;const pending=R.due([...reviews.values()]).find(r=>pool.some(q=>q.id===r.id));const M=globalThis.BILVIONMEMORY34;const chosen=adaptive&&M?M.prioritize(pool.map(q=>q.id),M.replay(events))[0]:null;const q=adaptive?pool.find(q=>q.id===chosen?.id):review?pool.find(q=>q.id===pending?.id):pool[index%pool.length];if(!q){get("multiReviewStatus34").textContent="Şu anda vadesi gelen soru yok.";return;}if(!review&&!adaptive)cursor.set(exam.value,index+1);
+const stem=document.createElement('p');stem.textContent=(adaptive?'Adaptif':review?'Tekrar':(index%pool.length+1)+' / '+pool.length)+' — '+q.stem;host.append(stem);
 const buttons=[];let answered=false;
 q.options.forEach((option,i)=>{const b=document.createElement('button');b.className='btn tus-choice33';b.textContent=option;buttons.push(b);host.append(b);b.onclick=()=>{
 if(answered)return;answered=true;
@@ -32,5 +32,5 @@ const feedback=document.createElement('p');feedback.textContent=(r.correct?'Doğ
 records.push({exam:q.exam,topic:q.topic,...E.summarize(r.correct?1:0,r.correct?0:1,0,Number(get('multiPenalty34').value))});render();
 };});
 }
-get("multiPractice34").onclick=()=>practice();get("multiReview34").onclick=()=>practice(true);
+get("multiPractice34").onclick=()=>practice();get("multiAdaptive34").onclick=()=>practice(false,true);get("multiReview34").onclick=()=>practice(true);
 })();
