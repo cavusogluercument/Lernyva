@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-scoring.js';
+test('CSV escapes quotes and neutralizes formula-like series',()=>{const csv=globalThis.BILVIONSCORE34.studyReportCsv({from:'2026-12-09',to:'2026-12-15',minutes:60,previousMinutes:30,series:[{name:'=1+1',minutes:30},{name:'A"B',minutes:30}]});assert.ok(csv.startsWith('\uFEFF'));assert.ok(csv.includes('"\'=1+1"'));assert.ok(csv.includes('"A""B"'));});
