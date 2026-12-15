@@ -23,6 +23,14 @@ jobs:
           test -f node_modules/tesseract.js/dist/worker.min.js
           test -d node_modules/tesseract.js-core
           npm ls tesseract.js tesseract.js-core
+      - name: Print generated dependency manifests
+        run: |
+          echo 'OCR_PACKAGE_JSON_BEGIN'
+          cat package.json
+          echo 'OCR_PACKAGE_JSON_END'
+          echo 'OCR_LOCK_JSON_BEGIN'
+          cat package-lock.json
+          echo 'OCR_LOCK_JSON_END'
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-dependency-lock
