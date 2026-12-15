@@ -142,7 +142,14 @@ async function api(req,env,url,uid){
    const league=await all('SELECT code,name,score FROM profiles WHERE opt=1 AND week=? ORDER BY score DESC,name LIMIT 50',week());
    return json({profile,friends,league});
  }
- if(path==='profile'&&req.method==='POST'){let name=str(body.name,30);if(!name)return json({error:'Takma ad gerekli.'},400);await run('INSERT INTO profiles(user_id,code,name,opt) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET name=excluded.name,opt=excluded.opt',uid,code(),name,body.opt?1:0);return json({ok:true})}
+ if(path==='profile'&&req.method==='GET'){const profile=await first('SELECT code,name,opt,education_level,institution,target_exam,daily_goal,timezone,updated_at FROM profiles WHERE user_id=?',uid);return json({profile})}
+ if(path==='profile'&&req.method==='POST'){
+   const name=str(body.name,30),education=str(body.education_level,40),institution=str(body.institution,100),targetExam=str(body.target_exam,30),timezone=str(body.timezone,64),dailyGoal=Number(body.daily_goal),opt=body.opt===true?1:0;
+   if(!name||!Number.isInteger(dailyGoal)||dailyGoal<10||dailyGoal>600||!['Europe/Istanbul','UTC','Europe/London','Europe/Berlin','America/New_York'].includes(timezone))return json({error:'Profil bilgilerini kontrol et. Günlük hedef 10–600 dakika olmalı.'},400);
+   const existing=await first('SELECT code FROM profiles WHERE user_id=?',uid),profileCode=existing?.code||code(),updated=Date.now();
+   await run('INSERT INTO profiles(user_id,code,name,opt,education_level,institution,target_exam,daily_goal,timezone,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET name=excluded.name,opt=excluded.opt,education_level=excluded.education_level,institution=excluded.institution,target_exam=excluded.target_exam,daily_goal=excluded.daily_goal,timezone=excluded.timezone,updated_at=excluded.updated_at',uid,profileCode,name,opt,education,institution,targetExam,dailyGoal,timezone,updated);
+   return json({ok:true,code:profileCode,updated});
+ }
  if(path==='friend'&&req.method==='POST'){
    const p=await first('SELECT user_id FROM profiles WHERE code=?',str(body.code,20).toUpperCase());if(!p||p.user_id===uid)return json({error:'Geçerli bir arkadaş kodu gir.'},400);if(!await first('SELECT 1 FROM profiles WHERE user_id=?',uid))return json({error:'Önce profilini oluştur.'},400);
    if(body.action==='accept'){await run('UPDATE friendships SET accepted=1 WHERE sender=? AND receiver=?',p.user_id,uid)}
