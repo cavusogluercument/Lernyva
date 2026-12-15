@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feature/34-multi-exam']
-    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'scripts/ocr-metrics.mjs', 'web/ocr-image-enhance.js', 'tests/ocr-image-enhance.test.mjs', 'tests/ocr-metrics.test.mjs', 'package.json', 'package-lock.json']
+    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'scripts/ocr-metrics.mjs', 'web/ocr-image-enhance.js', 'web/ocr-document-corners.js', 'web/ocr-perspective-core.js', 'tests/ocr-document-corners.test.mjs', 'tests/ocr-perspective-core.test.mjs', 'tests/ocr-image-enhance.test.mjs', 'tests/ocr-metrics.test.mjs', 'package.json', 'package-lock.json']
 permissions:
   contents: read
 jobs:
@@ -55,12 +55,15 @@ jobs:
           convert /tmp/ocr-fixtures/question-tur.png -resize 50% /tmp/ocr-fixtures/tur-small.png
           convert /tmp/ocr-fixtures/question-tur.png -blur 0x2 /tmp/ocr-fixtures/tur-blur.png
           convert /tmp/ocr-fixtures/question-tur.png -background white -rotate 5 /tmp/ocr-fixtures/tur-tilt.png
+          convert /tmp/ocr-fixtures/question-tur.png -background '#202020' -virtual-pixel background -define distort:viewport=1600x1000+0+0 -distort Perspective '0,0 240,120 1399,0 1360,200 1399,699 1470,850 0,699 120,790' /tmp/ocr-fixtures/tur-perspective.png
           node --input-type=module <<'JS'
           import {createWorker} from 'tesseract.js';
           import {resolve} from 'node:path';
           import assert from 'node:assert/strict';
           import './web/ocr-question-core.js';
           import './web/ocr-image-enhance.js';
+          import './web/ocr-document-corners.js';
+          import './web/ocr-perspective-core.js';
           import {execFileSync} from 'node:child_process';
           import {measureOCR} from './scripts/ocr-metrics.mjs';
           import {writeFile} from 'node:fs/promises';
@@ -116,6 +119,20 @@ jobs:
               const improved=await stressWorker.recognize(output);
               metrics.push({fixture:fixture+'-enhanced',...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',improved.data.text),parsed:globalThis.BILVIONOCRQUESTION.parse(improved.data.text).ok});
             }
+            const input='/tmp/ocr-fixtures/tur-perspective.png';
+            const [width,height]=execFileSync('identify',['-format','%w %h',input],{encoding:'utf8'}).trim().split(' ').map(Number);
+            const data=execFileSync('convert',[input,'-depth','8','rgba:-'],{maxBuffer:20*1024*1024});
+            const expected='Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz';
+            const raw=await stressWorker.recognize(input);
+            metrics.push({fixture:'tur-perspective',...measureOCR(expected,raw.data.text),parsed:globalThis.BILVIONOCRQUESTION.parse(raw.data.text).ok});
+            const found=globalThis.BILVIONOCRDOCUMENT.detect({width,height,data});
+            if(found.ok){
+              const rect=globalThis.BILVIONOCRPERSPECTIVE.rectify({width,height,data},found.corners);
+              const output='/tmp/ocr-fixtures/tur-perspective-corrected.png';
+              execFileSync('convert',['-size',rect.width+'x'+rect.height,'-depth','8','rgba:-',output],{input:Buffer.from(rect.data)});
+              const corrected=await stressWorker.recognize(output);
+              metrics.push({fixture:'tur-perspective-corrected',detected:true,corners:found.corners,...measureOCR(expected,corrected.data.text),parsed:globalThis.BILVIONOCRQUESTION.parse(corrected.data.text).ok});
+            }else metrics.push({fixture:'tur-perspective-corrected',detected:false,reason:found.reason});
           }finally{await stressWorker.terminate();}
           await writeFile('/tmp/ocr-fixtures/metrics.json',JSON.stringify(metrics,null,2));
           console.log(JSON.stringify(metrics));
