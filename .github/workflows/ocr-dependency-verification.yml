@@ -43,6 +43,26 @@ jobs:
         run: |
           npm run build-ocr -- --require-models
           sha256sum -c web/ocr-assets/lang/SHA256SUMS
+      - name: Recognize generated Turkish and English fixture images
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends imagemagick fonts-dejavu-core
+          mkdir -p /tmp/ocr-fixtures
+          convert -size 1200x240 xc:white -font DejaVu-Sans -pointsize 64 -fill black -gravity center -annotate 0 'Ankara Türkiye' /tmp/ocr-fixtures/tur.png
+          convert -size 1200x240 xc:white -font DejaVu-Sans -pointsize 64 -fill black -gravity center -annotate 0 'Choose the correct answer' /tmp/ocr-fixtures/eng.png
+          node --input-type=module <<'JS'
+          import {createWorker} from 'tesseract.js';
+          import {resolve} from 'node:path';
+          import assert from 'node:assert/strict';
+          for(const [lang,expected] of [['tur','Ankara Türkiye'],['eng','Choose the correct answer']]){
+            const worker=await createWorker(lang,1,{langPath:resolve('web/ocr-assets/lang'),cacheMethod:'none',gzip:true});
+            try{
+              const result=await worker.recognize('/tmp/ocr-fixtures/'+lang+'.png');
+              assert.equal(result.data.text.trim().replace(/\s+/g,' '),expected);
+              console.log('PASS OCR '+lang);
+            }finally{await worker.terminate();}
+          }
+          JS
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-browser-assets
