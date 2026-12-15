@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-patient.js';
+const P=globalThis.BILVIONPATIENT34,c={fictional:true,history:'Fever',exam:'Rash',investigations:'CBC'};
+test('selected findings only and immutable dialogue',()=>{const s=P.start(c),r=P.request(s,'When?','history');assert.equal(JSON.parse(r.messages[1].content).findings,'Fever');const n=P.append(s,'When?','history',{text:'{"reply":"Unknown"}'});assert.equal(n.turns.length,1);assert.equal(s.turns.length,0);});
+test('invalid modes, replies and turn limits',()=>{let s=P.start(c);assert.throws(()=>P.request(s,'Q','diagnosis'));assert.throws(()=>P.append(s,'Q','history',{text:'{}'}));for(let i=0;i<20;i++)s=P.append(s,'Q','history',{text:'{"reply":"Unknown"}'});assert.throws(()=>P.request(s,'Q'));assert.throws(()=>P.start({...c,fictional:false}));});
