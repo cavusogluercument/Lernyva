@@ -7,7 +7,8 @@
     "test": "node scripts/test-suite.mjs",
     "test:integration": "node tests/startup-dom.mjs",
     "build-device": "node scripts/build-device.mjs",
-    "preflight": "node scripts/release-preflight.mjs"
+    "preflight": "node scripts/release-preflight.mjs",
+    "build-ocr": "node scripts/build-ocr.mjs"
   },
   "description": "BILVION Focus — independent private study workspace",
   "engines": {
