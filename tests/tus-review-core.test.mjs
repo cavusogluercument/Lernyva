@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const ctx={};vm.runInNewContext(readFileSync(new URL('../web/tus-review-core.js',import.meta.url),'utf8'),ctx);
+const R=ctx.BILVIONTUSREVIEW,now=Date.UTC(2027,0,1);
+const again=R.schedule({repetitions:4,interval:20,ease:2.5},0,now);
+assert.equal(again.repetitions,0);assert.equal(again.due,'2027-01-01');assert.equal(R.isDue(again,now),true);
+const hard=R.schedule({},1,now);assert.equal(hard.interval,1);
+const good1=R.schedule({},2,now);assert.equal(good1.interval,1);
+const good2=R.schedule(good1,2,now);assert.equal(good2.interval,3);
+const good3=R.schedule(good2,2,now);assert.equal(good3.interval,8);
+const easy=R.schedule(good2,3,now);assert.ok(easy.ease>good2.ease);
+assert.equal(R.isDue({due:'2027-01-01'},now),true);
+assert.deepEqual({...R.summarize({a:again,b:good2,c:good3},now)},{total:3,due:1,mastered:1});
+assert.throws(()=>R.schedule({},4,now));
+console.log('PASS TUS spaced repetition scheduling, due dates and review metrics');

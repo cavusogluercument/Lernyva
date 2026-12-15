@@ -1,4 +1,4 @@
-// Standalone, owner-only Cloudflare Access gate.
+// Standalone, invite-only multi-user Cloudflare Access gate.
 // No JWT assertion or client-provided identity is trusted without verification.
 const utf8 = new TextEncoder(), decoder = new TextDecoder('utf-8',{fatal:true});
 const cache = new Map();
@@ -13,10 +13,15 @@ const validEmail = s => typeof s==='string'&&s.length<=254&&/^[^\s@]+@[^\s@]+\.[
 export function config(env){
   const domain=String(env.ACCESS_TEAM_DOMAIN||'').trim().replace(/\/$/,''),
         aud=String(env.ACCESS_AUDIENCE||'').trim(),
-        owner=String(env.ACCESS_OWNER_EMAIL||'').trim().toLowerCase();
+        owner=String(env.ACCESS_OWNER_EMAIL||'').trim().toLowerCase(),
+        rawAllowed=String(env.ACCESS_ALLOWED_EMAILS||'').trim();
   if(!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,62})\.cloudflareaccess\.com$/.test(domain)||
      !/^[a-fA-F0-9]{64}$/.test(aud)||!validEmail(owner)||/example\.(com|org)$/.test(owner))fail();
-  return {domain,aud,owner};
+  const listed=rawAllowed?rawAllowed.split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean):[owner];
+  if(listed.length>100||listed.some(x=>!validEmail(x)||/example\.(com|org)$/.test(x)))fail();
+  const allowedEmails=new Set([owner,...listed]);
+  if(allowedEmails.size>100)fail();
+  return {domain,aud,owner,allowedEmails};
 }
 async function publicKeys(domain,fetcher,now,force=false){
   let item=cache.get(domain);
@@ -48,7 +53,7 @@ async function publicKeys(domain,fetcher,now,force=false){
 }
 export async function verifyAccess(request,env,{fetcher=fetch,now=Math.floor(Date.now()/1000)}={}){
   try{
-    const {domain,aud,owner}=config(env);
+    const {domain,aud,allowedEmails}=config(env);
     const token=request.headers.get('cf-access-jwt-assertion');
     if(!token||token.length>16000)fail();
     const parts=token.split('.');if(parts.length!==3)fail();
@@ -59,7 +64,7 @@ export async function verifyAccess(request,env,{fetcher=fetch,now=Math.floor(Dat
        (claims.nbf!==undefined&&(!Number.isSafeInteger(claims.nbf)||claims.nbf>now))||
        (claims.iat!==undefined&&(!Number.isSafeInteger(claims.iat)||claims.iat>now+30))||
        typeof claims.sub!=='string'||!claims.sub||claims.sub.length>160||
-       !validEmail(claims.email)||claims.email.toLowerCase()!==owner)fail();
+       !validEmail(claims.email)||!allowedEmails.has(claims.email.toLowerCase()))fail();
     let keys=await publicKeys(domain,fetcher,now),key=keys.get(header.kid);
     if(!key){keys=await publicKeys(domain,fetcher,now,true);key=keys.get(header.kid)}
     if(!key||!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64(parts[2]),utf8.encode(parts[0]+'.'+parts[1])))fail();

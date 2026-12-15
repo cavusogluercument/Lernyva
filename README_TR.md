@@ -1,13 +1,18 @@
-# BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
+# BILVION Focus 33.0 — Bağımsız Cloudflare dağıtımı
 
-Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
+Bu sürüm mevcut BILVION Focus uygulamasının bağımsız dağıtım adayıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 59 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
+
+## 32.1 mühendislik sertleştirmesi
+- `npm run preflight`: gerekli dosyaları, HTML script varlıklarını, migration sırasını, kimlik doğrulama kontrollerini, güvenlik başlıklarını, gizli yapılandırma ignore kurallarını ve CI adımlarını denetler. Gerçek Cloudflare/cihaz doğrulamalarını ayrıca bekleyen dış kapılar olarak raporlar.
+- Ürün boşlukları ve 33+ geliştirme sırası için `docs/PRODUCT_GAP_ANALYSIS_33.md` dosyasına bak.
+- Depoda kişisel e-posta, telefon, hesap kimliği, Cloudflare takım bilgisi veya gerçek erişim yapılandırması tutulmamalıdır. Kurulum sırasında bu değerler yalnızca yerel `wrangler.jsonc` veya Cloudflare Dashboard üzerinde tanımlanır; örnek dosyalarda yalnızca yer tutucular kullanılır.
 
 ## Kimlik doğrulama
 - Cloudflare Access'in tek kullanımlık e-posta PIN yöntemi kullanılır. Parolalar saklanmaz.
-- Başlangıç **yalnızca tek onaylı sahip hesabıdır**. Kayıt formu, herkese açık üyelik veya çok kullanıcılı beta henüz yoktur.
-- Sunucu, Access JWT imzasını, sabit takım adresini, uygulama audience'ını, geçerlilik süresini ve beklenen e-postayı doğrular. Uygulama veri tabanında doğrulanmış kullanıcı subject kimliği kullanılır. İstemciden gelen ChatGPT kimlik başlığı kabul edilmez.
+- Üyelik **davet/allowlist tabanlıdır**; herkese açık kayıt yoktur. `ACCESS_OWNER_EMAIL` sahip hesabıdır. İsteğe bağlı `ACCESS_ALLOWED_EMAILS` değişkenine virgülle ayrılmış sahip dahil toplam en fazla 100 onaylı e-posta tanımlanabilir. Değişken boşsa eski davranış korunur ve yalnızca sahip hesabı kabul edilir.
+- Sunucu, Access JWT imzasını, sabit takım adresini, uygulama audience'ını, geçerlilik süresini ve `ACCESS_ALLOWED_EMAILS` allowlist'ini (sahip e-postası daima dahildir) doğrular. Uygulama veri tabanında doğrulanmış kullanıcı subject kimliği kullanılır. İstemciden gelen ChatGPT kimlik başlığı kabul edilmez.
 - Önizleme adresleri devre dışıdır. Ana Worker adresinin Cloudflare Access ile korunduğunu da doğrula. Access politikası yapılandırılmasa bile API, geçerli onaylı token olmaksızın 403 verir. Ön yüz kaynakları kişisel veri içermez.
-- BILVION çevrimdışı kayıtları tarayıcıda bulunur. Oturum kapatma, yerel kayıtları silmez. Ortak bilgisayarda kişisel tarayıcı profilini kullan. Başka kullanıcıları açmadan önce kullanıcıya özel tarayıcı veri ayrımı ayrıca geliştirilmeli.
+- BILVION çevrimdışı kayıtları tarayıcıda bulunur. Oturum kapatma, yerel kayıtları silmez. Ortak bilgisayarda kişisel tarayıcı profilini kullan. Aynı cihazı paylaşan kullanıcılar ayrı tarayıcı profili kullanmalıdır; yerel tarayıcı depolaması cihaz/profil kapsamındadır.
 - ChatGPT hesabı bağımsız yayında gerekli değildir. İsteğe bağlı OpenAI API bağlantısı girişten ayrıdır ve ücret doğurabilir. Bu pakette hiçbir API anahtarı, parola, kullanıcı oturumu veya mevcut veri tabanı yedeği yoktur.
 
 ## Kurulum (Windows 11 / PowerShell)
@@ -22,11 +27,12 @@ Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hes
    npx wrangler deploy
    ```
    Kimlik sağlayıcısı ayarlanana kadar API kapalıdır. İlk deploy ile Worker adresi tanımlanır. Bu adrese kişisel veri yükleme.
-5. Cloudflare Zero Trust panelinde takımını oluştur; **One-time PIN** kimlik sağlayıcısını etkinleştir. Workers & Pages üzerinden ilgili `workers.dev` üretim adresini Cloudflare Access ile koru. Access uygulaması için yalnızca kendi e-posta adresini Allow kuralına ekle; Bypass, Everyone veya herkese açık policy ekleme.
+5. Cloudflare Zero Trust panelinde takımını oluştur; **One-time PIN** kimlik sağlayıcısını etkinleştir. Workers & Pages üzerinden ilgili `workers.dev` üretim adresini Cloudflare Access ile koru. Access uygulamasının Allow kuralına yalnızca `ACCESS_ALLOWED_EMAILS` içindeki e-postaları ekle; Bypass, Everyone veya herkese açık policy ekleme.
 6. Zero Trust → Access controls → Applications → ilgili uygulama → Additional settings kısmından Application Audience (AUD) tag'i kopyala. `wrangler.jsonc` içinde:
    - ACCESS_TEAM_DOMAIN: tam takım adresi, örn. https://takimadi.cloudflareaccess.com
    - ACCESS_AUDIENCE: 64 karakterlik uygulama AUD
-   - ACCESS_OWNER_EMAIL: PIN alacak e-posta
+   - ACCESS_OWNER_EMAIL: sahip hesabının PIN alacağı e-posta
+   - ACCESS_ALLOWED_EMAILS: isteğe bağlı, virgülle ayrılmış davetli e-posta listesi (en fazla 100); Cloudflare Access Allow policy ile aynı kullanıcıları tanımla
    değerlerini gir. Bu üç değer uygulamaya ve sana ait olmalıdır. Gerçek ayar değerleri olan dosyayı herkese açık bir depoya yükleme.
 7. `npx wrangler deploy` komutuyla tekrar yayımla.
 8. Yeni adrese **gizli tarayıcı penceresinde** git. Access ekranı e-posta ve PIN istemelidir. Yetkili e-postayla giriş yap. `/api/status` yolu girişten sonra JSON döndürmelidir. Oturumsuz veya yetkisiz istekler kullanıcı verisini döndürmemelidir. Oturum kapatmayı Sistem Durumu ekranındaki bağlantıyla dene.

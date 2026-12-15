@@ -25,16 +25,16 @@ try{
     engines:{node:'>=22.13.0'},
     scripts:{test:'node test','build-device':'node build',preflight:'node scripts/release-preflight.mjs'}
   }));
-  put('web/index.html','<script src="/app.js"></script>');
+  put('web/index.html','<meta name="viewport" content="width=device-width, initial-scale=1"><style>@media (max-width: 600px){body{padding:1rem}}</style><script src="/app.js"></script>');
   put('web/app.js');
   put('migrations/0000_base.sql');
   put('migrations/0001_next.sql');
-  put('worker/access-auth.mjs','crypto.subtle.verify claims.aud claims.iss claims.exp claims.email.toLowerCase()!==owner');
+  put('worker/access-auth.mjs','crypto.subtle.verify claims.aud claims.iss claims.exp allowedEmails.has(claims.email.toLowerCase())');
   put('web/_headers','X-Content-Type-Options: nosniff\nX-Robots-Tag: noindex');
   put('.gitignore','wrangler.jsonc\n.dev.vars\n.env');
   put('.github/workflows/qa.yml','npm test\nnpm run test:integration\nnpm run preflight');
   put('docs/RELEASE_STATUS.md','Actual Cloudflare account deployment\nWindows RTX 4060\nPhysical iOS\nNative mobile signed builds');
-  put('web/tus-core.js','var BILVIONTUS=(()=>{function sanitize(){} function buildPlan(){}})();');
+  put('web/tus-core.js','function sanitize(){} function buildPlan(){} root.BILVIONTUS=Object.freeze({sanitize,buildPlan});');
   put('tests/tus-core.test.mjs','T.sanitize T.buildPlan T.net');
   put('web/device-ai-core.js','function studyBuildPages(){}');
   put('web/v26.js',"function extractStudyPages26(){ studyBuildPages(); } const label='PDF s.';");
@@ -53,7 +53,7 @@ try{
   assert.ok(broken.checks.some(x=>x.name==='assets:script-references'&&!x.ok));
 
   put('web/app.js');
-  put('web/index.html','<script src="/app.js"></script><script src="/missing.js"></script>');
+  put('web/index.html','<meta name="viewport" content="width=device-width, initial-scale=1"><style>@media (max-width: 600px){body{padding:1rem}}</style><script src="/app.js"></script><script src="/missing.js"></script>');
   const missing=inspectRelease(root);
   assert.ok(missing.checks.some(x=>x.name==='assets:script-references'&&!x.ok));
 

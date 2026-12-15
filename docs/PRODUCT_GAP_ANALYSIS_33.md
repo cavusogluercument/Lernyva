@@ -46,8 +46,8 @@ Bu belge 32.0.0-rc.1 deposunun mevcut kodu ve RELEASE_STATUS/LOCAL_QA kayıtlar�
 ## P1 — Eksik ürün kabiliyetleri
 
 ### 1. Çok kullanıcılı hesap ve veri izolasyonu
-Durum: **Henüz yok; mevcut RC tek onaylı sahip hesabına göre tasarlanmış.**
-- [ ] Üye daveti/izin listesi, doğrulanmış kullanıcı subject kimliği ve hesap yaşam döngüsü.
+Durum: **Davet/allowlist temeli eklendi; tam hesap izolasyonu ve yaşam döngüsü henüz tamamlanmadı.**
+- [x] Üye e-posta allowlist'i, doğrulanmış Cloudflare Access JWT subject kimliği ve kullanıcı başına sunucu kimliği.
 - [ ] Yerel kayıt anahtarlarını kullanıcı kimliğiyle adlandırma; hesap değişiminde yanlış profile ait verinin görünmesini engelleme.
 - [ ] Sunucu tablolarında kullanıcı/tenant kapsamı ve her sorguda yetki kontrolü.
 - [ ] Kullanıcıya özel yedek, geri yükleme, dışa aktarma ve hesap silme.
@@ -64,7 +64,7 @@ Durum: **Grup ve oda altyapısı var; tam LMS/eğitmen iş akışı yok.**
 - [ ] LTI 1.3 / SCORM entegrasyonu ancak kimlik ve sınıf yetkilendirmesi tamamlandıktan sonra.
 
 ### 3. Öğrenme deneyimi ve analitik
-Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabilirlik ve rapor sunumu geliştirilmeli.**
+Durum: **Learning Insights, Ultra Pro ve APEX ölçümleri entegre; açıklanabilir rapor ve gecikmeli kazanım ölçümü geliştirilmeli.**
 - [ ] Haftalık öğrenme raporu: gerçek odak dakikası, konu bazlı doğruluk, tekrar yükü, tamamlanan hedefler.
 - [ ] Her öneride “neden bu öneri?” açıklaması ve hangi kayıtların kullanıldığının gösterilmesi.
 - [ ] Öğrencinin kendi belirlediği sınav tarihi/hedefine göre konu kapsama tahmini; tahmin belirsizliğini gösterme.
@@ -129,6 +129,64 @@ Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabili
 
 
 ### TUS preparation center — calendar and study loop
-- The 7–60 day route now schedules two daily study blocks and cycles through unfinished subjects, converting subsequent exposures into spaced revision.
+- The 7–60 day route schedules two daily study blocks and cycles through unfinished subjects, converting subsequent exposures into spaced revision.
 - The preview can transfer non-conflicting blocks into the existing study calendar; collisions and capacity limits are skipped rather than overwriting existing work.
 - The learner can log Basic and Clinical Sciences practice results separately. Net figures are clearly labeled as a local practice estimate, not an official ÖSYM score.
+
+- Added separate 100-question TUS Basic Sciences and Clinical Sciences presets to the existing immersive exam hall. The user must set the exam duration and current rules from the applicable ÖSYM guide; the preset does not claim an official duration.
+
+
+### TUS original question practice — first content set
+- Added 15 original five-option practice questions split between Basic and Clinical Sciences, with topic and difficulty filters.
+- Answers reveal explanations and a source-topic label only after selection.
+- Incorrect questions are saved to a device-local wrong-answer list and can be filtered for another practice round.
+- The question bank is explicitly labeled as original educational material, not official ÖSYM questions. Medical explanations should be reviewed against current references.
+
+
+### TUS question practice — initial bank
+- Added 30 original five-option questions: 13 in Basic Sciences and 17 in Clinical Sciences.
+- Added section, subject and difficulty filters; immediate answer feedback; mechanism-based explanations; a device-local wrong-answer list; and practice accuracy tracking.
+- This is a starter set to validate the workflow, not a full TUS bank or a substitute for current textbooks, guidelines or official exam materials.
+
+
+### TUS spaced repetition — incremental learning loop
+- Added a review scheduler with four learner recall grades (Again, Hard, Good, Easy), configurable ease factor, interval progression, and due dates.
+- Learners rate recall after seeing the explanation; the question is scheduled independently of whether the selected answer was correct.
+- Added a due-review filter and a count of questions awaiting review. Review state remains local to the device.
+- The scheduler is a lightweight SM-2-inspired study aid, not a validated clinical learning-outcome measure.
+
+- Expanded the starter bank to 30 questions across anatomy, histology, embryology, physiology, biochemistry, microbiology, pathology, pharmacology, immunology, genetics, public health, biostatistics and core clinical specialties.
+
+- Added a user-triggered JSON export for local question attempts, wrong-question IDs and spaced-repetition schedule so device-local study progress can be backed up.
+
+
+### Timed TUS mock exam — initial simulation
+- Added a timed exam mode with 10/20/30 question presets, mixed/basic/clinical selection, countdown timer, question palette, previous/next navigation, answer selection and mark-for-review state.
+- Submission shows correct/wrong/blank counts, a percentage score, topic-level performance and per-question explanations; wrong answers do not subtract from correct answers.
+- Exam history is saved locally and can be exported as JSON.
+- The current bank has 30 original questions, so this is a 30-question maximum starter simulation, not a 100-question full-length TUS exam or an official ÖSYM score.
+
+### TUS bank expansion — 45 original questions
+- Added 15 additional clinical questions covering cardiology, endocrine emergencies, nephrology, infectious diseases, obstetrics, surgery, hematology, pulmonology, neurology, pediatrics and emergency medicine.
+- Updated the mock exam presets to 10/20/30/40/45, with a 45-question maximum for the mixed bank; section-specific exams remain limited by available questions.
+- Added tests for the expanded bank and representative new answer keys. Content remains educational starter material requiring ongoing faculty/reference review.
+
+
+## 33.0 roadmap integration — implementation status (2026-12-15)
+
+The following work is integrated on `feature/33-roadmap-integration`, stacked on the platform-hardening branch. This status distinguishes source implementation from external release verification.
+
+| Roadmap item | Source status | Remaining acceptance gate |
+| --- | --- | --- |
+| TUS preparation UI | Integrated: curriculum, progress, calendar route, mock-exam UI, question practice and review scheduling | Starter bank currently contains 45 original questions; faculty review and broader content coverage remain |
+| Learning analytics | Integrated: topic aggregates, sample-aware confidence bounds, objective/subjective separation and bounded daily recommendations | Browser accessibility and cross-device validation |
+| PDF-grounded AI | Integrated with existing Atlas/local study flow: page references, evidence mapping and invalid-source rejection | Real PDF corpus quality, scanned-PDF/OCR and model-output review |
+| Multi-user security | Invite-only email allowlist added to verified Cloudflare Access JWT gate; owner-only remains the default when the allowlist is empty | Configure matching Cloudflare Access policy; verify two independent accounts, local browser profiles, backup/export and account lifecycle |
+| Study groups | Existing group membership, goals and progress routes retained and connected to the learning experience | Teacher/assistant/student roles, assignments, moderation and privacy-filtered class reporting remain future work |
+| Mobile | Existing responsive breakpoints, PWA shell and mobile-aware flows retained in the integrated app | Physical Android/iOS matrix, accessibility audit and native signed builds |
+
+### Validation boundary
+- GitHub Actions build, unit/backend suite, release preflight and SQLite migration checks are required for this branch.
+- Synthetic DOM startup tests are not a substitute for real-browser visual/accessibility testing.
+- No Cloudflare production deployment, real OTP delivery, multi-account live test, physical GPU benchmark or native package signing is performed by this source-control change.
+- Do not advertise this branch as a fully verified public multi-user release or as a full-length official TUS question bank.

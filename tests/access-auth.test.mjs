@@ -19,6 +19,12 @@ const fetcher=async(url,options)=>{fetched++;assert.equal(url,env.ACCESS_TEAM_DO
 const verify=t=>verifyAccess(req(t),env,{fetcher,now});
 const good=await sign();
 assert.equal(await verify(good),'access:verified-owner');
+const invitedEnv={...env,ACCESS_ALLOWED_EMAILS:'owner@bilvion.test,student@bilvion.test'};
+const invitedToken=await sign({...body,sub:'verified-student',email:'student@bilvion.test'});
+assert.equal(await verifyAccess(req(invitedToken),invitedEnv,{fetcher,now}),'access:verified-student');
+assert.equal(await verifyAccess(req(await sign({...body,sub:'unlisted-student',email:'other@bilvion.test'})),invitedEnv,{fetcher,now}),null);
+assert.throws(()=>config({...env,ACCESS_ALLOWED_EMAILS:Array.from({length:100},(_,i)=>'u'+i+'@bilvion.test').join(',')}));
+assert.equal(config({...env,ACCESS_ALLOWED_EMAILS:'owner@bilvion.test,student@bilvion.test,student@bilvion.test'}).allowedEmails.size,2);
 assert.equal(await verifyAccess(req(null,{'oai-authenticated-user-id':'owner','cf-access-authenticated-user-email':body.email}),env,{fetcher,now}),null);
 assert.equal(await verify(await sign({...body,email:'other@bilvion.test'})),null);
 assert.equal(await verify(await sign({...body,exp:now})),null);
@@ -38,6 +44,7 @@ const original=globalThis.fetch;globalThis.fetch=fetcher;
 try{
  let r=await worker.fetch(req(null,{'oai-authenticated-user-id':'verified-owner'}),env);assert.equal(r.status,403);
  r=await worker.fetch(req(good,{'oai-authenticated-user-id':'attacker'}),env);assert.equal(r.status,200);assert.deepEqual(await r.json(),{ai:false,social:true});
+ r=await worker.fetch(req(invitedToken),invitedEnv);assert.equal(r.status,200);assert.deepEqual(await r.json(),{ai:false,social:true});
  r=await worker.fetch(new Request('https://bilvion.example/api/backup',{method:'POST',headers:{'cf-access-jwt-assertion':good,Origin:'https://evil.invalid'},body:'{}'}),env);assert.equal(r.status,403);
 }finally{globalThis.fetch=original}
 console.log('PASS signed owner token, wrong owner/issuer/audience/time, tampered signature, forged ChatGPT header, missing configuration, unknown key, authenticated API and CSRF');
