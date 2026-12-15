@@ -18,3 +18,28 @@ await assert.rejects(O.exclusive(a,'bad',()=>42));
 ctx.navigator={};assert.equal(await O.exclusive(a,'review',()=>7),7);
 ctx.fetch=async()=>({ok:true,json:async()=>({scope:'bad'})});await assert.rejects(O.verifiedScope());
 console.log('PASS outbox scope, notification filtering, unsubscribe and lock delegation');
+
+
+/* Account verification must fail closed, including network failures. */
+for (const response of [
+  {ok:false,json:async()=>({scope:a})},
+  {ok:true,json:async()=>({scope:'A'.repeat(64)})},
+  {ok:true,json:async()=>({scope:null})},
+  {ok:true,json:async()=>{throw Error('Malformed JSON');}}
+]){
+  ctx.fetch=async()=>response;
+  await assert.rejects(O.verifiedScope());
+}
+ctx.fetch=async()=>{throw Error('Offline');};
+await assert.rejects(O.verifiedScope());
+let study=0;
+const stopStudy=O.subscribe(a,'study',()=>study++);
+O.notify(b,'study');O.notify(a,'exam');assert.equal(study,0);
+O.notify(a,'study');assert.equal(study,1);
+stopStudy();assert.equal(channels.size,0);
+assert.throws(()=>O.put(a,'study',{id:'../invalid'}));
+assert.throws(()=>O.put(a,'study',null));
+await assert.rejects(O.list('', 'study'));
+await assert.rejects(O.list(a, 'invalid'));
+await assert.rejects(O.list(a, 'study'), /IndexedDB unavailable/);
+console.log('PASS fail-closed account verification, study isolation and unavailable storage');
