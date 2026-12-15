@@ -9,3 +9,5 @@ test('weighted accuracy and exam filtering',()=>{const r=P.summarize([{exam:'TUS
 test('empty and out-of-window results',()=>{assert.equal(P.summarize([{exam:'TUS',at:now-86400001,correct:1,wrong:0,blank:0}],{days:1,now}).accuracy,null);assert.throws(()=>P.summarize([],{days:0,now}));});
 
 test('duration averages exclude legacy sessions',()=>{const r=P.summarize([{exam:'TUS',at:now,correct:2,wrong:0,blank:0,activeMs:60000},{exam:'TUS',at:now,correct:8,wrong:0,blank:0}],{now});assert.equal(r.activeMs,60000);assert.equal(r.timedSessions,1);assert.equal(r.averageMsPerQuestion,30000);assert.equal(r.trend[0].activeMs,60000);});
+
+test('readiness indicator distinguishes sample size and missing evidence',()=>{const at=Date.now(),record=n=>({exam:'TUS',at,correct:n,wrong:0,blank:0});const a=P.readiness([record(1)],{now:at}),b=P.readiness([record(100)],{now:at});assert.equal(a.accuracy,1);assert.ok(a.lowerBound<b.lowerBound);assert.equal(a.evidence,'limited');assert.equal(b.evidence,'substantial');assert.equal(P.readiness([],{now:at}).lowerBound,null);});
