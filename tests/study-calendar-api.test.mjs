@@ -18,3 +18,7 @@ assert.equal((await call('alice','study-calendar',a,{...body,revision:1,calendar
 assert.equal((await call('alice','study-calendar',a,{...body,revision:1})).status,200);
 assert.equal((await call('alice','study-calendar',a,{...body,revision:1})).status,409);
 assert.deepEqual(await (await call('alice','study-calendar?exam=TUS',a)).json(),{revision:2,calendar});
+
+assert.equal((await call('alice','study-calendar?exam=TUS')).status,409);
+assert.equal((await route(new Request(origin+'/api/study-calendar',{method:'POST',headers:{Origin:'https://evil.test','Content-Type':'application/json','X-Bilvion-Exam-Scope':a},body:JSON.stringify({...body,revision:2})}),{DB},{},{kind:'account',id:'alice',role:'student'})).status,403);
+assert.deepEqual(await (await call('alice','study-calendar?exam=TUS',a)).json(),{revision:2,calendar});
