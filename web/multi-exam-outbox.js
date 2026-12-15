@@ -6,5 +6,6 @@ function put(scope,kind,record){if(!record||typeof record.id!=='string'||!/^[a-z
 function list(scope,kind){return transaction(scope,kind,'readonly',(store,done)=>{const req=store.getAll(IDBKeyRange.bound([scope,kind,''],[scope,kind,'\uffff']));req.onsuccess=()=>done(req.result.map(x=>x.record));});}
 function remove(scope,kind,id){return transaction(scope,kind,'readwrite',store=>store.delete([scope,kind,id]));}
 async function verifiedScope(){const response=await fetch('/api/exam-scope',{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Account verification required');const data=await response.json();if(typeof data.scope!=='string'||!/^[a-f0-9]{64}$/.test(data.scope))throw Error('Invalid scope');return data.scope;}
-root.BILVIONOUTBOX34=Object.freeze({put,list,remove,verifiedScope});
+async function exclusive(scope,kind,action){scopeCheck(scope,kind);if(typeof action!=='function')throw Error('Invalid action');const locks=globalThis.navigator?.locks;if(!locks?.request)return action();return locks.request('bilvion-outbox:'+scope+':'+kind,{mode:'exclusive'},action);}
+root.BILVIONOUTBOX34=Object.freeze({put,list,remove,verifiedScope,exclusive});
 })(globalThis);
