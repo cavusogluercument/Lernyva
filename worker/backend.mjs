@@ -12,6 +12,7 @@ async function api(req,env,url,principal){
  const examScope=async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bilvion-exam-outbox-v1:'+uid))),b=>b.toString(16).padStart(2,'0')).join('');
  if(path==='exam-scope'&&req.method==='GET')return json({scope:await examScope()});
  if(['exam-history','exam-review','study-sessions'].includes(path)&&req.headers.has('X-Bilvion-Exam-Scope')&&req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap değişti'},409);
+ if(path==='account-role'&&req.method==='GET')return json({role:principal.role,canManageGroups});
  if(path==='status')return json({ai:!!env.OPENAI_API_KEY,social:!!db});
  if(req.method!=='GET'&&req.method!=='POST')return json({error:'Geçersiz yöntem'},405);
  if(req.method==='POST'&&req.headers.get('Origin')!==url.origin)return json({error:'Geçersiz kaynak'},403);
@@ -202,7 +203,7 @@ async function api(req,env,url,principal){
    if(path==='groups/detail'&&req.method==='GET'){
      const members=await all('SELECT nickname,user_id=? own,user_id=? leader FROM study_group_members WHERE group_code=? ORDER BY joined',uid,g.owner,c);
      const goals=await all('SELECT g.id,g.title,g.target_minutes,g.deadline,g.closed,COALESCE(SUM(p.minutes),0) progress,COALESCE(SUM(CASE WHEN p.user_id=? AND p.day=? THEN p.minutes ELSE 0 END),0) mine_today FROM study_group_goals g LEFT JOIN study_group_progress p ON p.goal_id=g.id WHERE g.group_code=? GROUP BY g.id ORDER BY g.created DESC LIMIT 50',uid,new Date().toISOString().slice(0,10),c);
-     return json({group:{code:c,name:g.name,description:g.description,own:g.owner===uid},members,goals});
+     return json({group:{code:c,name:g.name,description:g.description,own:g.owner===uid,canManage:canManageGroup(g)},members,goals});
    }
    if(path==='groups/goal'&&req.method==='POST'){
      if(!canManageGroup(g))return json({error:'Bu grup için eğitmen/yönetici yetkisi gerekli.'},403);
