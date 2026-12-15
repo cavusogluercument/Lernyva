@@ -1,6 +1,6 @@
 (function(root){'use strict';
 function start(ids,seconds,now=Date.now()){if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||!ids.every(x=>typeof x==='string')||!Number.isSafeInteger(seconds)||seconds<1||seconds>14400)throw Error('Invalid exam');return {ids:[...ids],answers:Object.create(null),deadline:now+seconds*1000,finished:false};}
-function answer(s,id,choice,now=Date.now()){if(s.finished||now>=s.deadline||!s.ids.includes(id)||!(choice===null||Number.isInteger(choice)&&choice>=0&&choice<5))return false;if(choice===null)delete s.answers[id];else s.answers[id]=choice;return true;}
+function answer(s,id,choice,now=Date.now()){if(s.finished||now>=s.deadline||!s.ids.includes(id)||!(choice===null||Number.isInteger(choice)&&choice>=0&&choice<6))return false;if(choice===null)delete s.answers[id];else s.answers[id]=choice;return true;}
 function finish(s,evaluate,penalty){if(![0,.25,1/3].includes(penalty))throw Error('Invalid penalty');let correct=0,wrong=0,blank=0;for(const id of s.ids){if(!Object.hasOwn(s.answers,id))blank++;else if(evaluate(id,s.answers[id]).correct)correct++;else wrong++;}s.finished=true;return {correct,wrong,blank,net:correct-wrong*penalty};}
 root.BILVIONMOCK34=Object.freeze({start,answer,finish});
 })(globalThis);
