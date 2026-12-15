@@ -24,7 +24,7 @@ const invitedToken=await sign({...body,sub:'verified-student',email:'student@bil
 assert.deepEqual(await verifyAccess(req(invitedToken),invitedEnv,{fetcher,now}),{id:'access:verified-student',email:'student@bilvion.test',role:'student'});
 const instructorEnv={...invitedEnv,ACCESS_INSTRUCTOR_EMAILS:'student@bilvion.test'};
 assert.equal((await verifyAccess(req(invitedToken),instructorEnv,{fetcher,now})).role,'instructor');
-assert.equal((await verifyAccess(req(invitedToken),{...instructorEnv,ACCESS_ADMIN_EMAILS:'student@bilvion.test'},{fetcher,now})).role,'admin');
+assert.equal((await verifyAccess(req(invitedToken),{...invitedEnv,ACCESS_ADMIN_EMAILS:'student@bilvion.test'},{fetcher,now})).role,'admin');
 assert.equal(await verifyAccess(req(invitedToken),{...instructorEnv,ACCESS_ADMIN_EMAILS:'student@bilvion.test',ACCESS_INSTRUCTOR_EMAILS:'student@bilvion.test'},{fetcher,now}),null);
 assert.equal(await verifyAccess(req(invitedToken),{...env,ACCESS_INSTRUCTOR_EMAILS:'unlisted@bilvion.test'},{fetcher,now}),null);
 assert.equal(await verifyAccess(req(await sign({...body,sub:'unlisted-student',email:'other@bilvion.test'})),invitedEnv,{fetcher,now}),null);
