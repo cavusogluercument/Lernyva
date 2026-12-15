@@ -9,5 +9,16 @@ async function verifiedScope(){const response=await fetch('/api/exam-scope',{cre
 async function exclusive(scope,kind,action){scopeCheck(scope,kind);if(typeof action!=='function')throw Error('Invalid action');const locks=globalThis.navigator?.locks;if(!locks?.request)return action();return locks.request('bilvion-outbox:'+scope+':'+kind,{mode:'exclusive'},action);}
 function subscribe(scope,kind,onChange){scopeCheck(scope,kind);if(typeof onChange!=='function')throw Error('Invalid listener');if(typeof globalThis.BroadcastChannel!=='function')return ()=>{};const channel=new BroadcastChannel('bilvion-outbox-v1');channel.onmessage=event=>{const m=event.data;if(m?.scope===scope&&m.kind===kind&&m.type==='synced')onChange();};return ()=>channel.close();}
 function notify(scope,kind){scopeCheck(scope,kind);if(typeof globalThis.BroadcastChannel!=='function')return;const channel=new BroadcastChannel('bilvion-outbox-v1');try{channel.postMessage({scope,kind,type:'synced'});}finally{channel.close();}}
-root.BILVIONOUTBOX34=Object.freeze({put,list,remove,verifiedScope,exclusive,subscribe,notify});
+
+// Retry only explicitly transient failures; callers must use idempotent operations.
+async function retry(action,{attempts=4,baseDelay=500,maxDelay=8000,signal,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),isTransient=e=>e?.retryable===true}={}){
+if(typeof action!=='function'||!Number.isInteger(attempts)||attempts<1||attempts>8||!Number.isFinite(baseDelay)||baseDelay<0||!Number.isFinite(maxDelay)||maxDelay<baseDelay||maxDelay>60000)throw Error('Invalid retry options');
+for(let i=0;i<attempts;i++){
+if(signal?.aborted)throw signal.reason||Error('Retry cancelled');
+try{return await action(i+1);}catch(e){
+if(signal?.aborted||i===attempts-1||!isTransient(e))throw e;
+await sleep(Math.min(maxDelay,baseDelay*2**i));
+}}
+}
+root.BILVIONOUTBOX34=Object.freeze({put,list,remove,verifiedScope,exclusive,subscribe,notify,retry});
 })(globalThis);
