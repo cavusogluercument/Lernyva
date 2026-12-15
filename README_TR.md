@@ -9,7 +9,7 @@ Bu sürüm mevcut BILVION Focus uygulamasının bağımsız dağıtım adayıdı
 
 ## Kimlik doğrulama
 - Cloudflare Access'in tek kullanımlık e-posta PIN yöntemi kullanılır. Parolalar saklanmaz.
-- Üyelik **davet/allowlist tabanlıdır**; herkese açık kayıt yoktur. `ACCESS_OWNER_EMAIL` sahip hesabıdır. İsteğe bağlı `ACCESS_ALLOWED_EMAILS` değişkenine virgülle ayrılmış sahip dahil toplam en fazla 100 onaylı e-posta tanımlanabilir. Değişken boşsa eski davranış korunur ve yalnızca sahip hesabı kabul edilir.
+- Varsayılan üyelik **davet/allowlist tabanlıdır**. `ACCESS_PUBLIC_SIGNUP` yalnızca açıkça `true` yapıldığında doğrulanmış e-posta PIN girişini herkese açar; bu modda ilk başarılı giriş otomatik olarak `student` rolü alır. Kayıt olmadan kullanım ayrıca guest akışı olarak kalır. Üretimde açmadan önce Cloudflare Access uygulamasının Allow politikasını doğrulanmış e-posta PIN kimlik sağlayıcısına göre yapılandır; Bypass/Everyone-without-auth kullanma.
 - Roller yalnızca sunucu yapılandırmasından atanır: sahip hesabı varsayılan `admin`; `ACCESS_ADMIN_EMAILS` ek yöneticileri, `ACCESS_INSTRUCTOR_EMAILS` eğitmenleri belirler. Bu listelerdeki her adres ayrıca `ACCESS_ALLOWED_EMAILS` içinde bulunmalıdır. Çakışan admin/eğitmen tanımları reddedilir; istemci rol seçemez ve kendi yetkisini yükseltemez. Varsayılan diğer davetliler `student` rolündedir.
 - Sunucu, Access JWT imzasını, sabit takım adresini, uygulama audience'ını, geçerlilik süresini ve `ACCESS_ALLOWED_EMAILS` allowlist'ini (sahip e-postası daima dahildir) doğrular. Uygulama veri tabanında doğrulanmış kullanıcı subject kimliği kullanılır. İstemciden gelen ChatGPT kimlik başlığı kabul edilmez.
 - Önizleme adresleri devre dışıdır. Ana Worker adresinin Cloudflare Access ile korunduğunu da doğrula. Access politikası yapılandırılmasa bile API, geçerli onaylı token olmaksızın 403 verir. Ön yüz kaynakları kişisel veri içermez.
@@ -33,6 +33,7 @@ Bu sürüm mevcut BILVION Focus uygulamasının bağımsız dağıtım adayıdı
    - ACCESS_TEAM_DOMAIN: tam takım adresi, örn. https://takimadi.cloudflareaccess.com
    - ACCESS_AUDIENCE: 64 karakterlik uygulama AUD
    - ACCESS_OWNER_EMAIL: sahip hesabının PIN alacağı e-posta
+   - ACCESS_PUBLIC_SIGNUP: herkese açık e-posta ile kayıt için yalnızca bilinçli olarak true; varsayılan false
    - ACCESS_ALLOWED_EMAILS: isteğe bağlı, virgülle ayrılmış davetli e-posta listesi (en fazla 100); Cloudflare Access Allow policy ile aynı kullanıcıları tanımla
    değerlerini gir. Bu üç değer uygulamaya ve sana ait olmalıdır. Gerçek ayar değerleri olan dosyayı herkese açık bir depoya yükleme.
 7. `npx wrangler deploy` komutuyla tekrar yayımla.
