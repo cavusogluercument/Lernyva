@@ -72,6 +72,16 @@ async function api(req,env,url,uid){
    if(!res.ok)return json({error:'Yapay zekâ yanıtı alınamadı.'},502);const a=await res.json();return json({text:a.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('')||''});
  }
  if(!db)return json({error:'Topluluk veri tabanı henüz hazır değil.'},503);
+ if(path==='exam-review'&&req.method==='GET'){
+   return json({events:await all('SELECT id,question_id,correct,at FROM exam_review_events WHERE user_id=? ORDER BY at,id LIMIT 10000',uid)});
+ }
+ if(path==='exam-review'&&req.method==='POST'){
+   const {id,question_id,correct,at}=body;
+   if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(id)||typeof question_id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(question_id)||typeof correct!=='boolean'||!Number.isSafeInteger(at)||at<0||at>Date.now()+300000)return json({error:'Geçersiz tekrar kaydı.'},400);
+   const result=await run('INSERT OR IGNORE INTO exam_review_events(user_id,id,question_id,correct,at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM exam_review_events WHERE user_id=?)<10000',uid,id,question_id,correct?1:0,at,uid);
+   if(result?.meta?.changes!==1&&!await first('SELECT 1 FROM exam_review_events WHERE user_id=? AND id=?',uid,id))return json({error:'Tekrar kayıt kapasitesi dolu.'},409);
+   return json({ok:true});
+ }
  if(path==='exam-history'&&req.method==='GET'){
    return json({records:await all('SELECT id,exam,at,correct,wrong,blank,penalty FROM exam_history WHERE user_id=? ORDER BY at DESC,id LIMIT 500',uid)});
  }
