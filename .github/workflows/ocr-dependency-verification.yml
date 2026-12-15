@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feature/34-multi-exam']
-    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'scripts/ocr-metrics.mjs', 'tests/ocr-metrics.test.mjs', 'package.json', 'package-lock.json']
+    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'scripts/ocr-metrics.mjs', 'web/ocr-image-enhance.js', 'tests/ocr-image-enhance.test.mjs', 'tests/ocr-metrics.test.mjs', 'package.json', 'package-lock.json']
 permissions:
   contents: read
 jobs:
@@ -60,6 +60,8 @@ jobs:
           import {resolve} from 'node:path';
           import assert from 'node:assert/strict';
           import './web/ocr-question-core.js';
+          import './web/ocr-image-enhance.js';
+          import {execFileSync} from 'node:child_process';
           import {measureOCR} from './scripts/ocr-metrics.mjs';
           import {writeFile} from 'node:fs/promises';
           const metrics=[];
@@ -98,6 +100,14 @@ jobs:
               const result=await stressWorker.recognize('/tmp/ocr-fixtures/'+fixture+'.png');
               const parsed=globalThis.BILVIONOCRQUESTION.parse(result.data.text);
               metrics.push({fixture,...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',result.data.text),parsed:parsed.ok});
+              const input='/tmp/ocr-fixtures/'+fixture+'.png';
+              const [width,height]=execFileSync('identify',['-format','%w %h',input],{encoding:'utf8'}).trim().split(' ').map(Number);
+              const rgba=execFileSync('convert',[input,'-depth','8','rgba:-'],{maxBuffer:20*1024*1024});
+              const enhanced=globalThis.BILVIONOCRENHANCE.enhance({width,height,data:rgba});
+              const output='/tmp/ocr-fixtures/'+fixture+'-enhanced.png';
+              execFileSync('convert',['-size',width+'x'+height,'-depth','8','rgba:-',output],{input:Buffer.from(enhanced.data)});
+              const improved=await stressWorker.recognize(output);
+              metrics.push({fixture:fixture+'-enhanced',...measureOCR('Hangisi çift sayıdır? A) Üç B) Beş C) Dört D) Yedi E) Dokuz',improved.data.text),parsed:globalThis.BILVIONOCRQUESTION.parse(improved.data.text).ok});
             }
           }finally{await stressWorker.terminate();}
           await writeFile('/tmp/ocr-fixtures/metrics.json',JSON.stringify(metrics,null,2));
