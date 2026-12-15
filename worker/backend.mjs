@@ -205,7 +205,12 @@ async function api(req,env,url,principal){
      const goals=await all('SELECT g.id,g.title,g.target_minutes,g.deadline,g.closed,COALESCE(SUM(p.minutes),0) progress,COALESCE(SUM(CASE WHEN p.user_id=? AND p.day=? THEN p.minutes ELSE 0 END),0) mine_today FROM study_group_goals g LEFT JOIN study_group_progress p ON p.goal_id=g.id WHERE g.group_code=? GROUP BY g.id ORDER BY g.created DESC LIMIT 50',uid,new Date().toISOString().slice(0,10),c);
      return json({group:{code:c,name:g.name,description:g.description,own:g.owner===uid,canManage:canManageGroup(g)},members,goals});
    }
-   if(path==='groups/goal'&&req.method==='POST'){
+   if(path==='groups/report'&&req.method==='GET'){
+      if(!canManageGroup(g))return json({error:'Rapor için eğitmen/yönetici yetkisi gerekli.'},403);
+      const rows=await all('SELECT m.nickname,COALESCE(SUM(p.minutes),0) minutes,COUNT(DISTINCT p.day) active_days FROM study_group_members m LEFT JOIN study_group_goals g ON g.group_code=m.group_code LEFT JOIN study_group_progress p ON p.goal_id=g.id AND p.user_id=m.user_id WHERE m.group_code=? GROUP BY m.user_id,m.nickname ORDER BY minutes DESC,m.nickname LIMIT 50',c);
+      return json({rows,scope:'group-goal-contributions'});
+    }
+    if(path==='groups/goal'&&req.method==='POST'){
      if(!canManageGroup(g))return json({error:'Bu grup için eğitmen/yönetici yetkisi gerekli.'},403);
      const title=str(body.title,120),target=Number(body.target),deadline=str(body.deadline,10),today=new Date().toISOString().slice(0,10);
      if(!title||!Number.isInteger(target)||target<10||target>100000||!/^\d{4}-\d{2}-\d{2}$/.test(deadline)||Number.isNaN(Date.parse(deadline))||deadline<today)return json({error:'Geçerli hedef, süre ve tarih gerekli.'},400);
