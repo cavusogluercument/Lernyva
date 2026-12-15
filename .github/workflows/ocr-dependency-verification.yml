@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feature/34-multi-exam']
-    paths: ['.github/workflows/ocr-dependency-verification.yml']
+    paths: ['.github/workflows/ocr-dependency-verification.yml', 'scripts/build-ocr.mjs', 'package.json', 'package-lock.json']
 permissions:
   contents: read
 jobs:
@@ -14,8 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve pinned OCR dependency in isolated checkout
-        run: npm install --save-dev --save-exact tesseract.js@6.0.1 --ignore-scripts
       - name: Verify reproducible dependency installation
         run: npm ci --ignore-scripts
       - name: Check OCR worker assets
@@ -23,6 +21,18 @@ jobs:
           test -f node_modules/tesseract.js/dist/worker.min.js
           test -d node_modules/tesseract.js-core
           npm ls tesseract.js tesseract.js-core
+      - name: Build OCR browser assets
+        run: |
+          npm run build-ocr
+          test -s web/ocr-assets/engine.mjs
+          test -s web/ocr-assets/worker.min.js
+          node --check web/ocr-assets/engine.mjs
+          ls -lh web/ocr-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocr-browser-assets
+          path: web/ocr-assets/
+          if-no-files-found: error
       - name: Print generated dependency manifests
         run: |
           echo 'OCR_PACKAGE_JSON_BEGIN'
