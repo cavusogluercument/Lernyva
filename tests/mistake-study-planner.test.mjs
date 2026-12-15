@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const ctx=vm.createContext({});
+vm.runInContext(readFileSync(new URL('../web/mistake-study-planner.js',import.meta.url),'utf8'),ctx);
+const P=ctx.BILVIONMISTAKEPLAN;
+const c=(id,topic,extra={})=>({id,topic,exam:'TUS',origin:'wrong-answer',dueAt:0,...extra});
+test('prioritizes largest due topic without exceeding budget',()=>{const r=P.plan([c('a','A'),c('b','B'),c('c','B'),c('d','B'),c('e','A',{exam:'DUS'}),c('f','A',{dueAt:20}),c('a','A')],{exam:'TUS',minutes:5,now:10});assert.equal(r.due,4);assert.equal(r.tasks[0].topic,'B');assert.equal(r.tasks[0].count,2);assert.equal(r.allocated,4);assert.equal(r.remaining,1);});
+test('empty and invalid inputs',()=>{assert.equal(P.plan([]).allocated,0);assert.throws(()=>P.plan([],{minutes:0}));});
