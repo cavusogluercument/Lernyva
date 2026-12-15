@@ -34,6 +34,17 @@ final class LocalStudyStore extends LocalStudyDatabase {
         }
     }
 
+    org.json.JSONArray listKeys(String namespace, String after) {
+        validate(namespace, after.isEmpty() ? "_" : after);
+        org.json.JSONArray keys = new org.json.JSONArray();
+        try (Cursor c = getReadableDatabase().query("study_records",
+                new String[]{"record_id"}, "namespace=? AND record_id>?",
+                new String[]{namespace, after}, null, null, "record_id ASC", "101")) {
+            while (c.moveToNext()) keys.put(c.getString(0));
+        }
+        return keys;
+    }
+
     // Zero means create only; a positive revision means compare-and-swap.
     // Returns zero on conflict, otherwise the new revision.
     long write(String namespace, String key, String payload, long expected) {
