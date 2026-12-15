@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../web/ocr-question-core.js';
+import '../web/ocr-multi-question.js';
+const {parseMany}=globalThis.BILVIONOCRMULTI;
+const q='Hangisi çift sayıdır?\nA) Üç\nB) Dört';
+test('numbered questions preserve original numbers',()=>{const r=parseMany('12. '+q+'\n13) '+q);assert.equal(r.ok,true);assert.deepEqual(r.questions.map(q=>q.number),[12,13]);});
+test('Turkish and English headings with CRLF',()=>{const r=parseMany(('Soru 1. '+q+'\nQuestion 2) '+q).replaceAll('\n','\r\n'));assert.equal(r.ok,true);assert.equal(r.questions.length,2);});
+test('single unnumbered question remains supported',()=>{const r=parseMany(q);assert.equal(r.ok,true);assert.equal(r.questions[0].number,null);});
+test('partial results explicitly report missing question',()=>{const r=parseMany('1. '+q+'\n2. Incomplete');assert.equal(r.ok,false);assert.equal(r.questions.length,1);assert.ok(r.issues.includes('unparsed-question:2'));});
+test('duplicate numbering and prefix are reported',()=>{const r=parseMany('Header\n1. '+q+'\n1. '+q);assert.equal(r.ok,false);assert.ok(r.issues.includes('unparsed-prefix'));assert.ok(r.issues.includes('non-increasing-number:1'));});
+test('input limits',()=>{assert.equal(parseMany('').ok,false);assert.equal(parseMany('a'.repeat(30001)).ok,false);assert.ok(parseMany(Array.from({length:101},(_,i)=>(i+1)+'. '+q).join('\n')).issues.includes('too-many-markers'));});
