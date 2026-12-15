@@ -10,5 +10,7 @@ function result(exam,{correct,wrong,blank,penalty}){
  return {exam,correct,wrong,blank,total,net,score:isLanguage?correct*1.25:null,scoreKind:isLanguage?'raw-language-score':'unavailable',reason:isLanguage?null:'Official score requires exam-specific rules and statistics'};
 }
 function ielts(bands){if(!Array.isArray(bands)||bands.length!==4||!bands.every(x=>Number.isFinite(x)&&x>=0&&x<=9&&Number.isInteger(x*2)))throw Error('Invalid IELTS bands');return {bands:[...bands],overall:Math.round(bands.reduce((a,b)=>a+b,0)/2)/2,scoreKind:'calculated-from-entered-bands'};}
-root.BILVIONSCORE34=Object.freeze({result,ielts,rule});
+function standardize(net,mean,sd){if(![net,mean,sd].every(Number.isFinite)||sd<=0)throw Error('Invalid statistics');return 50+10*(net-mean)/sd;}
+function weightedEstimate({year,source,sections}){if(!Number.isInteger(year)||year<2000||year>2100||typeof source!=='string'||!source.trim()||!Array.isArray(sections)||!sections.length||sections.length>30)throw Error('Invalid model');let total=0,weight=0;const names=new Set();const details=sections.map(s=>{if(typeof s.name!=='string'||!s.name.trim()||names.has(s.name)||!Number.isFinite(s.weight)||s.weight<=0)throw Error('Invalid section');names.add(s.name);const standard=standardize(s.net,s.mean,s.sd);total+=standard*s.weight;weight+=s.weight;return {name:s.name,standard,weight:s.weight};});if(Math.abs(weight-1)>1e-9)throw Error('Weights must sum to one');return {year,source,details,index:total,scoreKind:'illustrative-standardized-index',official:false};}
+root.BILVIONSCORE34=Object.freeze({result,ielts,rule,standardize,weightedEstimate});
 })(globalThis);
