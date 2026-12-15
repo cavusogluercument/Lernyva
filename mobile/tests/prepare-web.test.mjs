@@ -14,7 +14,7 @@ async function fixture(t) {
   t.after(() => rm(base, {recursive:true,force:true}));
   const webRoot = path.join(base, 'web'), outDir = path.join(base, 'dist');
   await mkdir(webRoot);
-  for (const [name, text] of Object.entries({'index.html':html, 'v2.js':v2, 'v26.js':v26, 'sw.js':'PWA', '_headers':'Cloudflare', 'manifest.webmanifest':'{}', 'local-study-repository.js':'/* repository fixture */', 'offline-notes.js':'/* notes fixture */', 'offline-notes-ui.js':'/* UI fixture */'})) await writeFile(path.join(webRoot,name),text);
+  for (const [name, text] of Object.entries({'index.html':html, 'v2.js':v2, 'v26.js':v26, 'sw.js':'PWA', '_headers':'Cloudflare', 'manifest.webmanifest':'{}', 'local-study-repository.js':'/* repository fixture */', 'offline-notes.js':'/* notes fixture */', 'offline-notes-backup.js':'/* backup fixture */', 'offline-notes-ui.js':'/* UI fixture */'})) await writeFile(path.join(webRoot,name),text);
   return {webRoot,outDir};
 }
 test('staging adds offline prelude before all app scripts; web files stay unchanged', async t => {
@@ -25,6 +25,8 @@ test('staging adds offline prelude before all app scripts; web files stay unchan
   assert.match(staged,/Android önizleme/);
   assert.ok(staged.indexOf('/local-study-repository.js') < staged.indexOf('/v2.js'));
   await access(path.join(f.outDir,'local-study-repository.js'));
+  assert.ok(staged.indexOf('/offline-notes-backup.js') < staged.indexOf('/offline-notes-ui.js'));
+  await access(path.join(f.outDir,'offline-notes-backup.js'));
   assert.ok(staged.indexOf('android-offline-runtime.js') < staged.indexOf('/v2.js'));
   assert.equal(await readFile(path.join(f.webRoot,'index.html'),'utf8'),html);
   assert.equal(await readFile(path.join(f.webRoot,'v2.js'),'utf8'),v2);
