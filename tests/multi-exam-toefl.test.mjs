@@ -9,3 +9,9 @@ assert.equal(R.grade(T.reading(),{}).correct,0);
 assert.ok(R.reveal(T.reading()).questions.every(q=>!Object.hasOwn(q,'answer')));
 assert.ok(L.revealTranscript(T.listening()).includes('Thursday'));
 console.log('PASS TOEFL practice tasks');
+
+assert.equal(T.review('writing','I support longer hours.').words,4);
+assert.equal(T.review('speaking','').submitted,false);
+assert.equal(T.review('speaking','A useful service.').officialScore,null);
+assert.throws(()=>T.review('invalid','text'));
+assert.throws(()=>T.review('writing','x'.repeat(12001)));
