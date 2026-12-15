@@ -7,6 +7,7 @@ function createNotes(repository){
  return {title:note.title.trim(),body:note.body};
  }
  return Object.freeze({
+ async list(after=''){return repository.listKeys('notes',after);},
  async read(id){const r=await repository.read('notes',id);return r?{note:validate(r.value),revision:r.revision}:null;},
  async save(id,note,revision=0){return repository.write('notes',id,validate(note),revision);}
  });
