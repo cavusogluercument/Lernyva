@@ -15,10 +15,12 @@ document.addEventListener('DOMContentLoaded',()=>{
  const tags=document.createElement('input');tags.maxLength=1020;tags.placeholder='Etiketler (virgülle ayırın)';tags.setAttribute('aria-label','Etiketler');
  const favorite=document.createElement('input');favorite.type='checkbox';const favoriteLabel=document.createElement('label');favoriteLabel.append(favorite,' Favori');
  const search=document.createElement('input');search.placeholder='Yüklenen notlarda ara';search.setAttribute('aria-label','Not ara');
+ const json=button('JSON yedekle'),txt=button('TXT dışa aktar');
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Yedek dosyası seç');
  const status=document.createElement('p');status.setAttribute('role','status');
- panel.append(heading,mode,search,list,open,fresh,more,trash,restore,title,category,tags,favoriteLabel,body,save,status);document.body.prepend(panel);
+ panel.append(heading,mode,search,list,open,fresh,more,trash,restore,title,category,tags,favoriteLabel,body,save,json,txt,file,status);document.body.prepend(panel);
  let notes,id='quick-note',revision=0,cursor='',hasMore=false,dirty=false,ready=false,busy=false,trashed=false;
- const controls=[list,open,fresh,more,title,body,save,category,tags,favorite,search,mode,trash,restore];
+ const controls=[list,open,fresh,more,title,body,save,category,tags,favorite,search,mode,trash,restore,json,txt,file];
  function state(){for(const c of controls)c.disabled=!ready||busy;more.disabled=!ready||busy||!hasMore;open.disabled=!ready||busy||!list.value;trash.disabled=!ready||busy||!revision||trashed||dirty;restore.disabled=!ready||busy||!trashed;save.disabled=!ready||busy||trashed||mode.value==='trash';for(const el of [title,body,category,tags,favorite])el.disabled=!ready||busy||trashed;}
  function option(key,label,metadata=''){let o=Array.from(list.options).find(x=>x.value===key);if(!o){o=document.createElement('option');o.value=key;list.append(o);}o.textContent=label;o.dataset.search=(label+' '+metadata).toLocaleLowerCase('tr');filter();}
  function filter(){const q=search.value.toLocaleLowerCase('tr').trim();for(const o of list.options)o.hidden=!o.dataset.search.includes(q);if(list.selectedOptions[0]?.hidden)list.selectedIndex=-1;state();}
@@ -46,6 +48,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  trash.addEventListener('click',()=>void move(true));restore.addEventListener('click',()=>void move(false));
  more.addEventListener('click',()=>void run(()=>page()));
  save.addEventListener('click',()=>void run(async()=>{const r=await notes.save(id,{title:title.value,body:body.value,category:category.value,tags:tags.value.split(',').map(t=>t.trim()).filter(Boolean),favorite:favorite.checked},revision);if(!r.ok){status.textContent='Kayıt çakışması. Metninizi kopyalayın veya yeni bir not açın.';return;}revision=r.revision;dirty=false;option(id,title.value.trim(),[category.value,tags.value,favorite.checked?'favori':''].join(' '));list.value=id;status.textContent='Not kaydedildi.';}));
+ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ async function exportFile(asText){await run(async()=>{const b=globalThis.BILVIONNotesBackup;const raw=await b.exportNotes(notes);download(asText?'bilvion-notes.txt':'bilvion-notes.json',asText?b.toText(raw):await b.seal(raw),asText?'text/plain;charset=utf-8':'application/json');status.textContent='Dosya indirme isteği gönderildi.';});}
+ json.addEventListener('click',()=>void exportFile(false));txt.addEventListener('click',()=>void exportFile(true));
+ file.addEventListener('change',()=>{const selected=file.files[0];file.value='';if(!selected)return;void run(async()=>{if(selected.size>20001000)throw Error('File too large');const b=globalThis.BILVIONNotesBackup;const p=await b.open(await selected.text());let existing=0;for(const e of p.entries)if(await notes.read(e.id))existing++;if(!confirm((p.verified?'SHA-256 doğrulandı.':'Doğrulanmamış eski yedek.')+' '+p.entries.length+' kayıt, '+existing+' mevcut kayıt atlanacak. Geri yükle?'))return;let imported=0,skipped=0,failed=0;for(const e of p.entries){try{const result=await b.restoreNew(notes,e);if(result.status==='imported')imported++;else skipped++;}catch(e){failed++;}}status.textContent=imported+' aktarıldı, '+skipped+' atlandı, '+failed+' başarısız.';await page(true);});});
  state();
  void run(async()=>{notes=globalThis.BILVIONOfflineNotes.createNotes(globalThis.BILVIONLocalRepository.androidRepository());await page(true);await load('quick-note');ready=true;});
 });
