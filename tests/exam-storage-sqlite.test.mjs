@@ -10,4 +10,5 @@ for(const [path,record,key] of [['exam-history',h,'records'],['exam-review',e,'e
 const scoped=(uid,scope,body)=>route(new Request(base+'/api/'+path,{method:body?'POST':'GET',headers:{Origin:base,'Content-Type':'application/json','X-Bilvion-Exam-Scope':scope},...(body?{body:JSON.stringify(body)}:{})}),{DB},{},uid);
 assert.equal((await scoped('B',scopeA)).status,409);assert.equal((await scoped('B',scopeA,{...record,id:'stale-scope'})).status,409);assert.equal((await (await scoped('B',scopeB)).json())[key].length,1);assert.equal((await scoped('A',scopeA,{...record,id:'valid-scope'})).status,200);
 }
+for(const exam of ["KPSS-Lisans","KPSS-Önlisans","KPSS-Ortaöğretim"])assert.equal((await call('A','exam-history',{...h,id:'kpss-'+["KPSS-Lisans","KPSS-Önlisans","KPSS-Ortaöğretim"].indexOf(exam),exam})).status,200);
 assert.equal((await call('A','exam-review',{...e,correct:2})).status,400);assert.equal((await call('A','exam-history',{...h,wrong:-1})).status,400);console.log('PASS actual SQLite exam history and review isolation, duplicate handling and validation');}finally{db.close();}

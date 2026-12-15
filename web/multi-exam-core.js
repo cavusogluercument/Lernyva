@@ -9,7 +9,10 @@ ALES:['Sayısal Yetenek','Sözel Yetenek'],
 YDS:['Kelime','Dil Bilgisi','Okuma','Çeviri'],
 'YÖKDİL-Fen':['Kelime','Dil Bilgisi','Fen Bilimleri Okuma','Çeviri'],
 'YÖKDİL-Sağlık':['Kelime','Dil Bilgisi','Sağlık Bilimleri Okuma','Çeviri'],
-'YÖKDİL-Sosyal':['Kelime','Dil Bilgisi','Sosyal Bilimler Okuma','Çeviri']
+'YÖKDİL-Sosyal':['Kelime','Dil Bilgisi','Sosyal Bilimler Okuma','Çeviri'],
+"KPSS-Lisans":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"],
+"KPSS-Önlisans":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"],
+"KPSS-Ortaöğretim":["Türkçe","Matematik","Geometri","Tarih","Coğrafya","Vatandaşlık","Güncel Bilgiler"]
 });
 Object.values(catalog).forEach(Object.freeze);
 function summarize(correct,wrong,blank,penalty){
