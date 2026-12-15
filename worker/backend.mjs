@@ -180,6 +180,7 @@ async function api(req,env,url,principal){
    return json({groups});
  }
  if(path==='groups/create'&&req.method==='POST'){
+    if(!canManageGroups)return json({error:'Grup oluşturmak için eğitmen/yönetici yetkisi gerekli.'},403);
    const name=str(body.name,75),description=str(body.description,300),nickname=str(body.nickname,30);
    if(!name||!nickname)return json({error:'Grup adı ve takma ad gerekli.'},400);
    const count=await first('SELECT COUNT(*) n FROM study_groups WHERE owner=? AND archived=0',uid);if(count.n>=30)return json({error:'En fazla 30 aktif grup oluşturabilirsin.'},429);const c=code(),now=Date.now();await db.batch([q('INSERT INTO study_groups(code,owner,name,description,created) VALUES(?,?,?,?,?)',c,uid,name,description,now),q('INSERT INTO study_group_members(group_code,user_id,nickname,joined) VALUES(?,?,?,?)',c,uid,nickname,now)]);
