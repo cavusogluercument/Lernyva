@@ -12,6 +12,14 @@ async function api(req,env,url,principal){
  const examScope=async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bilvion-exam-outbox-v1:'+uid))),b=>b.toString(16).padStart(2,'0')).join('');
  if(path==='exam-scope'&&req.method==='GET')return json({scope:await examScope()});
  if(['exam-history','exam-review','study-sessions'].includes(path)&&req.headers.has('X-Bilvion-Exam-Scope')&&req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap değişti'},409);
+ if(path==='admin/overview'&&req.method==='GET'){
+   if(principal.role!=='admin')return json({error:'Yönetici yetkisi gerekli.'},403);
+   if(!db)return json({error:'Veritabanı yapılandırılmadı.'},503);
+   const profiles=await first('SELECT COUNT(*) n FROM profiles');
+   const groups=await first('SELECT COUNT(*) n FROM study_groups WHERE archived=0');
+   const goals=await first('SELECT COUNT(*) n FROM study_group_goals g JOIN study_groups s ON s.code=g.group_code WHERE g.closed=0 AND s.archived=0');
+   return json({profiles:profiles.n,activeGroups:groups.n,openGoals:goals.n});
+ }
  if(path==='account-role'&&req.method==='GET')return json({role:principal.role,canManageGroups});
  if(path==='status')return json({ai:!!env.OPENAI_API_KEY,social:!!db});
  if(req.method!=='GET'&&req.method!=='POST')return json({error:'Geçersiz yöntem'},405);
