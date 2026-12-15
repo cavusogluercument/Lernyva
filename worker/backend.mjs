@@ -87,7 +87,7 @@ async function api(req,env,url,uid){
    const {id,question_id,correct,at}=body;
    if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(id)||typeof question_id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(question_id)||typeof correct!=='boolean'||!Number.isSafeInteger(at)||at<0||at>Date.now()+300000)return json({error:'Geçersiz tekrar kaydı.'},400);
    const result=await run('INSERT OR IGNORE INTO exam_review_events(user_id,id,question_id,correct,at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM exam_review_events WHERE user_id=?)<10000',uid,id,question_id,correct?1:0,at,uid);
-   if(result?.meta?.changes!==1&&!await first('SELECT 1 FROM exam_review_events WHERE user_id=? AND id=?',uid,id))return json({error:'Tekrar kayıt kapasitesi dolu.'},409);
+   if(result?.meta?.changes!==1){const existing=await first('SELECT question_id,correct,at FROM exam_review_events WHERE user_id=? AND id=?',uid,id);if(!existing)return json({error:'Tekrar kayıt kapasitesi dolu.'},409);if(existing.question_id!==question_id||Number(existing.correct)!==(correct?1:0)||Number(existing.at)!==at)return json({error:'Tekrar kayıt kimliği çakışıyor.'},409);}
    return json({ok:true});
  }
  if(path==='study-sessions'){
