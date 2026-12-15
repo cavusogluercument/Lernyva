@@ -99,11 +99,18 @@ async function api(req,env,url,principal){
    if(req.method==='GET'){const row=await first('SELECT revision,payload FROM study_calendars WHERE user_id=? AND exam=?',uid,exam);return json(row?{revision:row.revision,calendar:JSON.parse(row.payload)}:{revision:0,calendar:null});}
    const {revision,calendar}=body;
    if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER||!calendar||calendar.version!==1||!Array.isArray(calendar.plan)||calendar.plan.length<1||calendar.plan.length>365||!Array.isArray(calendar.completed)||calendar.completed.length>1095)return json({error:'Geçersiz takvim'},400);
-   const keys=new Set();let previous='';for(const row of calendar.plan){if(!row||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||row.date<=previous||!Array.isArray(row.tasks)||row.tasks.length>3||!Number.isInteger(row.minutes)||row.minutes<0||row.minutes>720)return json({error:'Geçersiz gün'},400);previous=row.date;let sum=0;for(const t of row.tasks){if(!t||typeof t.topic!=='string'||!t.topic||t.topic.length>200||typeof t.reason!=='string'||t.reason.length>300||!Number.isInteger(t.minutes)||t.minutes<1||t.minutes>720)return json({error:'Geçersiz görev'},400);const k=JSON.stringify([row.date,t.topic]);if(keys.has(k))return json({error:'Tekrarlanan görev'},400);keys.add(k);sum+=t.minutes;}if(sum!==row.minutes)return json({error:'Geçersiz süre'},400);}
+   const validDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const time=Date.parse(s+'T00:00:00Z');return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===s;};
+   const keys=new Set();let previous='';for(const row of calendar.plan){if(!row||!validDate(row.date)||row.date<=previous||!Array.isArray(row.tasks)||row.tasks.length>3||!Number.isInteger(row.minutes)||row.minutes<0||row.minutes>720)return json({error:'Geçersiz gün'},400);previous=row.date;let sum=0;for(const t of row.tasks){if(!t||typeof t.topic!=='string'||!t.topic||t.topic.length>200||typeof t.reason!=='string'||t.reason.length>300||!Number.isInteger(t.minutes)||t.minutes<1||t.minutes>720)return json({error:'Geçersiz görev'},400);const k=JSON.stringify([row.date,t.topic]);if(keys.has(k))return json({error:'Tekrarlanan görev'},400);keys.add(k);sum+=t.minutes;}if(sum!==row.minutes)return json({error:'Geçersiz süre'},400);}
    if(new Set(calendar.completed).size!==calendar.completed.length||calendar.completed.some(k=>!keys.has(k)))return json({error:'Geçersiz ilerleme'},400);
-   const payload=JSON.stringify(calendar);if(payload.length>110000)return json({error:'Takvim çok büyük'},413);
+   const payload=JSON.stringify(calendar);if(new TextEncoder().encode(payload).byteLength>110000)return json({error:'Takvim çok büyük'},413);
    const result=revision===0?await run('INSERT INTO study_calendars(user_id,exam,revision,payload) SELECT ?,?,1,? WHERE (SELECT COUNT(*) FROM study_calendars WHERE user_id=?)<40 ON CONFLICT(user_id,exam) DO NOTHING',uid,exam,payload,uid):await run('UPDATE study_calendars SET revision=revision+1,payload=? WHERE user_id=? AND exam=? AND revision=?',payload,uid,exam,revision);
-   if(result?.meta?.changes!==1)return json({error:'Takvim sürümü çakıştı veya kapasite dolu'},409);
+   if(result?.meta?.changes!==1){
+     // A retry after a lost response may have already committed this exact payload.
+     // Only acknowledge the immediate successor with identical content; never overwrite a newer revision.
+     const current=await first('SELECT revision,payload FROM study_calendars WHERE user_id=? AND exam=?',uid,exam);
+     if(current?.revision===revision+1&&current.payload===payload)return json({ok:true,revision:current.revision});
+     return json({error:'Takvim sürümü çakıştı veya kapasite dolu'},409);
+   }
    return json({ok:true,revision:revision+1});
  }
  if(path==='exam-review'&&req.method==='GET'){
@@ -307,3 +314,4 @@ export async function route(req,env,assets,authenticatedPrincipal){
  if(!file)return new Response('Not found',{status:404});
  return new Response(req.method==='HEAD'?null:file.binary?Uint8Array.from(atob(file.body),c=>c.charCodeAt(0)):file.body,{headers:{'Content-Type':file.type,'Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'; base-uri 'self'; object-src 'none'",'X-Bilvion-Asset':'32'}});
 }
+
