@@ -3,6 +3,7 @@ const get=id=>document.getElementById(id),status=get('guest-status'),area=get('g
 try{const session=globalThis.BILVIONGUEST.create(localStorage),store=globalThis.BILVIONGUESTSTUDY.create(localStorage,session);
 function render(){const active=!!session.current();area.hidden=!active;start.hidden=active;const list=get('guest-history');list.replaceChildren();if(!active)return;const rows=store.list();get('guest-count').textContent=rows.length+' kayıt';for(const r of rows.slice().reverse()){const li=document.createElement('li');li.textContent=r.exam+' · '+r.correct+' doğru / '+r.wrong+' yanlış / '+r.blank+' boş';list.append(li);}}
 function run(fn){try{fn();render();status.textContent='';}catch{status.textContent='İşlem tamamlanamadı. Tarayıcı depolamasını kontrol edin.';}}
+get('guest-result').onsubmit=e=>{e.preventDefault();const form=e.currentTarget;run(()=>{const counts=Object.fromEntries(['correct','wrong','blank'].map(k=>[k,get('guest-'+k).valueAsNumber]));if(!Object.values(counts).every(n=>Number.isSafeInteger(n)&&n>=0)||Object.values(counts).reduce((a,b)=>a+b,0)<1)throw Error('Invalid counts');store.save({exam:get('guest-exam').value,...counts});form.reset();});};
 start.onclick=()=>run(()=>session.start());get('guest-clear').onclick=()=>{if(confirm('Misafir sınav geçmişi silinsin mi?'))run(()=>store.clear());};get('guest-end').onclick=()=>{if(confirm('Oturum ve yerel geçmiş silinsin mi?'))run(()=>{store.clear();session.end();});};render();
 }catch{status.textContent='Misafir oturumu kullanılamıyor.';start.disabled=true;}
 })();
