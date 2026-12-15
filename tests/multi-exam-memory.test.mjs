@@ -9,3 +9,5 @@ console.log('PASS memory curve and inverse interval');
 const now=1700000000000,first=M.update(null,3,now);const next=now+86400000;const again=M.update(first,1,next),hard=M.update(first,2,next),good=M.update(first,3,next),easy=M.update(first,4,next);assert.ok(again.stability<first.stability);assert.ok(hard.stability<good.stability&&good.stability<easy.stability);assert.ok(again.difficulty>easy.difficulty);assert.ok(again.due<=next+600000);assert.throws(()=>M.update(first,5,next));assert.throws(()=>M.update(first,3,now-1));
 
 const e1={id:'a',question_id:'q',correct:true,at:now},e2={id:'b',question_id:'q',correct:false,at:next};const profile=M.replay([e2,e1,e1]);assert.equal(profile.size,1);assert.equal(profile.get('q').rating,1);assert.equal(profile.get('q').stability,again.stability);assert.throws(()=>M.replay([{...e1,correct:2}]));
+
+const queue=M.prioritize(['fresh','q','fresh'],profile,next+86400000);assert.equal(queue.length,2);assert.equal(queue[0].id,'q');assert.equal(queue[0].due,true);assert.equal(queue[1].retention,null);assert.equal(M.prioritize(['fresh','q'],profile,next)[0].id,'fresh');
