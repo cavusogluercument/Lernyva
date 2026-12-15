@@ -8,7 +8,7 @@ async function api(req,env,url,uid){
  const path=url.pathname.slice(5);
  const examScope=async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bilvion-exam-outbox-v1:'+uid))),b=>b.toString(16).padStart(2,'0')).join('');
  if(path==='exam-scope'&&req.method==='GET')return json({scope:await examScope()});
- if(['exam-history','exam-review'].includes(path)&&req.headers.has('X-Bilvion-Exam-Scope')&&req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap değişti'},409);
+ if(['exam-history','exam-review','study-sessions'].includes(path)&&req.headers.has('X-Bilvion-Exam-Scope')&&req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap değişti'},409);
  if(path==='status')return json({ai:!!env.OPENAI_API_KEY,social:!!db});
  if(req.method!=='GET'&&req.method!=='POST')return json({error:'Geçersiz yöntem'},405);
  if(req.method==='POST'&&req.headers.get('Origin')!==url.origin)return json({error:'Geçersiz kaynak'},403);
@@ -89,6 +89,18 @@ async function api(req,env,url,uid){
    const result=await run('INSERT OR IGNORE INTO exam_review_events(user_id,id,question_id,correct,at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM exam_review_events WHERE user_id=?)<10000',uid,id,question_id,correct?1:0,at,uid);
    if(result?.meta?.changes!==1&&!await first('SELECT 1 FROM exam_review_events WHERE user_id=? AND id=?',uid,id))return json({error:'Tekrar kayıt kapasitesi dolu.'},409);
    return json({ok:true});
+ }
+ if(path==='study-sessions'){
+   if(!db)return json({error:'Depolama kullanılamıyor'},503);
+   if(req.method==='GET'){const rows=await all('SELECT session_id AS id,series,ended_at AS endedAt,minutes FROM study_sessions WHERE user_id=? ORDER BY ended_at DESC,session_id LIMIT 10000',uid);return json({rows});}
+   if(req.headers.get('X-Bilvion-Exam-Scope')!==await examScope())return json({error:'Hesap kapsamı gerekli'},409);
+   const s=body.session;
+   if(!s||typeof s.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(s.id)||typeof s.series!=='string'||!s.series.trim()||s.series.length>120||!Number.isSafeInteger(s.endedAt)||s.endedAt<0||s.endedAt>Date.now()+300000||!Number.isFinite(s.minutes)||s.minutes<=0||s.minutes>1440)return json({error:'Geçersiz çalışma oturumu'},400);
+   await run('INSERT INTO study_sessions(user_id,session_id,series,ended_at,minutes) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM study_sessions WHERE user_id=?)<10000 ON CONFLICT(user_id,session_id) DO NOTHING',uid,s.id,s.series.trim(),s.endedAt,s.minutes,uid);
+   const saved=await first('SELECT series,ended_at AS endedAt,minutes FROM study_sessions WHERE user_id=? AND session_id=?',uid,s.id);
+   if(!saved)return json({error:'Çalışma arşivi dolu'},409);
+   if(saved.series!==s.series.trim()||saved.endedAt!==s.endedAt||saved.minutes!==s.minutes)return json({error:'Oturum kimliği çakışması'},409);
+   return json({ok:true,id:s.id});
  }
  if(path==='exam-history'&&req.method==='GET'){
    return json({records:await all('SELECT id,exam,at,correct,wrong,blank,penalty FROM exam_history WHERE user_id=? ORDER BY at DESC,id LIMIT 500',uid)});
