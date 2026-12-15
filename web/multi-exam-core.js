@@ -1,7 +1,6 @@
 (function(root){
 'use strict';
 const catalog=Object.freeze({
-DUS:["Anatomi","Histoloji ve Embriyoloji","Fizyoloji","Tıbbi Biyokimya","Tıbbi Mikrobiyoloji","Tıbbi Patoloji","Tıbbi Farmakoloji","Tıbbi Biyoloji ve Genetik","Restoratif Diş Tedavisi","Protetik Diş Tedavisi","Ağız, Diş ve Çene Cerrahisi","Ağız, Diş ve Çene Radyolojisi","Periodontoloji","Ortodonti","Endodonti","Çocuk Diş Hekimliği"],
 TYT:['Türkçe','Temel Matematik','Geometri','Tarih','Coğrafya','Felsefe','Din Kültürü','Fizik','Kimya','Biyoloji'],
 AYT:['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türk Dili ve Edebiyatı','Tarih','Coğrafya','Felsefe Grubu','Din Kültürü'],
 YDT:['Kelime','Dil Bilgisi','Okuma','Çeviri'],
@@ -21,6 +20,7 @@ YDS:['Kelime','Dil Bilgisi','Okuma','Çeviri'],
 "ÖABT-Fen":["Alan Bilgisi","Alan Eğitimi"],
 "IELTS-Academic":["Reading","Listening","Writing","Speaking","Vocabulary","Grammar"],
 "IELTS-General":["Reading","Listening","Writing","Speaking","Vocabulary","Grammar"],
+DUS:["Anatomi","Histoloji ve Embriyoloji","Fizyoloji","Tıbbi Biyokimya","Tıbbi Mikrobiyoloji","Tıbbi Patoloji","Tıbbi Farmakoloji","Tıbbi Biyoloji ve Genetik","Restoratif Diş Tedavisi","Protetik Diş Tedavisi","Ağız, Diş ve Çene Cerrahisi","Ağız, Diş ve Çene Radyolojisi","Periodontoloji","Ortodonti","Endodonti","Çocuk Diş Hekimliği"],
 "TOEFL-iBT":["Reading","Listening","Writing","Speaking","Vocabulary","Grammar"]
 });
 Object.values(catalog).forEach(Object.freeze);
