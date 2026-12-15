@@ -1,0 +1,29 @@
+name: Multi-exam validation
+on:
+  pull_request:
+  push:
+    branches: [feature/34-multi-exam]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          for file in web/multi-exam-*.js web/flashcard-*.js web/spaced-repetition-core.js web/tus-mock-exam.js web/sw.js worker/backend.mjs web/guest-session-core.js web/guest-study-store.js web/guest-adaptive.js web/pdf-question-import.js web/guest-entry.js api/ai.js; do
+            node --check "$file" || exit 1
+          done
+      - name: Flashcard focused tests
+        run: node --test tests/flashcard-core.test.mjs
+      - name: Unit and backend tests
+        run: npm test
+      - name: Startup integration
+        timeout-minutes: 5
+        run: npm run test:integration

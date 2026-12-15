@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import '../web/guest-session-core.js';
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
+const create=s=>globalThis.BILVIONGUEST.create(s,webcrypto);
+test('guest starts locally and survives reload',()=>{const s=storage(),g=create(s);assert.equal(g.current(),null);const p=g.start();assert.match(p.id,/^guest:[a-f0-9]{32}$/);assert.equal(p.localOnly,true);assert.deepEqual(create(s).start(),p);});
+test('ending guest session clears identity',()=>{const g=create(storage()),p=g.start();g.end();assert.equal(g.current(),null);assert.notEqual(g.start().id,p.id);});
+test('account identity cannot be reused as guest',()=>{const s=storage();s.setItem('bilvion.guest.session.v1','access:account');const g=create(s);assert.equal(g.current(),null);assert.match(g.start().id,/^guest:/);});
+test('storage failure is not treated as success',()=>{const s=storage();s.setItem=()=>{};assert.throws(()=>create(s).start(),/could not be saved/);});

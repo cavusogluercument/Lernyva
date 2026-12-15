@@ -1,0 +1,14 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {route} from '../worker/backend.mjs';
+const db=new DatabaseSync(':memory:');for(const file of ['0004_exam_history.sql','0005_exam_review_events.sql'])db.exec(fs.readFileSync('migrations/'+file,'utf8'));
+const DB={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args)??null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:db.prepare(sql).run(...args).changes}})}}}},async batch(ops){db.exec('BEGIN');try{const results=[];for(const op of ops)results.push(await op.run());db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}};
+const base='https://test.example';const call=(uid,path,body)=>route(new Request(base+'/api/'+path,body?{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),{DB},{},uid);
+try{const at=Date.now(),h={id:'same-id',exam:'TYT',at,correct:3,wrong:1,blank:0,penalty:.25},e={id:'same-id',question_id:'starter-0',correct:false,at};
+for(const [path,record,key] of [['exam-history',h,'records'],['exam-review',e,'events']]){assert.equal((await call(null,path)).status,401);assert.equal((await call('A',path,record)).status,200);assert.equal((await call('A',path,record)).status,200);assert.equal((await (await call('A',path)).json())[key].length,1);assert.equal((await (await call('B',path)).json())[key].length,0);assert.equal((await call('B',path,record)).status,200);assert.equal((await (await call('B',path)).json())[key].length,1);}
+const scopeA=(await (await call('A','exam-scope')).json()).scope,scopeB=(await (await call('B','exam-scope')).json()).scope;
+assert.match(scopeA,/^[a-f0-9]{64}$/);assert.notEqual(scopeA,scopeB);assert.equal((await call(null,'exam-scope')).status,401);
+for(const [path,record,key] of [['exam-history',h,'records'],['exam-review',e,'events']]){
+const scoped=(uid,scope,body)=>route(new Request(base+'/api/'+path,{method:body?'POST':'GET',headers:{Origin:base,'Content-Type':'application/json','X-Bilvion-Exam-Scope':scope},...(body?{body:JSON.stringify(body)}:{})}),{DB},{},uid);
+assert.equal((await scoped('B',scopeA)).status,409);assert.equal((await scoped('B',scopeA,{...record,id:'stale-scope'})).status,409);assert.equal((await (await scoped('B',scopeB)).json())[key].length,1);assert.equal((await scoped('A',scopeA,{...record,id:'valid-scope'})).status,200);
+}
+for(const exam of ["KPSS-Lisans","KPSS-Önlisans","KPSS-Ortaöğretim"])assert.equal((await call('A','exam-history',{...h,id:'kpss-'+["KPSS-Lisans","KPSS-Önlisans","KPSS-Ortaöğretim"].indexOf(exam),exam})).status,200);
+assert.equal((await call('A','exam-review',{...e,correct:2})).status,400);assert.equal((await call('A','exam-history',{...h,wrong:-1})).status,400);console.log('PASS actual SQLite exam history and review isolation, duplicate handling and validation');}finally{db.close();}

@@ -1,0 +1,4 @@
+(function(root){'use strict';
+function plan(groups,minutes){if(!Array.isArray(groups)||!Number.isInteger(minutes)||minutes<15||minutes>480)throw Error('Invalid study budget');const eligible=groups.filter(g=>g.count>=3&&Number.isFinite(g.average)&&g.average>=0&&g.average<70).sort((a,b)=>a.average-b.average).slice(0,Math.min(10,Math.floor(minutes/5)));if(!eligible.length)return {tasks:[],unallocated:minutes,reason:'No confirmed weakness; collect more evidence or choose a topic manually.'};const remaining=minutes-5*eligible.length,total=eligible.reduce((n,g)=>n+70-g.average,0);const tasks=eligible.map(g=>({kind:g.kind,topic:g.topic,minutes:5+Math.floor(remaining*(70-g.average)/total),activity:g.kind==='osce'?'checklist rehearsal':'case and oral rehearsal'}));let left=minutes-tasks.reduce((n,t)=>n+t.minutes,0);for(let i=0;left>0;i++,left--)tasks[i%tasks.length].minutes++;return {tasks,unallocated:0};}
+root.BILVIONCLINICALPLAN34=Object.freeze({plan});
+})(globalThis);

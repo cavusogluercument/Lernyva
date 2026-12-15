@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../web/ocr-question-core.js';
+import '../web/ocr-selection-core.js';
+const {select,assess}=globalThis.BILVIONOCRSELECT;
+const question='Hangisi çift sayıdır?\nA) Üç\nB) Dört';
+test('structured primary avoids fallback',async()=>{let called=false;const r=await select({primary:async()=>question,fallback:async()=>{called=true;return question;}});assert.equal(r.engine,'primary');assert.equal(called,false);});
+test('fallback wins when primary is unstructured',async()=>{const r=await select({primary:async()=> 'Incomplete question text',fallback:async()=>question});assert.equal(r.engine,'fallback');assert.equal(r.attempts.length,2);});
+test('fallback survives primary failure',async()=>assert.equal((await select({primary:async()=>{throw Error('unavailable');},fallback:async()=>question})).engine,'fallback'));
+test('usable primary retained if fallback fails',async()=>assert.equal((await select({primary:async()=> 'Incomplete question text',fallback:async()=>{throw Error('unavailable');}})).engine,'primary'));
+test('reject empty and corrupt output',async()=>{assert.equal(assess('invalid \uFFFD text').usable,false);await assert.rejects(select({primary:async()=>'',fallback:async()=>''}),/No usable/);});
+test('cancellation prevents fallback',async()=>{let cancelled=false,called=false;await assert.rejects(select({primary:async()=>{cancelled=true;return question;},fallback:async()=>{called=true;return question;},isCancelled:()=>cancelled}),/cancelled/);assert.equal(called,false);});

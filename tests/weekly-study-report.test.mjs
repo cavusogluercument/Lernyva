@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-scoring.js';
+test('weekly comparison uses disjoint UTC windows',()=>{const now=Date.parse('2026-12-15T12:00:00Z');const rows=[{id:'a',series:'TYT',endedAt:now,minutes:120},{id:'b',series:'TYT',endedAt:now-7*86400000,minutes:60}];const f=globalThis.BILVIONSCORE34.weeklyStudyReport;const r=f(rows,{now});assert.equal(r.minutes,120);assert.equal(r.previousMinutes,60);assert.equal(r.changePercent,100);assert.equal(r.goalDays,1);assert.equal(f([],{now}).changePercent,null);});

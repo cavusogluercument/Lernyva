@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-oral.js';
+const O=globalThis.BILVIONORAL34,c={fictional:true,questions:['recognition','mechanism','differential','investigation','management','followup'].map(stage=>({stage,question:'Q',answer:'A',reasoning:'R'}))};
+function completed(){let s=O.start(c);for(let i=0;i<6;i++)s=O.submit(s,'Response');return s;}
+test('sequential questions and completion',()=>{const s=O.start(c);assert.equal(O.prompt(s).stage,'recognition');assert.throws(()=>O.gradeRequest(s));assert.equal(O.prompt(completed()),null);assert.throws(()=>O.submit(completed(),'extra'));});
+test('weighted scores and invalid grades',()=>{const s=completed(),grades=s.answers.map(a=>({stage:a.stage,score:4,feedback:'Good'}));assert.equal(O.grade(s,{text:JSON.stringify({grades})}).total,100);grades[0].score=0;assert.equal(O.grade(s,{text:JSON.stringify({grades})}).total,85);grades[0].score=5;assert.throws(()=>O.grade(s,{text:JSON.stringify({grades})}));});

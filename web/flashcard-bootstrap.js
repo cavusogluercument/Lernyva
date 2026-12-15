@@ -1,0 +1,1 @@
+(function(){'use strict';const b=document.getElementById('flashcardOpen34'),h=document.getElementById('flashcardHost34');if(!b||!h)return;b.onclick=async()=>{b.disabled=true;try{await globalThis.BILVIONFLASHCARDUI.mount(h);b.textContent='Bilgi kartları açık';}catch{h.textContent='Kart paneli açılamadı. Hesabını ve bağlantını kontrol et.';b.disabled=false;}};})();

@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-bank.js';import '../web/multi-exam-bank-storage.js';
+const S=globalThis.BILVIONBANKSTORAGE34,scopeA='a'.repeat(64),scopeB='b'.repeat(64);
+function storage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),keys:()=>[...data.keys()]};}
+const q={id:'custom-1',exam:'TYT',topic:'Math',prompt:'2+2?',options:['4','5'],answer:0,explanation:'Addition',difficulty:'easy',tags:[]};
+test('save, load and clear are isolated by verified account scope',()=>{const s=storage();assert.deepEqual(S.load(s,scopeA),[]);S.save(s,[q],scopeA);assert.equal(S.load(s,scopeA)[0].id,q.id);assert.deepEqual(S.load(s,scopeB),[]);S.save(s,[{...q,id:'custom-2',prompt:'3+3?'}],scopeB);assert.equal(S.load(s,scopeA)[0].id,'custom-1');assert.equal(S.load(s,scopeB)[0].id,'custom-2');S.clear(s,scopeA);assert.deepEqual(S.load(s,scopeA),[]);assert.equal(S.load(s,scopeB)[0].id,'custom-2');});
+test('reject invalid scopes and preserve previous data after invalid save',()=>{const s=storage();assert.throws(()=>S.load(s,'guest'));S.save(s,[q],scopeA);assert.throws(()=>S.save(s,[{...q,answer:9}],scopeA));assert.equal(S.load(s,scopeA)[0].id,q.id);assert.throws(()=>S.clear(s,''));});
+test('reject malformed and oversized account-scoped storage',()=>{const s=storage();for(const raw of ['null','{','{"version":1,"rows":[]}','x'.repeat(2000001)]){s.setItem('bilvion.bank34.local.v2:'+scopeA,raw);assert.throws(()=>S.load(s,scopeA));}});

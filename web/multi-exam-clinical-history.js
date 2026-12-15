@@ -1,0 +1,5 @@
+(function(root){'use strict';
+function record(rows,entry){if(!Array.isArray(rows)||!entry||!['oral','osce'].includes(entry.kind)||typeof entry.topic!=='string'||!entry.topic.trim()||entry.topic.length>120||!Number.isFinite(entry.score)||entry.score<0||entry.score>100||!Number.isSafeInteger(entry.at)||entry.at<0||typeof entry.id!=='string'||!entry.id)throw Error('Invalid clinical result');if(rows.some(r=>r.id===entry.id))return rows.slice();return [...rows,{id:entry.id,kind:entry.kind,topic:entry.topic,score:entry.score,at:entry.at}].slice(-200);}
+function summarize(rows){const groups=new Map();for(const r of rows){const key=JSON.stringify([r.kind,r.topic]);const g=groups.get(key)||{kind:r.kind,topic:r.topic,count:0,sum:0};g.count++;g.sum+=r.score;groups.set(key,g);}return [...groups.values()].map(({sum,...g})=>({...g,average:Math.round(sum/g.count*10)/10,needsPractice:g.count>=3&&sum/g.count<70})).sort((a,b)=>a.average-b.average);}
+root.BILVIONCLINICALHISTORY34=Object.freeze({record,summarize});
+})(globalThis);

@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-adaptive.js';
+const A=globalThis.BILVIONADAPTIVE34,now=Date.UTC(2026,11,15),pool=[{id:'a',topic:'Math'},{id:'b',topic:'Math'},{id:'c',topic:'Physics'}];
+test('prioritizes repeated errors and unseen over mastered',()=>{const events=Array.from({length:20},(_,i)=>({id:String(i),question_id:i<10?'a':'b',correct:i>=10,at:now-604800000}));assert.deepEqual(A.select(pool,events,{now}).map(x=>x.id),['a','c','b']);});
+test('filters topic, deduplicates events and excludes future records',()=>{const e={id:'1',question_id:'a',correct:false,at:now};const r=A.select(pool,[e,e,{...e,id:'2',at:now+1}],{now,topic:'Math'});assert.equal(r.length,2);assert.equal(r.find(x=>x.id==='a').attempts,1);assert.equal(A.select(pool,[],{now,limit:1}).length,1);assert.throws(()=>A.select(pool,[],{limit:0}));});

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const ctx=vm.createContext({});
+vm.runInContext(readFileSync(new URL('../web/ocr-question-core.js',import.meta.url),'utf8'),ctx);
+const parse=ctx.BILVIONOCRQUESTION.parse;
+test('Turkish five-option question',()=>{const r=parse('ATP nerede üretilir?\nA) Çekirdek\nB) Mitokondri\nC) Golgi\nD) Lizozom\nE) Ribozom');assert.equal(r.ok,true);assert.equal(r.stem,'ATP nerede üretilir?');assert.deepEqual(Array.from(r.options),['Çekirdek','Mitokondri','Golgi','Lizozom','Ribozom']);});
+test('English CRLF and lowercase options',()=>{const r=parse('Choose one.\r\na. First\r\nb. Second');assert.equal(r.ok,true);assert.deepEqual(Array.from(r.options),['First','Second']);});
+test('multiline stem and options',()=>{const r=parse('Read this.\nChoose one.\nA) First\ncontinued\nB) Second');assert.equal(r.stem,'Read this.\nChoose one.');assert.equal(r.options[0],'First\ncontinued');});
+test('rejects missing or repeated options and missing stem',()=>{for(const s of ['Q\nA) One\nC) Three','Q\nA) One\nA) Two','A) One\nB) Two','Q\nA) One','Q\nA) One\nB) '])assert.equal(parse(s).ok,false,s);});
+test('rejects invalid and oversized inputs',()=>{assert.equal(parse(null).ok,false);assert.equal(parse('x'.repeat(30001)).ok,false);});

@@ -11,10 +11,16 @@
   "d1_databases": [
     {"binding": "DB", "database_name": "bilvion-focus-db", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations"}
   ],
+  "ratelimits": [
+    {"name": "AI_RATE_LIMITER", "namespace_id": "1001", "simple": {"limit": 10, "period": 60}}
+  ],
   "vars": {
     "ACCESS_TEAM_DOMAIN": "https://REPLACE_WITH_TEAM.cloudflareaccess.com",
     "ACCESS_AUDIENCE": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
     "ACCESS_OWNER_EMAIL": "REPLACE_WITH_YOUR_EMAIL",
-    "ACCESS_ALLOWED_EMAILS": ""
+    "ACCESS_ALLOWED_EMAILS": "",
+    "ACCESS_ADMIN_EMAILS": "",
+    "ACCESS_INSTRUCTOR_EMAILS": "",
+    "ACCESS_PUBLIC_SIGNUP": "false"
   }
 }

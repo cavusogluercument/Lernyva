@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-adaptive-calendar.js';
+const A=globalThis.BILVIONADAPTIVECALENDAR34;
+test('moves overdue work without exceeding budget or losing tasks',()=>{const items=[{id:'a',topic:'Math',date:'2026-12-14',minutes:60},{id:'b',topic:'Physics',date:'2026-12-15',minutes:60},{id:'c',topic:'Chemistry',date:'2026-12-15',minutes:60}];const r=A.replan(items,new Set(['b']),'2026-12-15',['2026-12-15','2026-12-16'],60);assert.equal(r.days[0].remaining,0);assert.equal(r.days[1].tasks[0].id,'a');assert.equal(r.unscheduled[0].id,'c');assert.equal(r.completed[0].id,'b');});
+test('does not schedule future tasks early',()=>{const t={id:'a',topic:'Math',date:'2026-12-16',minutes:30};const r=A.replan([t],new Set(),'2026-12-15',['2026-12-15'],60);assert.equal(r.unscheduled.length,1);});

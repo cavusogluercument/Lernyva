@@ -1,0 +1,9 @@
+(function(root){'use strict';
+const DAY=86400000;
+function date(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw Error('Invalid date');const n=Date.parse(s+'T00:00:00Z');if(!Number.isFinite(n)||new Date(n).toISOString().slice(0,10)!==s)throw Error('Invalid date');return n;}
+function build(start,end,topics,minutes,weekdays=[1,2,3,4,5,6,0]){const a=date(start),b=date(end);if(b<=a||b-a>366*DAY||!Array.isArray(weekdays)||!weekdays.length||weekdays.some(x=>!Number.isInteger(x)||x<0||x>6))throw Error('Invalid calendar range');const plan=root.BILVIONPLAN34.schedule(topics,minutes),rows=[];for(let t=a;t<b;t+=DAY){if(!weekdays.includes(new Date(t).getUTCDay()))continue;rows.push({date:new Date(t).toISOString().slice(0,10),tasks:plan.map(x=>({...x}))});}return rows;}
+function escape(s){return String(s).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
+function fold(s){const enc=new TextEncoder();let out='',line='';for(const ch of s){if(enc.encode(line+ch).length>75){out+=line+'\r\n';line=' ';}line+=ch;}return out+line;}
+function ics(rows,exam,stamp=Date.now()){const dt=new Date(stamp).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BILVION//Study Calendar//EN','CALSCALE:GREGORIAN'];for(const r of rows){const t=date(r.date);lines.push('BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@bilvion.local','DTSTAMP:'+dt,'DTSTART;VALUE=DATE:'+r.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+new Date(t+DAY).toISOString().slice(0,10).replace(/-/g,''),'SUMMARY:'+escape(exam+' çalışma planı'),'DESCRIPTION:'+escape(r.tasks.map(x=>x.topic+': '+x.minutes+' dk — '+x.reason).join('\n')),'END:VEVENT');}return [...lines,'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';}
+root.BILVIONCALENDAR34=Object.freeze({build,ics});
+})(globalThis);

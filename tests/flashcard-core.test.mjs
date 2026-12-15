@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {webcrypto} from 'node:crypto';
+const ctx=vm.createContext({crypto:webcrypto,TextEncoder});
+for(const file of ['spaced-repetition-core','flashcard-review-core','flashcard-generator'])vm.runInContext(readFileSync(new URL('../web/'+file+'.js',import.meta.url),'utf8'),ctx);
+const S=ctx.BILVIONSPACED,C=ctx.BILVIONFLASHCARDS,G=ctx.BILVIONFLASHCARDGEN;
+const day=86400000;
+test('SM-2 successful reviews and lapse',()=>{let p=S.schedule(null,5,0);assert.equal(p.interval,1);p=S.schedule(p,5,day);assert.equal(p.interval,6);p=S.schedule(p,0,7*day);assert.equal(p.repetitions,0);assert.equal(p.interval,1);assert.equal(p.dueAt,8*day);assert.ok(p.ease>=1.3);assert.throws(()=>S.schedule(p,6,0));});
+test('card review preserves identity and filters due queue',()=>{const c=C.create({id:'a',exam:'TUS',topic:'A',front:'Q',back:'A'},0);const r=C.review(c,4,0);assert.equal(r.id,c.id);assert.equal(r.reviewCount,1);assert.equal(c.reviewCount,0);assert.equal(C.queue([r],{now:0}).length,0);assert.equal(C.queue([r],{now:day,exam:'TUS'}).length,1);assert.equal(C.queue([r],{now:day,exam:'DUS'}).length,0);});
+test('generator deduplicates wrong answers and skips blanks by default',async()=>{const row={topic:'A',stem:'Q',choices:['A','B'],answer:0,selected:1,correct:false};const blank={...row,stem:'Q2',selected:null};const cards=await G.generate('TUS',[row,row,blank,{...row,correct:true}],{now:0});assert.equal(cards.length,1);assert.equal(cards[0].id.length,64);assert.equal((await G.generate('TUS',[row],{now:day}))[0].id,cards[0].id);assert.equal((await G.generate('TUS',[blank],{includeBlank:true,now:0})).length,1);const saved=await G.saveNew('scope',cards,{add:async()=>false});assert.equal(saved.skipped,1);assert.equal(saved.added,0);});

@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../web/multi-exam-core.js';import '../web/multi-exam-practice.js';
+const E=globalThis.BILVIONEXAMS34,P=globalThis.BILVIONPRACTICE34;
+test('DUS starter bank covers every catalog topic',()=>{const topics=E.catalog.DUS,qs=P.questions('DUS');assert.equal(topics.length,16);assert.equal(qs.length,16);assert.deepEqual(new Set(qs.map(q=>q.topic)),new Set(topics));for(const q of qs){assert.equal(q.options.length,5);assert.equal(P.evaluate(q.id,q.answer).correct,true);assert.equal(P.evaluate(q.id,(q.answer+1)%5).correct,false);}assert.equal(E.plan('DUS',[]).length,16);assert.equal(E.summarize(80,20,20,.25).net,75);});
