@@ -33,5 +33,26 @@ async function restoreNew(notes,entry){
  const r=await notes.save(entry.id,entry.note,0);
  return {status:r.ok?'imported':'conflict'};
 }
-root.BILVIONNotesBackup=Object.freeze({exportNotes,preview,restoreNew});
+async function digest(raw){
+ if(typeof raw!=='string'||raw.length>10000000)throw Error('Invalid backup size');
+ const bytes=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function seal(raw){
+ preview(raw);
+ return JSON.stringify({format:'bilvion-notes-checksum-v1',algorithm:'SHA-256',payload:raw,sha256:await digest(raw)});
+}
+async function open(raw){
+ if(typeof raw!=='string'||raw.length>20001000)throw Error('Invalid envelope size');
+ const e=JSON.parse(raw);
+ if(e?.format===FORMAT)return {verified:false,entries:preview(raw)};
+ if(e?.format!=='bilvion-notes-checksum-v1'||e.algorithm!=='SHA-256'||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256)||await digest(e.payload)!==e.sha256)throw Error('Backup integrity check failed');
+ return {verified:true,entries:preview(e.payload)};
+}
+function toText(raw){
+ return preview(raw).map(({note})=>[
+ note.title,'Kategori: '+(note.category||''),'Etiketler: '+(Array.isArray(note.tags)?note.tags.join(', '):''),note.deletedAt?'Durum: Çöp kutusu':'Durum: Aktif','',note.body
+ ].join('\n')).join('\n\n----------------\n\n');
+}
+root.BILVIONNotesBackup=Object.freeze({exportNotes,preview,restoreNew,seal,open,toText});
 })(globalThis);
