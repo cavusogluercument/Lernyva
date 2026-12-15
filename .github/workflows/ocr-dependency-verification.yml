@@ -1,0 +1,28 @@
+name: OCR dependency verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve pinned OCR dependency in isolated checkout
+        run: npm install --save-dev --save-exact tesseract.js@6.0.1 --ignore-scripts
+      - name: Verify reproducible dependency installation
+        run: npm ci --ignore-scripts
+      - name: Check OCR worker assets
+        run: |
+          test -f node_modules/tesseract.js/dist/worker.min.js
+          test -d node_modules/tesseract.js-core
+          npm ls tesseract.js tesseract.js-core
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocr-dependency-lock
+          path: |
+            package.json
+            package-lock.json
