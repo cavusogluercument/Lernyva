@@ -18,5 +18,7 @@ function dgsObp(diploma){if(!Number.isFinite(diploma)||diploma<0||diploma>100)th
 const tytTests=['TYT-Türkçe','TYT-Sosyal','TYT-Matematik','TYT-Fen'];
 const yksTests=Object.freeze({TYT:Object.freeze([...tytTests]),SAY:Object.freeze([...tytTests,'AYT-Matematik','AYT-Fen']),EA:Object.freeze([...tytTests,'AYT-Matematik','AYT-Edebiyat-Sosyal1']),SÖZ:Object.freeze([...tytTests,'AYT-Edebiyat-Sosyal1','AYT-Sosyal2']),DİL:Object.freeze([...tytTests,'YDT'])});
 function yksIndex(type,model){if(!Object.hasOwn(yksTests,type)||!Array.isArray(model?.sections))throw Error('Invalid YKS model');const required=yksTests[type];if(model.sections.length!==required.length||!required.every(name=>model.sections.some(s=>s.name===name)))throw Error('Missing or unexpected test');return {...weightedEstimate(model),exam:'YKS',type};}
-root.BILVIONSCORE34=Object.freeze({result,ielts,rule,standardize,weightedEstimate,obp,obpPlacement,dgsObp,yksTests,yksIndex});
+const aptitudeWeights=Object.freeze({SAY:Object.freeze([.75,.25]),EA:Object.freeze([.5,.5]),SÖZ:Object.freeze([.25,.75])});
+function aptitudeIndex(exam,type,{year,source,numeric,verbal}={}){if(!['ALES','DGS'].includes(exam)||!Object.hasOwn(aptitudeWeights,type)||!numeric||!verbal)throw Error('Invalid aptitude model');const w=aptitudeWeights[type];return {...weightedEstimate({year,source,sections:[{...numeric,name:'Sayısal',weight:w[0]},{...verbal,name:'Sözel',weight:w[1]}]}),exam,type,verifiedYear:null,includesAcademicContribution:false};}
+root.BILVIONSCORE34=Object.freeze({result,ielts,rule,standardize,weightedEstimate,obp,obpPlacement,dgsObp,yksTests,yksIndex,aptitudeWeights,aptitudeIndex});
 })(globalThis);
