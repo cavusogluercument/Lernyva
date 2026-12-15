@@ -9,6 +9,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +24,5 @@ jobs:
       - name: Unit and backend tests
         run: npm test
       - name: Startup integration
+        timeout-minutes: 5
         run: npm run test:integration
