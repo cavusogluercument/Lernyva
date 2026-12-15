@@ -12,6 +12,11 @@ async function api(req,env,url,uid){
  if(path==='status')return json({ai:!!env.OPENAI_API_KEY,social:!!db});
  if(req.method!=='GET'&&req.method!=='POST')return json({error:'Geçersiz yöntem'},405);
  if(req.method==='POST'&&req.headers.get('Origin')!==url.origin)return json({error:'Geçersiz kaynak'},403);
+ // Optional platform rate limiter; shared enforcement requires deployment binding.
+ if(req.method==='POST'&&['ai/viva','ai/viva/transcribe','ai/viva/check','ai/booklet'].includes(path)&&env.AI_RATE_LIMITER){
+   try{const result=await env.AI_RATE_LIMITER.limit({key:String(uid)});if(result?.success!==true)return json({error:'AI istek sınırı aşıldı. Daha sonra tekrar deneyin.'},429);}
+   catch{return json({error:'AI istek sınırı denetlenemedi.'},503);}
+ }
  // A visitor-provided key is accepted only for the owner-private Viva Voice routes.
  // It is used for this request, never written to database, logs, backup or response.
  const isVoice=path==='ai/viva'||path==='ai/viva/transcribe'||path==='ai/viva/check';
