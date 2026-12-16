@@ -2,13 +2,13 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.3.0 önizlemesi
+## Android 1.4.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 69 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 70 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
@@ -19,6 +19,14 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - **Odak analizi**: son 7 veya 30 takvim gününde tamamlanan odak süresi, önceki eşit dönemle fark, seans sayısı, aktif gün, gün serisi, günün hedefi, en çok çalışılan görev ve günlük süreler. Veri yoksa demo gösterilmez. Mükerrer kimlikli, geçersiz tarih/süreli veya gelecekteki kayıtlar hesaba katılmaz.
 - **Bugünün planı**: mevcut takvimdeki tamamlanan bloklar ve süreleri, sıradaki tamamlanmamış blok ve bugüne doğrudan geçiş. Takvimde yapılan değişiklikler ana ekrana yansır.
 - Yeni paneller açık/koyu temada, küçük ekranlarda ve İngilizce/Türkçe profillerde kullanılabilir. Hızlı erişim ve analiz aralığı Android'e özel yerel tercihlerdir.
+
+### 1.4.0 mobil arayüz düzenlemesi
+- Odaklanma veya duraklatılmış seans yoksa mini sayaç diğer çalışma alanlarında görünmez.
+- Ana ekranda odak, hızlı erişim, bugünün planı, görev ve gerçek analiz ilk sırada. Ses, evren, ek rota ve eski istatistik kartları açılabilir bölümlerde durur; özgün kartlar ve ayarlar silinmez.
+- Altı sık kullanılan aracı menünün başında gösteren çalışma masası; var olan 58 çalışma alanına aramayla ulaş.
+- Görev, plan, kaynak, kart ve soru bankası için doğrudan mevcut formları açan kısayollar. Açık/koyu temada ortak başlık ve dokunma alanları.
+- Bulut odası, grup, arkadaş, hesap yedeği ve eşitleme bağlantısı olmayan kontroller Android’de gösterilmez; yerel çalışma alternatiflerine yönlendirilir. Yerel yedek dosyası korunur.
+- Android’e özgü cihaz ve bildirim ayarları. Web kurulum/izin/güncelleme düğmeleri yerine gerçek yerel işlemler.
 
 ### Android araçları ve Atlas okuma modu
 
@@ -36,7 +44,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.3.0 / versionCode 4. Debug APK kimliği artık `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 1.4.0 / versionCode 5. Debug APK kimliği artık `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 
@@ -101,3 +109,28 @@ Bu önizleme yerel-önceliklidir. Cloudflare Access/Worker hesabı, bulut AI, od
 - `.github/workflows/android.yml`: web kontrolleri, native testler, tarayıcı regresyonu, APK/AAB ve imza/zip kontrolü. GitHub Actions hesap kotası veya ödeme durumu nedeniyle runner tahsis edilemiyorsa Windows üzerinden yukarıdaki komutlar kullanılabilir.
 
 Yayın öncesi fiziksel cihaz ve imzalama adımları: [Yayın kontrol listesi](RELEASE_CHECKLIST.md).
+
+
+## Tüm ekranların görüntü denetimi
+
+Temiz ve ayrılmış bir test emülatörü kullan; kişisel çalışma verilerini içeren cihazda bu araçla ekran görüntüsü toplama. Android Studio Device Manager'da bir emülatör başlat, Preview APK'yı sürükleyip kur, uygulamayı aç. Node.js 24 ve Android SDK platform-tools gerekir.
+
+Windows PowerShell, depo kökünden:
+```powershell
+$env:BILVION_ADB = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$env:BILVION_EMULATOR = "emulator-5554" # yalnız bir emülatör varsa isteğe bağlı
+node mobile/scripts/capture-emulator.mjs ./BILVION_emulator_ekranlari
+Compress-Archive -Path ./BILVION_emulator_ekranlari/* -DestinationPath ./BILVION_emulator_ekranlari.zip
+```
+
+Araç gerçek emülatörün ekran tamponundan ADB screencap ile PNG alır; debug WebView üzerinden çalışma alanlarına sırayla gider. Her 58 ekran için iki tema, toplam 116 ana görünüm hedefler. Sistemde bağlı fiziksel telefon seçmez; veri silmez ve temayı/başlangıç sayfasını geri yüklemeye çalışır. Sistem bildirimleri ve widget gibi işletim sistemi yüzeyleri için ayrıca elle test gerekir.
+
+Paketlenmiş web arayüzünü cihaz dışında tekrarlanabilir biçimde incelemek için:
+```powershell
+cd mobile
+npm run prepare:web
+npx playwright-core install chromium
+$env:BILVION_AUDIT_FULL = "1"
+node scripts/audit-web.mjs ./audit-web
+```
+Bu ikinci yöntem gerçek emülatör değildir: Chromium üzerinde Android köprüleri taklit edilir. 58 çalışma alanı, iki tema, 320/360/412 piksel genişlikleri, tam sayfa (koyu) ve belirli geçici yüzeyler ölçülür.

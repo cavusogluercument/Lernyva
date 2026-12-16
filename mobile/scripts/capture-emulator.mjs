@@ -1,0 +1,84 @@
+// Capture REAL Android emulator display via ADB. No emulator launch/install/data clearing.
+// Use a dedicated, clean emulator with a debuggable preview APK installed.
+import {spawnSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const adb=process.env.BILVION_ADB||'adb';
+const out=resolve(process.argv[2]||'audit-emulator');
+const packageName='com.bilvion.focus.preview';
+function run(args,binary=false){
+ const r=spawnSync(adb,args,{encoding:binary?undefined:'utf8',maxBuffer:32*1024*1024,windowsHide:true,timeout:30000});
+ if(r.error||r.status!==0)throw Error('ADB '+args[0]+': '+(r.error?.message||String(r.stderr).trim()));
+ return binary?r.stdout:r.stdout.trim();
+}
+const list=run(['devices','-l']).split(/\r?\n/).map(l=>l.trim().split(/\s+/)).filter(a=>/^emulator-\d+$/.test(a[0])&&a[1]==='device').map(a=>a[0]);
+const selected=process.env.BILVION_EMULATOR|| (list.length===1?list[0]:null);
+if(!selected||!list.includes(selected))throw Error('Start exactly one Android Studio emulator (or set BILVION_EMULATOR to its emulator-#### serial). No physical device is selected.');
+const device=(...args)=>run(['-s',selected,...args]);
+let port,ws,initial,id=0;const pending=new Map(),captures=[],errors=[];
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function evaluate(expression){
+ const commandId=++id;
+ const result=await new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{pending.delete(commandId);reject(Error('WebView DevTools timeout'));},15000);
+  pending.set(commandId,{resolve,reject,timeout});ws.send(JSON.stringify({id:commandId,method:'Runtime.evaluate',params:{expression,returnByValue:true,awaitPromise:true}}));
+ });
+ if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text||'WebView evaluation failed');
+ return result.result?.value;
+}
+try{
+ await mkdir(out,{recursive:true});
+ if(!device('shell','pm','path',packageName).includes('package:'))throw Error('Install BILVION Focus Preview APK in the emulator before starting the audit.');
+ device('shell','am','start','-n',packageName+'/com.bilvion.focus.MainActivity');
+ let target;
+ // Modern Android may restrict /proc/net/unix. Forward based on the process
+ // ID, then probe the actual HTTP endpoint rather than reading socket tables.
+ for(let n=0;n<30&&!target;n++){
+  try{
+   const pid=device('shell','pidof',packageName).split(/\s+/)[0];
+   if(!/^\d+$/.test(pid))throw Error('App process not ready');
+   if(!port)port=device('forward','tcp:0','localabstract:webview_devtools_remote_'+pid);
+   const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1500)});
+   if(!response.ok)throw Error('Debug endpoint not ready');
+   const candidates=await response.json();
+   target=candidates.find(x=>x.type==='page'&&x.webSocketDebuggerUrl);
+  }catch{}
+  if(!target&&port){try{device('forward','--remove','tcp:'+port);}catch{}port=undefined;}
+  if(!target)await delay(1000);
+ }
+ if(!target)throw Error('No debug WebView endpoint. Confirm the debuggable Preview APK is open in your emulator.');
+ const websocket=new URL(target.webSocketDebuggerUrl);websocket.hostname='127.0.0.1';websocket.port=port;
+ ws=new WebSocket(websocket);
+ await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('DevTools connect timeout')),10000);ws.addEventListener('open',()=>{clearTimeout(t);ok();},{once:true});ws.addEventListener('error',()=>{clearTimeout(t);no(Error('WebView DevTools connection failed'));},{once:true});});
+ ws.addEventListener('message',event=>{
+  const msg=JSON.parse(event.data.toString());const p=pending.get(msg.id);
+  if(p){clearTimeout(p.timeout);pending.delete(msg.id);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}
+ });
+ for(let n=0;n<20;n++){if(await evaluate("Boolean(document.querySelector('.android-actions') && typeof navigate==='function')"))break;await delay(500);}
+ initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id}))})");
+ if(!initial.views?.length||!initial.view)throw Error('BILVION workspace not ready');
+ const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
+ for(const theme of ['dark','light']){
+  await mkdir(resolve(out,theme),{recursive:true});
+  await evaluate(`if(document.body.classList.contains('light')!==${theme==='light'})document.getElementById('themeBtn').click(); true`);
+  for(const v of initial.views){
+   try{
+    await evaluate(`navigate(${JSON.stringify(v.id)});window.scrollTo(0,0);true`);await delay(450);
+    const active=await evaluate("document.querySelector('.view.active')?.id");
+    if(active!==v.id)throw Error('Unexpected active screen '+active);
+    const png=run(['-s',selected,'exec-out','screencap','-p'],true);
+    if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+    const name=v.id.replace(/[^a-zA-Z0-9_-]/g,'_')+'.png';await writeFile(resolve(out,theme,name),png);
+    const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
+    captures.push({...v,theme,file:theme+'/'+name,...metrics});
+    console.log(theme+' '+v.id+' OK');
+   }catch(e){errors.push({view:v.id,theme,error:e.message});console.error(theme+' '+v.id+' ERROR '+e.message);}
+  }
+ }
+ await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected:initial.views.length*2,captures,errors},null,2));
+ console.log('Captured '+captures.length+'/'+(initial.views.length*2)+' native emulator screenshots in '+out);
+ if(errors.length)process.exitCode=1;
+}finally{
+ if(ws?.readyState===WebSocket.OPEN&&initial){try{await evaluate(`navigate(${JSON.stringify(initial.view)});if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
+ ws?.close();if(port)try{device('forward','--remove','tcp:'+port);}catch{}
+}

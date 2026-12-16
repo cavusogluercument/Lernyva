@@ -63,7 +63,7 @@ try {
   const timer=await page.locator('#start').boundingBox();
   assert.ok(timer && timer.y+timer.height<915-65,'Start must be in first phone viewport');
   const firstQuick=await page.locator('.android-action').first().boundingBox();
-  assert.ok(firstQuick && firstQuick.y<915-70,'Quick actions must begin on first viewport');
+  assert.ok(firstQuick && firstQuick.y+firstQuick.height<915-65,'Quick actions must fit on first viewport');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),412);
   assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);
   assert.deepEqual(await page.evaluate(()=>BilvionAndroid.checkAssets()),[]);
@@ -79,6 +79,49 @@ try {
   await page.reload({waitUntil:'load'});
   await page.locator('.android-actions').waitFor();
   assert.match(await page.locator('#homeTasks').innerText(),/Android çalışma görevi/);
+
+  // Android 1.4: idle timer does not occupy every workspace; paused/running timers do.
+  await page.evaluate(()=>{setMode('focus');navigate('library')});
+  assert.equal(await page.locator('#miniFocus15').isVisible(),false);
+  assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('has-mini15')),false);
+  await page.evaluate(()=>startTimer());
+  await page.waitForFunction(()=>document.getElementById('miniFocus15').classList.contains('show15'));
+  assert.equal(await page.locator('#miniFocus15').isVisible(),true);
+  await page.locator('#miniPlay15').click();
+  assert.equal(await page.locator('#miniFocus15').isVisible(),true,'paused session must retain its controls');
+  await page.evaluate(()=>setMode('focus'));
+  assert.equal(await page.locator('#miniFocus15').isVisible(),false);
+  // Direct action jumps to genuine underlying form.
+  await page.locator('[data-android-page-action="library"]').click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'libTitle');
+  await page.evaluate(()=>navigate('rooms'));
+  assert.equal(await page.locator('[data-android-notice="rooms"]').isVisible(),true);
+  assert.equal(await page.locator('#createRoom').isVisible(),false);
+  await page.locator('[data-android-notice="rooms"]').getByRole('button',{name:'Çalışma stüdyosu'}).click();
+  assert.equal(await active(),'studio');
+  await page.evaluate(()=>navigate('backup'));
+  assert.equal(await page.locator('#backupDownload').isVisible(),true);
+  assert.equal(await page.locator('#backupUpload').isVisible(),false);
+  await page.evaluate(()=>navigate('install'));
+  assert.match(await page.locator('[data-android-notice="install"]').innerText(),/Android kurulu/);
+  await page.evaluate(()=>navigate('alerts'));
+  await page.locator('#androidOpenNotificationSettings').click();
+  assert.equal(await page.locator('#settings').evaluate(e=>e.classList.contains('show')),true);
+  await page.locator('#closeSettings').click();
+  await page.evaluate(()=>navigate('home'));
+  assert.equal(await page.locator('#androidWorkspaceMore').evaluate(e=>e.open),false);
+  await page.locator('#androidWorkspaceMore summary').click();
+  assert.equal(await page.locator('#androidWorkspaceMore').evaluate(e=>e.open),true);
+  await page.locator('#androidWorkspaceMore summary').click();
+  assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),false);
+  await page.locator('#androidExtraTools summary').click();
+  assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),true);
+  await page.locator('#androidExtraTools summary').click();
+  await page.locator('#dockMore27').click();
+  assert.equal(await page.locator('#androidMenuLaunchpad').isVisible(),true);
+  await page.locator('[data-android-launch="tasks"]').click();
+  assert.equal(await active(),'tasks');
+  await page.evaluate(()=>navigate('home'));
 
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
