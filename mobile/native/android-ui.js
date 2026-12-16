@@ -164,19 +164,29 @@
   };
   search.oninput = navApply15;
 
+  const parentView=Object.freeze({
+    tasks:'planner',voyager:'planner',atlas:'library',booklet:'library',notebook:'library',notes:'library',documentStudio:'library',documents:'library',mindmap:'library',bookletLab:'library',bookletStudy:'library',
+    cards:'synapse',review:'synapse',mistakes:'synapse',stats:'home',reports:'home',
+    dashboardSettings:'profile',backup:'profile',portable:'backup',alerts:'profile',systemHealth:'profile'
+  });
+  const dockOwner=id=>{const resolved=parentView[id]||id;return parentView[resolved]||resolved;};
+  let lastView=document.querySelector('.view.active')?.id||'home';
+  let enteredFrom=null;
   const syncShell = () => {
     const active = document.querySelector('.view.active')?.id || 'home';
+    if(lastView!==active){enteredFrom=lastView;lastView=active;}
     document.body.dataset.androidView = active;
+    const selectedOwner=dockOwner(active);
     const opened = sidebar.classList.contains('open');
     more.setAttribute('aria-expanded', String(opened));
     if (!opened && search.value) {
       search.value = '';
       navApply15();
     }
-    more.classList.toggle('android-secondary-active', !dockButtons.some(b=>b.dataset.dock27===active));
+    more.classList.toggle('android-secondary-active', !dockButtons.some(b=>b.dataset.dock27===selectedOwner));
     // aria-current is also updated by existing navigation during later transitions.
     for (const button of dockButtons) {
-      const selected = button.dataset.dock27 === active;
+      const selected = button.dataset.dock27 === selectedOwner;
       button.classList.toggle('active', selected);
       if (selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
@@ -211,7 +221,13 @@
         document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
         return;
       }
-      if (document.body.dataset.androidView !== 'home') { navigate('home'); return; }
+      if (document.body.dataset.androidView !== 'home') {
+        const view=document.body.dataset.androidView;
+        // Direct shortcut from Today returns to Today. A contextual child
+        // otherwise returns to its owning parent, never to a stale page.
+        const destination=enteredFrom==='home'?'home':parentView[view]||'home';
+        navigate(destination);return;
+      }
       persist();
       Promise.resolve(app.minimizeApp()).catch(console.error);
     })).catch(console.error);

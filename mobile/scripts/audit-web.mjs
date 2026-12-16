@@ -44,7 +44,10 @@ try{
   await show(v.id);
   if(v.tabIndex!==undefined){await page.locator('#'+v.id+' [data-workspace-tab="'+v.tabIndex+'"]').click();await page.evaluate(()=>window.scrollTo(0,0));}
  };
- const menuStates=['default','learning','advanced','search'];
+ const flatMenu=await page.locator('#androidMenuFlat').count()===1;
+ const menuStates=flatMenu?['default']:['default','learning','advanced','search'];
+ const detailStates=flatMenu?['androidProfileDetails','androidPrivacyDetails']:[];
+ const detailCaptures=[];
  const setMenu=async state=>{
    await page.evaluate(state=>{
      const drawer=document.getElementById('sidebar'),field=document.getElementById('navSearch6');
@@ -65,13 +68,13 @@ try{
    const controls=[...d.querySelectorAll('button,input')].filter(visible);
    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,drawerWidth:d.clientWidth,drawerScrollWidth:d.scrollWidth,
      drawerHeight:d.clientHeight,drawerScrollHeight:d.scrollHeight,
-     visibleDestinations:d.querySelectorAll('.nav-group15 button[data-view]:not(.nav-filtered6)').length,
-     shownDestinations:[...d.querySelectorAll('.nav-group15 button[data-view]')].filter(visible).length,
+     visibleDestinations:d.querySelector('#androidMenuFlat')?d.querySelectorAll('#androidMenuFlat [data-android-launch]').length:d.querySelectorAll('.nav-group15 button[data-view]:not(.nav-filtered6)').length,
+     shownDestinations:[...d.querySelectorAll(d.querySelector('#androidMenuFlat')?'#androidMenuFlat [data-android-launch]':'.nav-group15 button[data-view]')].filter(visible).length,
      smallTargets:controls.filter(e=>e.getBoundingClientRect().height<44).length,
      offscreenRight:controls.filter(e=>e.getBoundingClientRect().right>r.right+2).length};
  });
  const closeMenu=()=>page.evaluate(()=>{if(document.getElementById('sidebar').classList.contains('open'))document.getElementById('navShade17').click()});
- const newMenu=await page.locator('.android-menu-group-card').count()===5;
+ const newMenu=flatMenu||await page.locator('.android-menu-group-card').count()===5;
  const full=process.env.BILVION_AUDIT_FULL==='1';
  if(full)await mkdir(resolve(out,'full-dark'),{recursive:true});
  const menuOnly=process.env.BILVION_MENU_ONLY==='1';
@@ -82,6 +85,14 @@ try{
   if(newMenu){
    for(const state of menuStates){await setMenu(state);const file=theme+'/menu-'+state+'.png';await page.screenshot({path:resolve(out,file),animations:'disabled'});menuCaptures.push({theme,state,file,...await measureMenu()});}
    await closeMenu();
+  }
+  if(!menuOnly)for(const state of detailStates){
+   await show('profile');
+   await page.evaluate(state=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=d.id===state;document.getElementById(state).scrollIntoView({block:'start',behavior:'instant'})},state);
+   const file=theme+'/profile-'+(state==='androidProfileDetails'?'language':'privacy')+'.png';
+   await page.screenshot({path:resolve(out,file),animations:'disabled'});
+   detailCaptures.push({theme,state,file,...await measure()});
+   await page.evaluate(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=false});
   }
   console.log(theme+' '+(menuOnly?0:targets.length)+' viewport screenshots + '+(newMenu?menuStates.length:0)+' drawer screenshots');
  }
@@ -104,7 +115,7 @@ try{
   if(newMenu){for(const state of menuStates){await setMenu(state);menuChecks.push({state,...await measureMenu()});}await closeMenu();}
   console.log(width+'px '+(menuOnly?0:targets.length)+' layout measurements');
  }
- await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',views,errors,results,menuCaptures,menuChecks},null,2));
- console.log('views='+views.length+' screenshots='+((menuOnly?0:targets.length)*(full?3:2)+(full?3:0)+menuCaptures.length)+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
- if(views.length!==58||errors.length||results.some(r=>r.documentWidth>r.viewport+1)||[...menuCaptures,...menuChecks].some(r=>r.drawerScrollWidth>r.drawerWidth+1||r.smallTargets||r.offscreenRight||r.documentWidth>r.viewport+1))process.exitCode=1;
+ await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',views,errors,results,menuCaptures,menuChecks,detailCaptures},null,2));
+ console.log('views='+views.length+' screenshots='+((menuOnly?0:targets.length)*(full?3:2)+(full?3:0)+menuCaptures.length+detailCaptures.length)+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
+ if(views.length!==58||errors.length||[...results,...detailCaptures].some(r=>r.documentWidth>r.viewport+1||r.smallTargets)||[...menuCaptures,...menuChecks].some(r=>r.drawerScrollWidth>r.drawerWidth+1||r.smallTargets||r.offscreenRight||r.documentWidth>r.viewport+1))process.exitCode=1;
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

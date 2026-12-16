@@ -55,9 +55,10 @@ try{
   if(p){clearTimeout(p.timeout);pending.delete(msg.id);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}
  });
  for(let n=0;n<20;n++){if(await evaluate("Boolean(document.querySelector('.android-actions') && typeof navigate==='function')"))break;await delay(500);}
- initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
+ initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),flatMenu:!!document.getElementById('androidMenuFlat'),settingsDetails:[...document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails')].map(n=>({id:n.id,open:n.open})),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
  if(!initial.views?.length||!initial.view)throw Error('BILVION workspace not ready');
- const menuStates=initial.newMenu?['default','learning','advanced','search']:[];
+ const menuStates=initial.flatMenu?['default']:initial.newMenu?['default','learning','advanced','search']:[];
+ const detailStates=initial.flatMenu?['androidProfileDetails','androidPrivacyDetails']:[];
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});
@@ -67,7 +68,7 @@ try{
    for(const tab of targets){
     const name=v.id+(tab&&tab.index!=='0'?'-tab-'+tab.index:'');
     try{
-     await evaluate(`navigate(${JSON.stringify(v.id)});true`);
+     await evaluate(`navigate(${JSON.stringify(v.id)});if(${v.id==='profile'})for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=false;true`);
      if(tab)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+tab.index+'"]')}).click();true`);
      await evaluate('window.scrollTo(0,0);true');await delay(450);
      const active=await evaluate("document.querySelector('.view.active')?.id");
@@ -99,12 +100,27 @@ try{
    }catch(e){errors.push({view:'menu',tab:state,theme,error:e.message});console.error(theme+' '+name+' ERROR '+e.message);}
   }
   await evaluate("if(document.getElementById('sidebar').classList.contains('open'))document.getElementById('navShade17').click();true");
+  for(const state of detailStates){
+   const file='profile-'+(state==='androidProfileDetails'?'language':'privacy')+'.png';
+   try{
+    await evaluate(`navigate('profile');for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=d.id===${JSON.stringify(state)};document.getElementById(${JSON.stringify(state)}).scrollIntoView({block:'start',behavior:'instant'});true`);
+    await delay(450);
+    const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
+    const png=run(['-s',selected,'exec-out','screencap','-p'],true);
+    if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+    await writeFile(resolve(out,theme,file),png);
+    captures.push({id:'profile',title:'Settings detail',tab:state,theme,file:theme+'/'+file,...metrics});
+    console.log(theme+' '+file+' OK');
+   }catch(e){errors.push({view:'profile',tab:state,theme,error:e.message});}
+  }
+  await evaluate("for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=false;true");
+
  }
- const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2;
+ const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;
  await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
  console.log('Captured '+captures.length+'/'+expected+' native emulator screenshots in '+out);
  if(errors.length)process.exitCode=1;
 }finally{
- if(ws?.readyState===WebSocket.OPEN&&initial){try{for(const v of initial.views){if(v.selected!==undefined)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+v.selected+'"]')})?.click();true`);}await evaluate(`navigate(${JSON.stringify(initial.view)});if(${initial.drawer}&&!document.getElementById('sidebar').classList.contains('open'))document.getElementById('menuBtn').click();if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
+ if(ws?.readyState===WebSocket.OPEN&&initial){try{await evaluate(`for(const d of ${JSON.stringify(initial.settingsDetails||[])}){const n=document.getElementById(d.id);if(n)n.open=d.open;}true`);for(const v of initial.views){if(v.selected!==undefined)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+v.selected+'"]')})?.click();true`);}await evaluate(`navigate(${JSON.stringify(initial.view)});if(${initial.drawer}&&!document.getElementById('sidebar').classList.contains('open'))document.getElementById('menuBtn').click();if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
  ws?.close();if(port)try{device('forward','--remove','tcp:'+port);}catch{}
 }

@@ -143,6 +143,8 @@ try {
   assert.equal(await page.locator('#androidClassicStats').isVisible(),false);
   assert.equal(await page.locator('#androidFirstSteps').isVisible(),false,'Existing task records suppress onboarding');
   await page.evaluate(()=>navigate('profile'));
+  assert.equal(await page.locator('#androidPrivacy').isVisible(),false);
+  await page.locator('#androidPrivacyDetails summary').click();
   assert.equal(await page.locator('#androidPrivacy').isVisible(),true);
   assert.equal(await page.locator('#profile [data-go="social"]').isVisible(),false);
   await page.locator('#androidPrivacy').getByRole('button',{name:'Yedekle / geri yükle'}).click();
@@ -153,25 +155,63 @@ try {
   assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),true);
   await page.locator('#androidExtraTools summary').click();
   await page.locator('#dockMore27').click();
-  assert.equal(await page.locator('#androidMenuLaunchpad').isVisible(),true);
-  assert.equal(await page.locator('#sidebar .android-menu-group-card').count(),5);
-  assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'Menu opens compact');
-  assert.equal(await page.locator('#sidebar .android-menu-tile').count(),6);
-  const retired=['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','coach','manage','exams'];
-  for(const id of retired)assert.equal(await page.locator('#sidebar [data-view="'+id+'"]').isVisible(),false,id+' removed from menu');
-  assert.equal(await page.evaluate(ids=>localRecords13().some(r=>r.type==='view'&&ids.includes(r.id)),retired),false,'Retired pages absent in global search');
-  await page.locator('#sidebar [data-group15="learning"]').click();
-  assert.equal(await page.locator('#nav15-learning button[data-view]:visible').count(),6);
-  assert.equal(await page.locator('#nav15-learning [data-view="bookletLab"]').isVisible(),false);
-  await page.locator('#sidebar [data-group15="advanced"]').click();
-  assert.equal(await page.locator('#nav15-learning').isVisible(),false);
-  assert.equal(await page.locator('#sidebar [data-view="ultra"]').isVisible(),false);
-  assert.equal(await page.locator('#nav15-advanced button[data-view]:visible').count(),6);
-  assert.equal(await page.locator('#sidebar [data-view="momentum"]').isVisible(),false);
-  await page.locator('#sidebar [data-group15="advanced"]').click();
-  assert.equal(await page.locator('#nav15-advanced').isVisible(),false);
-  await page.locator('[data-android-launch="tasks"]').click();
+  assert.equal(await page.locator('#androidMenuFlat').isVisible(),true);
+  assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['tasks','simulator','vivaVoice','profile']);
+  assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'All legacy catalog entries hidden');
+  assert.equal(await page.locator('#navSearch6').isVisible(),false,'One global search only');
+  const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup'];
+  assert.deepEqual(await page.evaluate(()=>localRecords13().filter(r=>r.type==='view').map(r=>r.id).sort()),pageIds.sort());
+  for(const id of ['simulator','vivaVoice']){
+    await page.locator('#androidMenuFlat [data-android-launch="'+id+'"]').click();
+    assert.equal(await active(),id);
+    await page.evaluate(()=>navigate('home'));
+    await page.locator('#dockMore27').click();
+  }
+  await page.locator('#androidMenuFlat [data-android-launch="tasks"]').click();
   assert.equal(await active(),'tasks');
+  await page.waitForFunction(()=>document.querySelector('[data-dock27="planner"]').getAttribute('aria-current')==='page');
+  await page.evaluate(()=>navigate('planner'));
+  await page.locator('#androidPlanTools').getByRole('button',{name:'Hedef ve müfredat'}).click();
+  assert.equal(await active(),'voyager');
+  await page.evaluate(()=>androidCallbacks.backButton());
+  assert.equal(await active(),'planner');
+  await page.locator('[data-dock27="library"]').click();
+  assert.equal(await page.locator('#androidResourceTools').isVisible(),true);
+  for(const id of ['atlas','booklet','notebook']){
+    await page.locator('#androidResourceTools [data-context-go="'+id+'"]').click();
+    assert.equal(await active(),id);
+    await page.waitForFunction(()=>document.querySelector('[data-dock27="library"]').getAttribute('aria-current')==='page');
+    await page.evaluate(()=>androidCallbacks.backButton());
+    assert.equal(await active(),'library');
+  }
+  await page.locator('[data-dock27="synapse"]').click();
+  assert.equal(await page.locator('#androidReviewTools').isVisible(),true);
+  await page.locator('#androidReviewTools [data-context-go="mistakes"]').click();
+  assert.equal(await active(),'mistakes');
+  await page.evaluate(()=>androidCallbacks.backButton());
+  assert.equal(await active(),'synapse');
+  await page.locator('#dockMore27').click();
+  await page.locator('#androidMenuFlat [data-android-launch="profile"]').click();
+  assert.equal(await active(),'profile');
+  await page.locator('#androidProfileDetails summary').click();
+  await page.locator('#personalName').fill('BILVION QA');
+  await page.locator('#profileLanguage').selectOption('en');
+  await page.locator('#personalProfileForm button').click();
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  assert.equal(await page.locator('#profileDisplayName').innerText(),'BILVION QA');
+  await page.locator('#profileLanguage').selectOption('tr');
+  await page.locator('#personalName').fill('');
+  await page.locator('#personalProfileForm button').click();
+  assert.equal(await page.locator('html').getAttribute('lang'),'tr');
+  await page.locator('#androidProfileDetails summary').click();
+  await page.locator('#androidSettingsList [data-android-launch="alerts"]').click();
+  assert.equal(await page.locator('#settings').evaluate(e=>e.classList.contains('show')),true);
+  await page.locator('#closeSettings').click();
+  await page.locator('#androidSettingsList [data-android-launch="dashboardSettings"]').click();
+  assert.equal(await active(),'dashboardSettings');
+  assert.equal(await page.locator('.android-theme-button').isVisible(),true);
+  await page.evaluate(()=>androidCallbacks.backButton());
+  assert.equal(await active(),'profile');
   await page.evaluate(()=>navigate('home'));
 
   // Native emulator audit: theme bridge and all segmented workspace panels.
@@ -199,7 +239,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/1\.8\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/1\.9\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -259,7 +299,7 @@ try {
     assert.equal(await active(),view);
     assert.equal(await page.locator(`[data-dock27="${view}"]`).getAttribute('aria-current'),'page');
   }
-  for (const view of ['documentStudio','vivaVoice','simulator','notes']) {
+  for (const view of ['tasks','atlas','simulator','notebook']) {
     await page.locator(`.android-action[data-go="${view}"]`).click();
     assert.equal(await active(),view);
     await page.evaluate(()=>globalThis.androidCallbacks.backButton());
@@ -272,16 +312,16 @@ try {
   if(process.env.BILVION_SCREENSHOT_DIR)await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-shortcuts.png')});
   await page.locator('#androidShortcut0').selectOption('planner');
   await page.locator('#androidShortcut1').selectOption('planner');
-  assert.equal(await page.locator('#androidShortcut0').inputValue(),'vivaVoice');
+  assert.equal(await page.locator('#androidShortcut0').inputValue(),'atlas');
   await page.locator('#androidShortcutDone').click();
   assert.equal(await active(),'home');
-  assert.deepEqual(await page.locator('.android-action').evaluateAll(items=>items.map(b=>b.dataset.go)),['vivaVoice','planner','simulator','notes']);
+  assert.deepEqual(await page.locator('.android-action').evaluateAll(items=>items.map(b=>b.dataset.go)),['atlas','planner','simulator','notebook']);
   await page.reload({waitUntil:'load'});
-  assert.deepEqual(await page.locator('.android-action').evaluateAll(items=>items.map(b=>b.dataset.go)),['vivaVoice','planner','simulator','notes']);
+  assert.deepEqual(await page.locator('.android-action').evaluateAll(items=>items.map(b=>b.dataset.go)),['atlas','planner','simulator','notebook']);
   await page.locator('#androidCustomizeShortcuts').click();
   await page.locator('#androidResetShortcuts').click();
   await page.locator('#androidShortcutDone').click();
-  assert.equal(await page.locator('.android-action').first().getAttribute('data-go'),'documentStudio');
+  assert.equal(await page.locator('.android-action').first().getAttribute('data-go'),'tasks');
   await page.evaluate(()=>{
     const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
     data.sessions=[{id:'one',day:day(),date:new Date().toISOString(),minutes:25,task:'Pediatri'},
@@ -435,24 +475,19 @@ try {
   assert.equal(await page.locator('#voyagerPlanForm22').isVisible(),true);
   await page.evaluate(()=>navigate('home'));
 
-  // Search understands common terms and Turkish spelling without accents.
+  // Only one global search; canonical pages and existing records still work.
   await page.locator('#dockMore27').click();
-  await page.locator('#navSearch6').fill('pomodoro');
-  assert.match(await page.locator('.android-search-result').innerText(),/çalışma alanı bulundu/);
-  assert.equal(await page.locator('#sidebar [data-view="home"]').isVisible(),true);
-  await page.locator('#navSearch6').fill('sinav');
-  assert.equal(await page.locator('#sidebar [data-view="simulator"]').isVisible(),true);
-  await page.locator('#navSearch6').fill('kitapcik stüdyosu');
-  assert.equal(await page.locator('#sidebar [data-view="bookletLab"]').isVisible(),true,'Contextual tool remains searchable');
-  await page.locator('#navSearch6').fill('üyelik planları');
-  assert.match(await page.locator('.android-search-result').innerText(),/Sonuç bulunamadı/);
-  await page.locator('#navSearch6').fill('zxq-no-such-view');
-  assert.match(await page.locator('.android-search-result').innerText(),/Sonuç bulunamadı/);
+  assert.equal(await page.locator('#androidMenuFlat [data-android-launch]').count(),4);
   await page.evaluate(()=>globalThis.androidCallbacks.backButton());
   assert.equal(await page.locator('#sidebar').evaluate(e=>e.classList.contains('open')),false);
-  await page.waitForFunction(()=>document.getElementById('navSearch6').value==='');
   await page.locator('#globalSearch13').click();
   assert.equal(await page.locator('#searchModal13').evaluate(e=>e.classList.contains('open')),true);
+  await page.locator('#searchInput13').fill('pomodoro');
+  await page.waitForFunction(()=>document.getElementById('searchResults13').textContent.includes('Bugün'));
+  await page.locator('#searchInput13').fill('sinav');
+  await page.waitForFunction(()=>document.getElementById('searchResults13').textContent.includes('Denemeler'));
+  await page.locator('#searchInput13').fill('üyelik planları');
+  await page.waitForFunction(()=>document.getElementById('searchResults13').textContent.includes('Eşleşen kayıt yok'));
   await page.evaluate(()=>globalThis.androidCallbacks.backButton());
   assert.equal(await page.locator('#searchModal13').evaluate(e=>e.classList.contains('open')),false);
   await page.evaluate(()=>globalThis.androidCallbacks.backButton());
@@ -465,8 +500,10 @@ try {
   }
   await page.setViewportSize({width:412,height:915});
   await page.locator('#dockMore27').click();
+  await page.locator('#androidMenuFlat [data-android-launch="profile"]').click();
+  await page.locator('#androidSettingsList [data-android-launch="dashboardSettings"]').click();
   await page.locator('.android-theme-button').click();
-  await page.evaluate(()=>globalThis.androidCallbacks.backButton());
+  await page.evaluate(()=>navigate('home'));
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('light')));
   assert.equal(apiRequests,0,'Cloud calls must not transmit in the local-only Android build');
   assert.deepEqual(errors,[],'Browser JavaScript errors');

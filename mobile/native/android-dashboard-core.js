@@ -1,21 +1,21 @@
 'use strict';
 (() => {
   const shortcuts = Object.freeze([
-    ['documentStudio','PDF','PDF çalışma','PDF study','pdf'],
+    ['tasks','✓','Görevler','Tasks','exam'],
+    ['atlas','PDF','PDF okuyucu','PDF reader','pdf'],
+    ['simulator','◎','Deneme çöz','Practice exam','exam'],
+    ['notebook','≡','Notlarım','My notes','notes'],
     ['vivaVoice','◉','Sözlü prova','Oral practice','voice'],
-    ['simulator','✓','Deneme çöz','Practice exam','exam'],
-    ['notes','≡','Notlarım','My notes','notes'],
     ['planner','▦','Çalışma planı','Study plan','notes'],
     ['library','▤','Kaynaklar','Resources','pdf'],
     ['synapse','↻','Aralıklı tekrar','Spaced review','voice'],
     ['cards','▱','Kartlar','Flashcards','notes'],
-    ['tasks','✓','Görevler','Tasks','exam'],
-    ['insights','▥','İstatistikler','Insights','voice'],
-    ['atlas','▧','PDF okuyucu','PDF reader','pdf'],
-    ['notebook','≡','Defter','Notebook','notes']
+    ['stats','▥','Odak analizi','Focus analysis','voice'],
+    ['booklet','▤','Kitapçık','Booklet','pdf']
   ].map(Object.freeze));
   const allowed = new Set(shortcuts.map(s=>s[0]));
   const defaults = shortcuts.slice(0,4).map(s=>s[0]);
+  const migration=new Map([['documentStudio','atlas'],['notes','notebook'],['insights','stats']]);
   const dateKey = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   function dateFromKey(key) {
     if(typeof key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(key))return null;
@@ -28,7 +28,7 @@
     const next=new Date(date);next.setHours(12,0,0,0);next.setDate(next.getDate()+days);return next;
   }
   function prefs(input) {
-    const items=Array.isArray(input?.shortcuts)?input.shortcuts:[];
+    const items=Array.isArray(input?.shortcuts)?input.shortcuts.map(id=>migration.get(id)||id):[];
     const unique=[...new Set([...items,...defaults].filter(id=>allowed.has(id)))].slice(0,4);
     return {shortcuts:unique,period:input?.period===30?30:7};
   }

@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.8.0 önizlemesi
+## Android 1.9.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
@@ -20,16 +20,15 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - **Bugünün planı**: mevcut takvimdeki tamamlanan bloklar ve süreleri, sıradaki tamamlanmamış blok ve bugüne doğrudan geçiş. Takvimde yapılan değişiklikler ana ekrana yansır.
 - Yeni paneller açık/koyu temada, küçük ekranlarda ve İngilizce/Türkçe profillerde kullanılabilir. Hızlı erişim ve analiz aralığı Android'e özel yerel tercihlerdir.
 
-### 1.8.0 — yayın adayı: günlük çalışma ve yerel veri kontrolü
+### 1.9.0 — dört seçenekli menü ve bağlamsal çalışma akışı
 
-- Gerçek 1.7.0 Android API 37 denetimi: 166/166 çekim, 0 çekim hatası.
-- Beş kategorili menüde dört temel bölüm ve altı ek çalışma aracı bulunur. 18 bağlantısız, deneysel veya yinelenen sayfa menü ve genel sayfa aramasından çıkarıldı; 58 çalışma görünümü, kayıtlar ve eski veri formatları korunur.
-- Ana ekranda yinelenen katalog, oyunlaştırılmış evren, klasik özetler ve boş grafik kaldırıldı. Odak sayacı, hedef, görevler, plan, kısayollar ve gerçek analiz kalır; odak sesleri isteğe bağlı açılır.
-- Yeni veya boş çalışma alanına modal olmayan, kalıcı olarak kapatılabilir başlangıç adımları eklendi. Görev ve kaynak işlemleri gerçek formlara yönlendirir. Boş tekrar merkezi kart ve soru eklemeyi önerir; kayıt oluştuğunda gerçek tekrar merkezi açılır.
-- Profil ve gizlilik sayfasında yerel veri, mikrofon/bildirim kullanımı, yedekleme ve silme açıklamaları bulunur. Hesap/uzaktan AI erişimi bu sürümde sunulmaz.
-- Menü araması Türkçe karakter ve anahtar sözcüklere duyarlıdır. Genel kayıt araması da kullanıcı verilerini korur ve kaldırılmış sayfaları menü sonucu olarak göstermez. Yerel geri dönüş kopyaları yedek ekranından açılabilir.
-- Açık/koyu tema ve sabit kapatma başlığı, küçük Android ekranları için büyük dokunma alanları. Alt gezinme (Bugün, Plan, Kaynaklar, Tekrar, Menü) değişmez.
-- Çekim aracı 79 ana/alt bölüm × iki tema + 8 menü durumu (varsayılan/açılmış/arama) = 166 hedef görüntü alır.
+- Gerçek 1.8.0 Android API 37 denetimi: 166/166 çekim, 0 çekim hatası.
+- Menü artık dört doğrudan satır: Görevler, Denemeler, Sözlü prova, Ayarlar. Alt gezinmedeki Bugün, Plan, Kaynaklar, Tekrar yinelenmez. Açılır kategoriler, ikinci arama kutusu ve eski katalog kaldırıldı; 58 görünüm ve mevcut kayıtlar korunur.
+- Kaynaklar içinde PDF okuyucu, kitapçık ve notlar; Plan'da görev ve hedef; Tekrar'da kartlar ve yanlışlar; Bugün'de detaylı geçmiş. Android geri tuşu bağlamsal ana sayfaya döner.
+- Ayarlar görünüm/kısayollar, sayaç/bildirim, yedek ve aktarım satırları, açılır profil/dil ve gizlilik bölümlerini bir araya getirir.
+- Tek arama 15 sade sayfa hedefi ve gerçek kullanıcı kayıtlarını arar. Eski kısayolların kimlikleri taşınır; eski hızlı notlar silinmez.
+- Çekim aracı (79 ana/alt bölüm + 1 menü + 2 Ayarlar ayrıntısı) × iki tema = 164 hedef görüntü alır.
+- Diğer Android özellikleri ve yerel veri kontrolleri korunur. [Ürün denetimi](UI_AUDIT_1.9.md).
 
 ### 1.6.0 çalışma akışları
 
@@ -73,7 +72,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.8.0 / versionCode 9. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 1.9.0 / versionCode 10. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 

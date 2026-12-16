@@ -64,129 +64,75 @@
    const node=sectionNodes7[key];if(!node||node.tagName==='DETAILS')continue;
    const details=disclosure(id,tr,en,[]);node.before(details);details.querySelector('.android-workspace-content').append(node);sectionNodes7[key]=details;
  }
- // A task-oriented Android drawer. Preserve real navigation nodes (and their
- // bound handlers); remove disconnected destinations from discovery, not records.
+ // 1.9: one flat, four-entry menu. Bottom destinations are not duplicated.
+ // Keep hidden navigation nodes for the legacy record/search/navigation code;
+ // the user-facing catalog is explicitly allowlisted rather than another hierarchy.
  const sidebar=$id('sidebar'),search=$id('navSearch6');
- const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','coach','manage','exams']);
- const allNav=new Map([...sidebar.querySelectorAll('.nav-group15 [data-view]')].map(b=>[b.dataset.view,b]));
- const searchOnly=new Set(['home','planner','library','synapse','documents','bookletLab','bookletStudy','examJournal','libraryJournal','recovery','notes','insights','immersiveExam','portable','adaptiveExam']);
- const menuGroups=[
-   ['workspace','◷','Odak ve plan','Focus & planning','Görevler, hedefler, odak','Tasks, goals, focus',
-     ['tasks','voyager','immersiveLibrary','stats','home','planner','libraryJournal']],
-   ['learning','▤','Ders ve kaynaklar','Study & resources','PDF, kitapçık, notlar','PDF, booklets, notes',
-     ['atlas','booklet','documentStudio','notebook','cards','mindmap','library','documents','bookletLab','bookletStudy']],
-   ['exams','◎','Sınav ve tekrar','Exams & review','Deneme, sözlü, yanlışlar','Practice, oral, mistakes',
-     ['simulator','vivaVoice','mistakes','review','synapse','immersiveExam','examJournal','recovery']],
-   ['community','⚙︎','Ayarlar ve veriler','Settings & data','Profil, yedek, cihaz','Profile, backup, device',
-     ['profile','dashboardSettings','backup','alerts','systemHealth','portable']],
-   ['advanced','◇','Ek çalışma araçları','More study tools','Konu analizi, çalışma stüdyosu, rapor','Topic analysis, study studio, reports',
-     ['adaptive','mastery','viva','tutor','studio','reports','adaptiveExam','notes','insights']]
+ const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','coach','manage','exams','adaptive','adaptiveExam','mastery','tutor','studio','insights']);
+ const pageNames=[
+  ['home','Bugün','Today','pomodoro sayaç timer odak'],
+  ['planner','Plan','Plan','takvim haftalık program hedef'],
+  ['library','Kaynaklar','Resources','ders kitap dosya'],
+  ['synapse','Tekrar','Review','aralıklı öğrenme yanlış tekrar'],
+  ['tasks','Görevler','Tasks','yapılacak ödev görev'],
+  ['simulator','Denemeler','Practice exams','sınav test soru bankası'],
+  ['vivaVoice','Sözlü prova','Oral practice','ses mikrofon konuşma'],
+  ['profile','Ayarlar','Settings','profil gizlilik tema dil izin'],
+  ['atlas','PDF okuyucu','PDF reader','pdf okuma'],
+  ['booklet','Kitapçık','Booklet','kitapçık çalışma kağıdı'],
+  ['notebook','Ders notları','Study notes','not defter'],
+  ['cards','Hafıza kartları','Flashcards','kart ezber flashcard'],
+  ['mistakes','Yanlışlar','Mistakes','hata yanlış soru'],
+  ['stats','Odak analizi','Focus analysis','istatistik süre ilerleme'],
+  ['backup','Yedekleme','Backup','veri aktar geri yükle']
  ];
- const retired=el('div','android-retired-nav');retired.hidden=true;retired.setAttribute('aria-hidden','true');
- sidebar.append(retired);
- for(const id of retiredNav){const b=allNav.get(id);if(b)retired.append(b);}
- // Repurpose existing groups, introducing one closed advanced group. Old
- // per-group preferences remain stored but do not unexpectedly open this menu.
- const navParent=search.parentElement;
- const advButton=el('button','navtitle nav-toggle15');advButton.type='button';advButton.dataset.group15='advanced';
- advButton.setAttribute('aria-controls','nav15-advanced');
- const advNav=el('nav','nav nav-group15');advNav.id='nav15-advanced';
- navParent.append(advButton,advNav);groupButtons15.push(advButton);
- const groupCards=new Map();
- for(const [key,glyph,tr,en,subTr,subEn,ids] of menuGroups){
-   const header=groupButtons15.find(b=>b.dataset.group15===key),nav=$id('nav15-'+key);
-   const icon=el('span','android-menu-group-icon');icon.textContent=glyph;icon.setAttribute('aria-hidden','true');
-   const words=el('span','android-menu-group-text');
-   words.append(copy(el('strong'),tr,en),copy(el('small'),subTr,subEn));
-   const arrow=el('span','nav-chevron15');arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');
-   header.replaceChildren(icon,words,arrow);header.classList.add('android-menu-group');
-   const card=el('section','android-menu-group-card');card.dataset.androidMenuGroup=key;
-   header.before(card);card.append(header,nav);groupCards.set(key,card);
-   nav.setAttribute('aria-label',t(tr,en));
-   for(const id of ids){
-     const b=allNav.get(id);if(!b)continue;
-     b.dataset.androidKeywords=b.textContent.trim()+(id==='profile'?' gizlilik veri privacy data izin permission':'');
-     if(searchOnly.has(id))b.dataset.androidSearchOnly='true';
-     nav.append(b);
-   }
-   groupPrefs15[key]=false;
-   header.onclick=()=>{
-     const wasSearching=!!search.value.trim(),open=wasSearching||groupPrefs15[key]===false;
-     search.value='';
-     for(const [k] of menuGroups)groupPrefs15[k]=k===key&&open;
-     navApply15();
-     if(open)header.scrollIntoView({block:'nearest',behavior:'auto'});
-   };
+ const publicPages=new Map(pageNames.map(([id,tr,en,keywords])=>[id,{tr,en,keywords}]));
+ const allNav=new Map([...sidebar.querySelectorAll('.nav-group15 [data-view]')].map(b=>[b.dataset.view,b]));
+ for(const [id,tr,en] of pageNames){
+  const node=allNav.get(id)?.querySelector('span');if(node)copy(node,tr,en);
  }
- // Human names instead of lab/product jargon in primary paths.
- for(const [id,tr,en] of [
-   ['tasks','Görevlerim','My tasks'],['voyager','Hedef ve müfredat','Goals & curriculum'],
-   ['immersiveLibrary','Odak kütüphanesi','Focus library'],['stats','Odak analizi','Focus analysis'],
-   ['atlas','PDF okuyucu','PDF reader'],['booklet','Çalışma kitapçığı','Study booklet'],
-   ['documentStudio','PDF atölyesi','PDF workspace'],['notebook','Ders notlarım','Study notes'],
-   ['simulator','Deneme ve soru bankası','Practice & question bank'],['vivaVoice','Sesli sözlü prova','Oral practice'],
-   ['immersiveExam','Sınav salonu','Exam room'],['review','Kart tekrarı','Review cards'],
-   ['profile','Profil ve gizlilik','Profile & privacy'],['alerts','Bildirimler','Notifications'],['dashboardSettings','Ana ekran ve Android','Dashboard & Android'],['backup','Yerel yedek','Local backup'],
-   ['portable','Tam veri aktarımı','Full data transfer'],['systemHealth','Uygulama ve cihaz','App & device'],
-   ['home','Bugün','Today'],['planner','Haftalık plan','Weekly plan'],['library','Ders kütüphanesi','Library'],['synapse','Akıllı tekrar','Smart review']
- ]){
-   const node=allNav.get(id)?.querySelector('span');if(node)copy(node,tr,en);
+ const legacyNav=search.parentElement;legacyNav.classList.add('android-panel-hidden');legacyNav.setAttribute('aria-hidden','true');
+ search.value='';
+ const menu=el('nav','android-menu-flat');menu.id='androidMenuFlat';menu.setAttribute('aria-label',t('Menü','Menu'));
+ function destinationRow(id,symbol,tr,en,subTr,subEn,fn=go(id)){
+  const button=el('button','android-destination-row');button.type='button';button.dataset.androidLaunch=id;button.onclick=fn;
+  const icon=el('span','android-destination-icon');icon.textContent=symbol;icon.setAttribute('aria-hidden','true');
+  const words=el('span','android-destination-text');words.append(copy(el('strong'),tr,en),copy(el('small'),subTr,subEn));
+  const arrow=el('span','android-destination-arrow');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+  button.append(icon,words,arrow);return button;
  }
- const quickMenu=el('section','android-menu-launchpad');quickMenu.id='androidMenuLaunchpad';
- quickMenu.append(copy(el('h2'),'Hızlı erişim','Quick access'));
- const menuGrid=el('div','android-menu-grid');
- for(const [id,symbol,tr,en,color] of [
-   ['tasks','✓','Görevler','Tasks','mint'],['atlas','PDF','PDF oku','Read PDF','blue'],
-   ['booklet','▤','Kitapçık','Booklet','gold'],['simulator','◎','Deneme','Practice','violet'],
-   ['vivaVoice','◉','Sözlü prova','Oral practice','violet'],['notebook','≡','Ders notları','Study notes','blue']
- ]){
-   const b=el('button','android-menu-tile');b.type='button';b.dataset.androidLaunch=id;b.dataset.menuColor=color;b.onclick=go(id);
-   const icon=el('span','android-menu-symbol');icon.textContent=symbol;icon.setAttribute('aria-hidden','true');
-   b.append(icon,copy(el('span'),tr,en));menuGrid.append(b);
- }
- quickMenu.append(menuGrid);navParent.insertBefore(quickMenu,groupCards.get('workspace'));
+ for(const entry of [
+  ['tasks','✓','Görevler','Tasks','Yapılacaklar ve öncelikler','To-dos and priorities'],
+  ['simulator','◎','Denemeler','Practice exams','Soru bankası ve sonuçlar','Question bank and results'],
+  ['vivaVoice','◉','Sözlü prova','Oral practice','Sesli veya yazılı alıştırma','Voice or written practice'],
+  ['profile','⚙','Ayarlar','Settings','Görünüm, bildirimler ve veriler','Appearance, alerts and data']
+ ])menu.append(destinationRow(...entry));
+ const footer=sidebar.querySelector('.side-bottom');
+ sidebar.insertBefore(menu,footer);
  const brand=sidebar.querySelector('.brand'),close=el('button','android-menu-close');close.type='button';close.textContent='×';
- close.setAttribute('aria-label',t('Menüyü kapat','Close menu'));close.onclick=()=>$id('navShade17').click();
- brand.append(close);copy(brand.querySelector('small'),'Çalışma alanın','Your workspace');
- const footer=sidebar.querySelector('.side-bottom');footer.querySelector('.levelbox').classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 1.8.0','BILVION Focus · 1.8.0');
- copy($id('settingsSide'),'◷ Sayaç ayarları','◷ Timer settings');
- const nativeNavApply=navApply15;
+ close.setAttribute('aria-label',t('Menüyü kapat','Close menu'));close.onclick=()=>$id('navShade17').click();brand.append(close);
+ copy(brand.querySelector('small'),'Menü','Menu');
+ const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
+ footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
+ footer.querySelector('nav')?.classList.add('android-panel-hidden');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 1.9.0','BILVION Focus · 1.9.0');
  navApply15=function(){
-   nativeNavApply();
-   const querying=!!search.value.trim(),active=document.querySelector('.view.active')?.id;
-   quickMenu.hidden=querying;
-   footer.hidden=querying;
-   for(const [key,card] of groupCards){
-     const h=card.querySelector('[data-group15]');
-     card.hidden=h.classList.contains('nav-filtered6');
-     card.classList.toggle('android-menu-expanded',h.getAttribute('aria-expanded')==='true');
-   }
-   for(const b of menuGrid.children){
-     const selected=b.dataset.androidLaunch===active;
-     b.classList.toggle('android-menu-current',selected);
-     if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-   }
+  const active=document.querySelector('.view.active')?.id;
+  for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
  };
- search.oninput=navApply15;
- // Navigation within the app does not expand the drawer on the next opening.
+ search.oninput=()=>{search.value='';navApply15()};
  revealGroup15=function(){navApply15()};
- let drawerWasOpen=sidebar.classList.contains('open');
- new MutationObserver(()=>{
-   const opened=sidebar.classList.contains('open');
-   if(opened===drawerWasOpen)return;
-   drawerWasOpen=opened;
-   for(const [key] of menuGroups)groupPrefs15[key]=false;
-   if(!opened)search.value='';
-   sidebar.scrollTop=0;
-   navApply15();
- }).observe(sidebar,{attributes:true,attributeFilter:['class']});
- // The global record search still indexes user data; only retired menu pages
- // are excluded. Local destinations and contextual routes remain searchable.
+ new MutationObserver(()=>{if(sidebar.classList.contains('open')){sidebar.scrollTop=0;navApply15()}}).observe(sidebar,{attributes:true,attributeFilter:['class']});
+ // Search is centralized in the top search button. All real user records
+ // survive; only page hits are restricted to the canonical workspace list.
  const previousRecords=localRecords13;
- localRecords13=function(){return previousRecords().filter(r=>r.type!=='view'||!retiredNav.has(r.id))};
+ localRecords13=function(){
+  const records=previousRecords(),seen=new Set();
+  return records.filter(r=>{if(r.type!=='view')return true;if(!publicPages.has(r.id)||seen.has(r.id))return false;seen.add(r.id);return true})
+   .map(r=>{const page=r.type==='view'?publicPages.get(r.id):null;return page?{...r,title:t(page.tr,page.en),text:page.keywords}:r});
+ };
  for(const id of retiredNav)for(const b of document.querySelectorAll('[data-go="'+id+'"]'))b.classList.add('android-unavailable-content');
- const bannerA=document.querySelector('#home .v2hero'),bannerB=document.querySelector('#home .v6hero');
+  const bannerA=document.querySelector('#home .v2hero'),bannerB=document.querySelector('#home .v6hero');
  if(bannerA?.querySelector('h2')&&bannerA.querySelector('p')){copy(bannerA.querySelector('h2'),'Ders çalışma araçları','Study tools');copy(bannerA.querySelector('p'),'Çalışma planını oluştur ve belgelerinden sorular çıkar.','Create a study plan and turn documents into questions.');}
  if(bannerB?.querySelector('h2')&&bannerB.querySelector('p')){copy(bannerB.querySelector('h2'),'Kişisel çalışma programın','Your study plan');copy(bannerB.querySelector('p'),'Zayıf konularına göre haftalık program oluştur ve ilerlemeni izle.','Plan your study week around weaker subjects and track progress.');}
  navApply15();
@@ -223,7 +169,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.8.0 · Yerel çalışma alanı','Version 1.8.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.9.0 · Yerel çalışma alanı','Version 1.9.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -264,7 +210,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 1.8.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.8.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 1.9.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.9.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');
@@ -380,8 +326,11 @@
      priorShow(r);
      if(r&&lib.classList.contains('active'))libSelect(2,true);
    };
-   const readAction=action('Atlas okuma masası','Atlas reader',go('atlas'));
-   libCards[0].append(readAction);
+   const resourceTools=el('div','android-context-actions');resourceTools.id='androidResourceTools';
+   for(const [id,label,en] of [['atlas','PDF oku','Read PDF'],['booklet','Kitapçık','Booklet'],['notebook','Notlar','Notes']]){
+     const b=action(label,en,go(id));b.dataset.contextGo=id;resourceTools.append(b);
+   }
+   lib.querySelector('.android-study-switch').after(resourceTools);
  }
  // Atlas: opening a source takes the reader directly to the rendered page.
  const atlas=$id('atlas'),atlasSource=atlas.querySelector('.atlas-source18'),atlasLayout=atlas.querySelector('.atlas-layout18');
@@ -553,8 +502,8 @@
  profileGrid.querySelector('[data-go="career"]')?.classList.add('android-panel-hidden');
  const profileNote=profileGrid.querySelector('.notice');
  if(profileNote)copy(profileNote,'Profil oluşturmak zorunlu değil. Bilgilerin bu cihazda saklanır.','A profile is optional. Your details are stored on this device.');
- const profileTitle=profile.querySelector('.pagehead h1');copy(profileTitle,'Profil ve gizlilik','Profile & privacy');
- copy(profile.querySelector('.pagehead p'),'Kişisel tercihlerini ve çalışma verilerini kontrol et.','Control your preferences and study data.');
+ const profileTitle=profile.querySelector('.pagehead h1');copy(profileTitle,'Ayarlar','Settings');
+ copy(profile.querySelector('.pagehead p'),'Çalışma ortamını, bildirimlerini ve verilerini yönet.','Manage your study environment, notifications and data.');
  const languageLabel=$id('profileLanguage')?.previousElementSibling;
  if(languageLabel)copy(languageLabel,'Uygulama dili','App language');
  $id('personalName').placeholder=t('Adın (isteğe bağlı)','Your name (optional)');
@@ -572,9 +521,45 @@
  privacyActions.append(action('Yedekle / geri yükle','Backup / restore',go('backup'),'btn primary'),
    action('Bildirim ayarları','Notification settings',()=>showSettings()));
  privacy.append(privacyActions);profileGrid.after(privacy);
- const privacyJump=action('Veri ve gizlilik','Data & privacy',()=>privacy.scrollIntoView({block:'start',behavior:'auto'}),'btn android-page-action');
- const profileActionRow=el('div','android-page-actions');profileActionRow.append(privacyJump);profile.querySelector('.pagehead').after(profileActionRow);
- // Label controls whose symbols alone are not spoken meaningfully by TalkBack.
+ // Settings is the sole entry point for preferences; profile and data
+ // explanations are expanded on demand rather than a mandatory long form.
+ const settingsRows=el('div','android-settings-list');settingsRows.id='androidSettingsList';
+ const settingsEntries=[
+  ['dashboardSettings','◐','Görünüm ve kısayollar','Appearance & shortcuts','Tema, hızlı erişim ve widget','Theme, quick access and widget',go('dashboardSettings')],
+  ['alerts','◷','Sayaç ve bildirimler','Timer & notifications','Seans, mola ve cihaz izinleri','Sessions, breaks and permissions',()=>showSettings()],
+  ['backup','⇄','Yedekleme ve aktarım','Backup & transfer','Yerel kayıtları sakla veya geri al','Keep or restore local records',go('backup')]
+ ];
+ for(const row of settingsEntries)settingsRows.append(destinationRow(...row));
+ const profileDetails=disclosure('androidProfileDetails','Profil ve dil','Profile & language',[profileGrid]);
+ const privacyDetails=disclosure('androidPrivacyDetails','Gizlilik ve veri kontrolü','Privacy & data control',[privacy]);
+ profile.append(settingsRows,profileDetails,privacyDetails);
+ const prefsRoot=$id('dashboardSettings'),prefsHead=prefsRoot.querySelector('.pagehead');
+ copy(prefsHead.querySelector('h1'),'Görünüm ve kısayollar','Appearance & shortcuts');
+ if(themeControl){
+  const themeCard=el('section','card android-theme-card');
+  themeCard.append(copy(el('h2'),'Görünüm','Appearance'),themeControl);
+  prefsHead.after(themeCard);
+  function refreshThemeLabel(){copy(themeControl,document.body.classList.contains('light')?'Koyu temaya geç':'Açık temaya geç',document.body.classList.contains('light')?'Switch to dark theme':'Switch to light theme');}
+  themeControl.addEventListener('click',refreshThemeLabel);
+  new MutationObserver(refreshThemeLabel).observe(document.body,{attributes:true,attributeFilter:['class']});refreshThemeLabel();
+ }
+ const planTools=el('div','android-context-actions');planTools.id='androidPlanTools';
+ planTools.append(action('Görevler','Tasks',go('tasks')),action('Hedef ve müfredat','Goals & syllabus',go('voyager')));
+ $id('planner').querySelector('.android-page-actions').after(planTools);
+ const noteTools=el('div','android-context-actions');noteTools.id='androidNoteTools';
+ noteTools.append(action('Hızlı not defteri','Quick notepad',go('notes')),action('Zihin haritası','Mind map',go('mindmap')));
+ $id('notebook').querySelector('.pagehead').after(noteTools);
+ // Extra reader tools remain contextual, not an alternative PDF catalog.
+ const pdfTools=el('div','android-context-actions');pdfTools.id='androidPdfTools';
+ pdfTools.append(action('PDF çalışma araçları','PDF study tools',go('documentStudio')));
+ atlasSource.append(pdfTools);
+ const analysisTools=el('div','android-context-actions');analysisTools.id='androidAnalysisTools';
+ analysisTools.append(action('Ayrıntılı odak geçmişi','Detailed focus history',go('stats')));
+ $id('androidInsights').append(analysisTools);
+ const reportTools=el('div','android-context-actions');
+ reportTools.append(action('Rapor oluştur','Create report',go('reports')));
+ $id('stats').querySelector('.pagehead').after(reportTools);
+  // Label controls whose symbols alone are not spoken meaningfully by TalkBack.
  for(const [id,tr,en] of [['reset','Sayacı sıfırla','Reset timer'],['skip','Sonraki sayaç aşaması','Next timer phase'],['timerSettings','Sayaç ayarları','Timer settings'],['menuBtn','Menüyü aç','Open menu'],['dockMore27','Menü','Menu']]){
    $id(id)?.setAttribute('aria-label',t(tr,en));
  }
@@ -593,9 +578,12 @@
  reviewActions.append(action('+ Kart oluştur','+ Create card',()=>{navigate('cards');jump('cardQuestion')()},'btn primary'),
    action('Soru bankası','Question bank',()=>{navigate('simulator');jump('bankQuestion')()}));
  reviewEmpty.append(reviewActions);reviewHead.after(reviewEmpty);
+ const reviewTools=el('div','android-context-actions');reviewTools.id='androidReviewTools';
+ for(const [id,tr,en] of [['cards','Kartlar','Flashcards'],['mistakes','Yanlışlar','Mistakes'],['simulator','Denemeler','Practice exams']]){const b=action(tr,en,go(id));b.dataset.contextGo=id;reviewTools.append(b);}
+ reviewEmpty.after(reviewTools);
  function refreshReviewEmpty(){
    const empty=!synapseRows27.length&&!v27.active&&!v27.events.length;
-   reviewEmpty.hidden=!empty;
+   reviewEmpty.hidden=!empty;reviewTools.hidden=empty;
    for(const node of reviewPanels)node?.classList.toggle('android-panel-hidden',empty);
  }
  const previousReviewRender=renderSynapse27;

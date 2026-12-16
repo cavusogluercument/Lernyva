@@ -1,4 +1,4 @@
-# BILVION Focus 1.8.0 — Google Play yayın taslağı
+# BILVION Focus 1.9.0 — Google Play yayın taslağı
 
 Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. İlk sürümde reklam, üyelik, topluluk, uzaktan AI ve hesap eşitlemesi sunulmaz.
 
@@ -36,16 +36,16 @@ Build a study rhythm that works for you. BILVION Focus brings your focus timer, 
 Core study tools work offline. Speech recognition depends on the device's speech service and permissions. This version does not provide account sync or online AI services.
 
 ## Sürüm notları
-TR: Sade günlük çalışma ekranı, isteğe bağlı başlangıç rehberi, azaltılmış menü, daha kısa boş durumlar ve profil içinden veri kontrolü.
-EN: Simplified daily workspace, optional getting-started actions, streamlined menu, compact empty states, and in-app data controls.
+TR: Dört seçenekli menü, tek arama, çalışma alanları içinde doğrudan araç erişimi, tek ayarlar ekranı ve bağlamsal geri gezinme.
+EN: Four-entry menu, one search, contextual study actions, unified settings and contextual back navigation.
 
 ## Yayın varlıkları
 - 512 × 512 RGBA ikon; 1024 × 500 RGB tanıtım grafiği.
-- Gerçek 1.8 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
+- Gerçek 1.9 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
 - Test kullanıcılarına gerçek, tarafsız geri bildirim sorun. Puan/yorum karşılığında ödül, olumlu yorum şartı veya garanti edilen mağaza sıralaması yok.
 
 ## Yayın kapısı
-- Üretim kimliği: com.bilvion.focus; versionName 1.8.0; versionCode 9; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
+- Üretim kimliği: com.bilvion.focus; versionName 1.9.0; versionCode 10; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
 - Play Console'da hedef API şartını tekrar doğrula. 31.08.2026 itibarıyla yeni uygulama/güncellemeler için API 36 veya üzeri talep edilir.
 - Geliştirici adı ve yayın/destek e-postası sahibinden doğrulanacak. Gizlilik politikasının TR/EN metnini, iletişim adresini ve yürürlük tarihini kesinleştir; erişilebilir HTTPS sayfası yayınla; uygulama içinden ve mağazadan erişimi test et.
 - Veri güvenliği formunu tüm gerçek veri akışları (işletim sistemi ses sağlayıcısı, olası ağ istekleri, açık kullanıcı dışa aktarma, yerel veriler) doğrulanmadan kesinleştirme. Android izinlerini Play Console beyanıyla eşleştir.

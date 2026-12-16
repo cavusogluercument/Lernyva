@@ -6,12 +6,14 @@ const now=new Date(2026,11,16,15,30);
 const session=(id,day,minutes,task='Konu')=>({id,day,minutes,task});
 
 test('personalized shortcuts repair malformed preferences and maintain four unique allowed tools',()=>{
-  assert.deepEqual(core.prefs(null),{shortcuts:['documentStudio','vivaVoice','simulator','notes'],period:7});
+  assert.deepEqual(core.prefs(null),{shortcuts:['tasks','atlas','simulator','notebook'],period:7});
   const p=core.prefs({shortcuts:['cards','cards','bad','planner'],period:30});
-  assert.deepEqual(p,{shortcuts:['cards','planner','documentStudio','vivaVoice'],period:30});
-  const moved=core.selectShortcut(p,0,'planner');assert.deepEqual(moved.shortcuts,['planner','cards','documentStudio','vivaVoice']);
+  assert.deepEqual(p,{shortcuts:['cards','planner','tasks','atlas'],period:30});
+  const moved=core.selectShortcut(p,0,'planner');assert.deepEqual(moved.shortcuts,['planner','cards','tasks','atlas']);
   assert.deepEqual(core.selectShortcut(moved,2,'bad'),moved);
-  assert.equal(core.selectShortcut(moved,0,'notes').shortcuts[0],'notes');
+  assert.equal(core.selectShortcut(moved,0,'notebook').shortcuts[0],'notebook');
+  assert.deepEqual(core.prefs({shortcuts:['documentStudio','notes','vivaVoice','insights'],period:30}),{shortcuts:['atlas','notebook','vivaVoice','stats'],period:30});
+  assert.deepEqual(core.prefs({shortcuts:['notes','notebook','atlas','documentStudio']}),{shortcuts:['notebook','atlas','tasks','simulator'],period:7});
 });
 test('actual sessions aggregate into 7-day and previous periods with duplicate/invalid/future records rejected',()=>{
   const records=[
