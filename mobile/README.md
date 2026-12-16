@@ -20,6 +20,7 @@ npm ci
 npm run build-device
 cd mobile
 npm install
+npm run prepare:web
 npm run android:add
 npm run android:sync
 npm run android:open
