@@ -35,3 +35,12 @@ Thumbs.db
 
 # Also ignore a local node_modules symlink
 node_modules
+
+# Local Android toolchains, build artifacts and private signing material
+.local-build/
+.android-sdk/
+deliverables/
+*.apk
+*.aab
+*.jks
+*.keystore

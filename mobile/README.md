@@ -2,16 +2,23 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.1.0 önizlemesi
+## Android 1.2.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 65 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 67 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### Kişiselleştirilebilir ana ekran ve analiz
+
+- Hızlı erişim → **Düzenle**: 12 gerçek çalışma aracından dört kısayol seç, sırayı kendin belirle. Aynı aracı seçmek konumları değiştirir; seçim cihazda saklanır.
+- **Odak analizi**: son 7 veya 30 takvim gününde tamamlanan odak süresi, önceki eşit dönemle fark, seans sayısı, aktif gün, gün serisi, günün hedefi, en çok çalışılan görev ve günlük süreler. Veri yoksa demo gösterilmez. Mükerrer kimlikli, geçersiz tarih/süreli veya gelecekteki kayıtlar hesaba katılmaz.
+- **Bugünün planı**: mevcut takvimdeki tamamlanan bloklar ve süreleri, sıradaki tamamlanmamış blok ve bugüne doğrudan geçiş. Takvimde yapılan değişiklikler ana ekrana yansır.
+- Yeni paneller açık/koyu temada, küçük ekranlarda ve İngilizce/Türkçe profillerde kullanılabilir. Hızlı erişim ve analiz aralığı Android'e özel yerel tercihlerdir.
 
 ### Odak sayacı ve yerel bildirimler
 
@@ -20,7 +27,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.1.0 / versionCode 2. Önizleme APK'sı aynı debug imzasıyla önceki sürümün üstüne kurulabilir; güncellemeye başlamadan önce yedek al.
+- Android paket sürümü: 1.2.0 / versionCode 3. Debug APK kimliği artık `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 
@@ -57,7 +64,7 @@ Bağımsız hedefler: `npm run android:apk`, `npm run android:aab`. Android Stud
 
 | Çıktı | Yol | Kullanım |
 | --- | --- | --- |
-| Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` | Telefona test kurulumu. Debug anahtarıyla imzalı. |
+| Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` | Telefona test kurulumu. Ayrı `.preview` kimliği ve debug imzasıyla. |
 | Release AAB | `android/app/build/outputs/bundle/release/app-release.aab` | İmzalanmamış Google Play derleme doğrulaması. |
 
 AAB yüklenmeden önce güvenli, geliştiriciye ait upload key ile imzalanmalıdır. Anahtar, parola, erişim belirteci, yerel SDK yolu veya Android Studio kullanıcı ayarlarını depoya koyma.
@@ -70,7 +77,7 @@ npx playwright-core install chromium
 npm run test:browser
 ```
 
-Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini ve varlık doğrulamasını kontrol eder. Native App ve Local Notifications eklentilerinin geri dönüşleri testte taklit edilir; izin, alarm iptali, arka plan ve soğuk açılış senaryoları doğrulanır; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı ve gerçek alarm teslimi (izin reddi, Doze ve yeniden açılış dahil), mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
+Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini, kısayol tercihlerini, gerçek seans analizi ve bugünkü planı ve varlık doğrulamasını kontrol eder. Native App ve Local Notifications eklentilerinin geri dönüşleri testte taklit edilir; izin, alarm iptali, arka plan ve soğuk açılış senaryoları doğrulanır; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı ve gerçek alarm teslimi (izin reddi, Doze ve yeniden açılış dahil), mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
 
 ## Bulut sınırı
 

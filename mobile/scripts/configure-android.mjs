@@ -66,9 +66,25 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 2').replace(/\bversionName "[^"]+"/, 'versionName "1.1.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 3').replace(/\bversionName "[^"]+"/, 'versionName "1.2.0"');
+  // A separate debug application ID keeps an existing signed installation safe.
+  if (!build.includes('applicationIdSuffix ".preview"')) {
+    const anchor = '    buildTypes {';
+    if (!build.includes(anchor)) throw new Error('Review Android buildTypes template');
+    build = build.replace(anchor, anchor + '\n        debug {\n            applicationIdSuffix ".preview"\n        }');
+  }
+  const debugValues = resolve(androidRoot,'app','src','debug','res','values');
+  await mkdir(debugValues,{recursive:true});
+  await writeFile(resolve(debugValues,'preview_strings.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BILVION Focus Preview</string>
+    <string name="title_activity_main">BILVION Focus Preview</string>
+    <string name="package_name">com.bilvion.focus.preview</string>
+    <string name="custom_url_scheme">com.bilvion.focus.preview</string>
+</resources>
+`);
   await writeFile(gradle, build);
-  return { version: '1.1.0', logo: true, microphone: true, cleartext: false, automaticBackup: false };
+  return { version: '1.2.0', logo: true, microphone: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

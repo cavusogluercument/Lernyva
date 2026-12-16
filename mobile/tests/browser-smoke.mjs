@@ -140,6 +140,54 @@ try {
     assert.equal(await active(),'home');
   }
 
+  // Personalisation, real analysis, and plan bridge.
+  await page.locator('#androidCustomizeShortcuts').click();
+  assert.equal(await active(),'dashboardSettings');
+  if(process.env.BILVION_SCREENSHOT_DIR)await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-shortcuts.png')});
+  await page.locator('#androidShortcut0').selectOption('planner');
+  await page.locator('#androidShortcut1').selectOption('planner');
+  assert.equal(await page.locator('#androidShortcut0').inputValue(),'vivaVoice');
+  await page.locator('#androidShortcutDone').click();
+  assert.equal(await active(),'home');
+  assert.deepEqual(await page.locator('.android-action').evaluateAll(items=>items.map(b=>b.dataset.go)),['vivaVoice','planner','simulator','notes']);
+  await page.reload({waitUntil:'load'});
+  assert.deepEqual(await page.locator('.android-action').evaluateAll(items=>items.map(b=>b.dataset.go)),['vivaVoice','planner','simulator','notes']);
+  await page.locator('#androidCustomizeShortcuts').click();
+  await page.locator('#androidResetShortcuts').click();
+  await page.locator('#androidShortcutDone').click();
+  assert.equal(await page.locator('.android-action').first().getAttribute('data-go'),'documentStudio');
+  await page.evaluate(()=>{
+    const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+    data.sessions=[{id:'one',day:day(),date:new Date().toISOString(),minutes:25,task:'Pediatri'},
+      {id:'two',day:day(yesterday),date:yesterday.toISOString(),minutes:50,task:'Pediatri'}];
+    const now=new Date(),hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    learning3.blocks=[{id:'test-plan',date:day(),time:hhmm,duration:30,title:'Kardiyoloji',subject:'Tıp',done:false}];
+    save();save3();render();
+  });
+  assert.equal(await page.locator('#androidInsightTotal').innerText(),'1 sa 15 dk');
+  assert.equal(await page.locator('#androidInsightSessions').innerText(),'2');
+  assert.equal(await page.locator('#androidInsightGoal').innerText(),'25 dk / 2 sa');
+  assert.match(await page.locator('#androidInsightTopTask').innerText(),/Pediatri/);
+  assert.match(await page.locator('#androidNextBlock').innerText(),/Kardiyoloji/);
+  await page.locator('#androidRange30').click();
+  assert.equal(await page.locator('#androidRange30').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#androidInsightChart .android-chart-bar').count(),30);
+  if(process.env.BILVION_SCREENSHOT_DIR){
+    await page.locator('#androidInsights').scrollIntoViewIfNeeded();
+    await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-insights-dark.png')});
+  }
+  await page.reload({waitUntil:'load'});
+  assert.equal(await page.locator('#androidRange30').getAttribute('aria-pressed'),'true');
+  await page.locator('#androidOpenTodayPlan').click();
+  assert.equal(await active(),'planner');
+  assert.match(await page.locator('#planBlocks').innerText(),/Kardiyoloji/);
+  await page.locator('#planBlocks input[type=checkbox]').first().check();
+  await page.evaluate(()=>navigate('home'));
+  assert.match(await page.locator('#androidPlanProgress').innerText(),/1\/1/);
+  assert.match(await page.locator('#androidNextBlock').innerText(),/bütün blokları/);
+  await page.locator('#androidRange7').click();
+  assert.equal(await page.locator('#androidInsightChart .android-chart-bar').count(),7);
+
   // Search understands common terms and Turkish spelling without accents.
   await page.locator('#dockMore27').click();
   await page.locator('#navSearch6').fill('pomodoro');
@@ -177,11 +225,14 @@ try {
     await page.evaluate(()=>scrollTo(0,0));
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-light.png')});
+    await page.locator('#androidInsights').scrollIntoViewIfNeeded();
+    await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-insights-light.png')});
+    await page.evaluate(()=>scrollTo(0,0));
     await page.evaluate(()=>document.getElementById('themeBtn').click());
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation and no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan and no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
