@@ -1,6 +1,6 @@
-# BILVION Focus Android 1.7.0 — yayın kapısı
+# BILVION Focus Android 1.8.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 8. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 9. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -25,7 +25,9 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 
 - [ ] Geliştiriciye ait, güvenli upload key ile release AAB imzala; debug anahtarını kullanma, anahtarı Git'e ekleme.
 - [ ] Play Console'da güncel gereksinimleri ve paket/versionCode uyumunu kontrol et, dahili test kanalına yükle.
-- [ ] Uygulama içeriği, izinler, gizlilik bildirimi ve veri güvenliği beyanını gerçek işlevlerle eşleştir; bulut AI ve eşitleme bu Android sürümünde bağlı değildir.
+- [ ] [Mağaza hazırlığı](PLAY_LAUNCH.md): TR/EN mağaza metinleri ve gerçek sürüm ekran görüntüleri; ikon 512 × 512 RGBA, tanıtım grafiği 1024 × 500 RGB.
+- [ ] Doğrulanmış geliştirici iletişimi, herkese açık HTTPS gizlilik politikası ve uygulama içinden erişim. Uygulama içeriği, izinler ve veri güvenliği beyanını gerçek işlevlerle ve gerçek cihaz ağ denetimiyle eşleştir; bulut AI ve hesap eşitlemesi bağlı değildir.
+- [ ] Hesap için uygulanıyorsa kapalı testte en az 12 katılımcının kesintisiz 14 günlük katılımı; üretim erişimi başvurusu ve Play incelemesi.
 - [ ] Dahili test geri bildirimleri ve cihaz testleri geçince çekme isteğini birleştirip üretim yayınını değerlendir.
 
 Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın tamamlanmış sayılmaz.

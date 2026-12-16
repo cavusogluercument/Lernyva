@@ -54,8 +54,10 @@
  const dash=document.querySelector('#home .dashboard');
  if(dash){
    const ancillary=[...dash.querySelectorAll('.dashcol > .card:not(.timer-card):not(.task-card)')];
-   const route=dash.querySelector('.orbit-route17');if(route)ancillary.unshift(route);
-   if(ancillary.length)dash.append(disclosure('androidExtraTools','Diğer odak araçları ve haftalık ritim','More focus tools and weekly rhythm',ancillary));
+   const sound=ancillary.find(node=>node.querySelector('.soundgrid')||/Ses manzaraları|Soundscapes/.test(node.textContent));
+   for(const node of ancillary)if(node!==sound)node.classList.add('android-panel-hidden');
+   dash.querySelector('.orbit-route17')?.classList.add('android-panel-hidden');
+   if(sound)dash.append(disclosure('androidExtraTools','Odak sesleri','Focus sounds',[sound]));
  }
  // The existing reorder/hide settings continue to target their section nodes.
  for(const [key,id,tr,en] of [['plan','androidClassicPlan','Çalışma rotası','Study route'],['stats','androidClassicStats','Günlük istatistikler','Daily statistics']]){
@@ -65,20 +67,20 @@
  // A task-oriented Android drawer. Preserve real navigation nodes (and their
  // bound handlers); remove disconnected destinations from discovery, not records.
  const sidebar=$id('sidebar'),search=$id('navSearch6');
- const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about']);
+ const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','coach','manage','exams']);
  const allNav=new Map([...sidebar.querySelectorAll('.nav-group15 [data-view]')].map(b=>[b.dataset.view,b]));
- const searchOnly=new Set(['home','planner','library','synapse','apexEvidence','documents','bookletLab','bookletStudy','examJournal','libraryJournal','recovery','notes','coach','journey','momentum','career','universe','alerts','exams']);
+ const searchOnly=new Set(['home','planner','library','synapse','documents','bookletLab','bookletStudy','examJournal','libraryJournal','recovery','notes','insights','immersiveExam','portable','adaptiveExam']);
  const menuGroups=[
    ['workspace','◷','Odak ve plan','Focus & planning','Görevler, hedefler, odak','Tasks, goals, focus',
      ['tasks','voyager','immersiveLibrary','stats','home','planner','libraryJournal']],
    ['learning','▤','Ders ve kaynaklar','Study & resources','PDF, kitapçık, notlar','PDF, booklets, notes',
      ['atlas','booklet','documentStudio','notebook','cards','mindmap','library','documents','bookletLab','bookletStudy']],
    ['exams','◎','Sınav ve tekrar','Exams & review','Deneme, sözlü, yanlışlar','Practice, oral, mistakes',
-     ['simulator','vivaVoice','immersiveExam','mistakes','review','synapse','examJournal','recovery']],
+     ['simulator','vivaVoice','mistakes','review','synapse','immersiveExam','examJournal','recovery']],
    ['community','⚙︎','Ayarlar ve veriler','Settings & data','Profil, yedek, cihaz','Profile, backup, device',
-     ['profile','dashboardSettings','backup','portable','systemHealth']],
-   ['advanced','◇','Gelişmiş araçlar','Advanced tools','Ek analizler ve çalışma yöntemleri','Additional analysis and study methods',
-     ['adaptive','adaptiveExam','mastery','viva','tutor','notes','studio','reports','insights','coach','journey','momentum','ultra','apex','apexEvidence','career','universe','alerts','deviceLab','manage','exams']]
+     ['profile','dashboardSettings','backup','alerts','systemHealth','portable']],
+   ['advanced','◇','Ek çalışma araçları','More study tools','Konu analizi, çalışma stüdyosu, rapor','Topic analysis, study studio, reports',
+     ['adaptive','mastery','viva','tutor','studio','reports','adaptiveExam','notes','insights']]
  ];
  const retired=el('div','android-retired-nav');retired.hidden=true;retired.setAttribute('aria-hidden','true');
  sidebar.append(retired);
@@ -103,7 +105,7 @@
    nav.setAttribute('aria-label',t(tr,en));
    for(const id of ids){
      const b=allNav.get(id);if(!b)continue;
-     b.dataset.androidKeywords=b.textContent.trim();
+     b.dataset.androidKeywords=b.textContent.trim()+(id==='profile'?' gizlilik veri privacy data izin permission':'');
      if(searchOnly.has(id))b.dataset.androidSearchOnly='true';
      nav.append(b);
    }
@@ -124,7 +126,7 @@
    ['documentStudio','PDF atölyesi','PDF workspace'],['notebook','Ders notlarım','Study notes'],
    ['simulator','Deneme ve soru bankası','Practice & question bank'],['vivaVoice','Sesli sözlü prova','Oral practice'],
    ['immersiveExam','Sınav salonu','Exam room'],['review','Kart tekrarı','Review cards'],
-   ['dashboardSettings','Ana ekran ve Android','Dashboard & Android'],['backup','Yerel yedek','Local backup'],
+   ['profile','Profil ve gizlilik','Profile & privacy'],['alerts','Bildirimler','Notifications'],['dashboardSettings','Ana ekran ve Android','Dashboard & Android'],['backup','Yerel yedek','Local backup'],
    ['portable','Tam veri aktarımı','Full data transfer'],['systemHealth','Uygulama ve cihaz','App & device'],
    ['home','Bugün','Today'],['planner','Haftalık plan','Weekly plan'],['library','Ders kütüphanesi','Library'],['synapse','Akıllı tekrar','Smart review']
  ]){
@@ -147,7 +149,7 @@
  close.setAttribute('aria-label',t('Menüyü kapat','Close menu'));close.onclick=()=>$id('navShade17').click();
  brand.append(close);copy(brand.querySelector('small'),'Çalışma alanın','Your workspace');
  const footer=sidebar.querySelector('.side-bottom');footer.querySelector('.levelbox').classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 1.7.0','BILVION Focus · 1.7.0');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 1.8.0','BILVION Focus · 1.8.0');
  copy($id('settingsSide'),'◷ Sayaç ayarları','◷ Timer settings');
  const nativeNavApply=navApply15;
  navApply15=function(){
@@ -183,7 +185,7 @@
  // are excluded. Local destinations and contextual routes remain searchable.
  const previousRecords=localRecords13;
  localRecords13=function(){return previousRecords().filter(r=>r.type!=='view'||!retiredNav.has(r.id))};
- for(const id of retiredNav)for(const b of document.querySelectorAll('#home [data-go="'+id+'"]'))b.classList.add('android-unavailable-content');
+ for(const id of retiredNav)for(const b of document.querySelectorAll('[data-go="'+id+'"]'))b.classList.add('android-unavailable-content');
  const bannerA=document.querySelector('#home .v2hero'),bannerB=document.querySelector('#home .v6hero');
  if(bannerA?.querySelector('h2')&&bannerA.querySelector('p')){copy(bannerA.querySelector('h2'),'Ders çalışma araçları','Study tools');copy(bannerA.querySelector('p'),'Çalışma planını oluştur ve belgelerinden sorular çıkar.','Create a study plan and turn documents into questions.');}
  if(bannerB?.querySelector('h2')&&bannerB.querySelector('p')){copy(bannerB.querySelector('h2'),'Kişisel çalışma programın','Your study plan');copy(bannerB.querySelector('p'),'Zayıf konularına göre haftalık program oluştur ve ilerlemeni izle.','Plan your study week around weaker subjects and track progress.');}
@@ -221,7 +223,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.7.0 · Yerel çalışma alanı','Version 1.7.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.8.0 · Yerel çalışma alanı','Version 1.8.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -262,7 +264,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 1.7.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.7.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 1.8.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.8.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');
@@ -508,7 +510,102 @@
    const row=el('div','android-page-actions');const b=action(tr,en,fn,'btn android-page-action');
    b.dataset.androidPageAction=view;row.append(b);h.after(row);
  }
- // Use meaningful titles for a native app without removing functional help text.
+ // 1.8 — a single daily workspace; old dashboards are retained for migration,
+ // but are no longer presented as a second catalog or competing analytics panels.
+ for(const id of ['androidWorkspaceMore','androidClassicPlan','androidClassicStats','dailyDigest7','resumeCard13']){
+   $id(id)?.classList.add('android-panel-hidden');
+ }
+ // The retired layout options no longer make promises about hidden/reordered cards.
+ const layoutPrefs=$id('layoutPrefs7')?.closest('.card');
+ layoutPrefs?.classList.add('android-panel-hidden');
+ const duplicateSettings=$id('dashboardSettings').querySelector(':scope > .grid');
+ duplicateSettings?.classList.add('android-panel-hidden');
+ const dashboardIntro=$id('dashboardSettings').querySelector('.pagehead p');
+ if(dashboardIntro)copy(dashboardIntro,'Kısayollarını, widget ve dokunsal geri bildirim tercihlerini düzenle.','Customize shortcuts, the widget and touch feedback.');
+ // Onboarding is optional and non-modal. It never delays the timer or
+ // requests permissions. Existing users are not shown empty-workspace advice.
+ const welcomeKey='bilvion-android-intro-dismissed-v1';
+ let introDismissed=false;
+ try{introDismissed=localStorage.getItem(welcomeKey)==='1'}catch{}
+ const intro=el('section','card android-first-steps');intro.id='androidFirstSteps';
+ const introHead=el('div','android-first-head');
+ const introText=el('div');introText.append(copy(el('h2'),'İlk çalışma adımın','Your first study step'),
+   copy(el('p'),'Bir görev belirle veya ders kaynağını ekle. Sayaç hazır.','Choose a task or add a study resource. Your timer is ready.'));
+ const skipIntro=action('Kapat','Dismiss',()=>{
+   introDismissed=true;try{localStorage.setItem(welcomeKey,'1')}catch{}
+   refreshIntro();
+ },'android-first-dismiss');skipIntro.id='androidDismissIntro';introHead.append(introText,skipIntro);
+ const introActions=el('div','android-first-actions');
+ introActions.append(action('+ Görev oluştur','+ Create task',()=>{navigate('tasks');jump('fullTitle')()},'btn primary'),
+   action('+ Kaynak ekle','+ Add resource',()=>{navigate('library');jump('libTitle')()}));
+ intro.append(introHead,introActions);dash.append(intro);
+ function refreshIntro(){
+   intro.hidden=introDismissed||!!(data.tasks.length||data.cards.length||data.sessions.length||String(data.notes||'').trim()||learning3.blocks.length||libRecords.length);
+ }
+ const oldIntroRender=render;
+ render=function(){oldIntroRender();refreshIntro()};
+ const previousLoadLibrary=loadLibrary;
+ loadLibrary=async function(){const result=await previousLoadLibrary();refreshIntro();return result};
+ refreshIntro();
+ // Privacy is listed in the normal menu, not a hidden technical screen.
+ const profile=$id('profile'),profileGrid=profile.querySelector(':scope > .grid');
+ profileGrid.querySelector('.metric-row')?.classList.add('android-panel-hidden');
+ profileGrid.querySelector('[data-go="career"]')?.classList.add('android-panel-hidden');
+ const profileNote=profileGrid.querySelector('.notice');
+ if(profileNote)copy(profileNote,'Profil oluşturmak zorunlu değil. Bilgilerin bu cihazda saklanır.','A profile is optional. Your details are stored on this device.');
+ const profileTitle=profile.querySelector('.pagehead h1');copy(profileTitle,'Profil ve gizlilik','Profile & privacy');
+ copy(profile.querySelector('.pagehead p'),'Kişisel tercihlerini ve çalışma verilerini kontrol et.','Control your preferences and study data.');
+ const languageLabel=$id('profileLanguage')?.previousElementSibling;
+ if(languageLabel)copy(languageLabel,'Uygulama dili','App language');
+ $id('personalName').placeholder=t('Adın (isteğe bağlı)','Your name (optional)');
+ const privacy=el('section','card android-privacy');privacy.id='androidPrivacy';
+ privacy.append(copy(el('h2'),'Verilerin senin kontrolünde','Your data is in your control'));
+ const facts=[
+   ['Yerel çalışma alanı','Local workspace','Görevler, notlar, kaynaklar, kartlar ve odak kayıtları cihazda saklanır. Hesap, çevrimiçi eşitleme ve reklam hizmeti bu sürümde bulunmaz.','Tasks, notes, resources, cards and focus records are stored on your device. This build has no account, online sync or advertising service.'],
+   ['İzinler ve ses','Permissions and voice','Seans bildirimleri ve mikrofon yalnızca ilgili özellikler için kullanılır. Ses tanıma seçilirse cihazın konuşma hizmeti kendi internet bağlantısını kullanabilir.','Notifications and microphone access support the related features. If you use speech recognition, your device’s speech service may use its own internet connection.'],
+   ['Yedekleme ve silme','Backup and deletion','Yedek dosyanı istediğin yerde saklayabilirsin. Uygulamayı kaldırmak veya Android Ayarlar > Uygulamalar > BILVION Focus > Depolama > Verileri temizle işlemi yerel kayıtlarını siler. Önce yedek al. Dışa aktardığın dosyaları ayrıca silmen gerekir.','Keep backup files where you choose. Uninstalling or clearing storage in Android Settings > Apps > BILVION Focus > Storage deletes local records. Back up first. Delete exported files separately.']
+ ];
+ for(const [tr,en,descTr,descEn] of facts){
+   const row=el('div','android-privacy-row');row.append(copy(el('h3'),tr,en),copy(el('p'),descTr,descEn));privacy.append(row);
+ }
+ const privacyActions=el('div','android-first-actions');
+ privacyActions.append(action('Yedekle / geri yükle','Backup / restore',go('backup'),'btn primary'),
+   action('Bildirim ayarları','Notification settings',()=>showSettings()));
+ privacy.append(privacyActions);profileGrid.after(privacy);
+ const privacyJump=action('Veri ve gizlilik','Data & privacy',()=>privacy.scrollIntoView({block:'start',behavior:'auto'}),'btn android-page-action');
+ const profileActionRow=el('div','android-page-actions');profileActionRow.append(privacyJump);profile.querySelector('.pagehead').after(profileActionRow);
+ // Label controls whose symbols alone are not spoken meaningfully by TalkBack.
+ for(const [id,tr,en] of [['reset','Sayacı sıfırla','Reset timer'],['skip','Sonraki sayaç aşaması','Next timer phase'],['timerSettings','Sayaç ayarları','Timer settings'],['menuBtn','Menüyü aç','Open menu'],['dockMore27','Menü','Menu']]){
+   $id(id)?.setAttribute('aria-label',t(tr,en));
+ }
+ // Keep the primary review screen factual rather than presenting artificial AI claims.
+ const reviewHead=$id('synapse').querySelector('.pagehead');
+ copy(reviewHead.querySelector('h1'),'Tekrar merkezi','Review center');
+ copy(reviewHead.querySelector('p'),'Yanlışlarını, kartlarını ve çalışma kayıtlarını yeniden hatırla.','Recall mistakes, flashcards and study records.');
+ // The Review destination is one of the five main tabs. An empty collection
+ // should offer the first meaningful action instead of disabled charts and filters.
+ const reviewRoot=$id('synapse'),reviewPanels=[reviewRoot.querySelector('.synapse-hero27'),$id('synapseQueueCard27'),reviewRoot.querySelector('.synapse-grid27')];
+ const reviewEmpty=el('section','card android-review-empty');reviewEmpty.id='androidReviewEmpty';
+ const reviewMark=el('span','android-review-empty-mark');reviewMark.textContent='↻';reviewMark.setAttribute('aria-hidden','true');
+ reviewEmpty.append(reviewMark,copy(el('h2'),'İlk tekrarını oluştur','Create your first review'),
+   copy(el('p'),'Bir kart ekle veya soru bankanda çalış. Tekrar zamanı gelen soruların burada birikecek.','Add a flashcard or study your question bank. Questions due for review will appear here.'));
+ const reviewActions=el('div','android-first-actions');
+ reviewActions.append(action('+ Kart oluştur','+ Create card',()=>{navigate('cards');jump('cardQuestion')()},'btn primary'),
+   action('Soru bankası','Question bank',()=>{navigate('simulator');jump('bankQuestion')()}));
+ reviewEmpty.append(reviewActions);reviewHead.after(reviewEmpty);
+ function refreshReviewEmpty(){
+   const empty=!synapseRows27.length&&!v27.active&&!v27.events.length;
+   reviewEmpty.hidden=!empty;
+   for(const node of reviewPanels)node?.classList.toggle('android-panel-hidden',empty);
+ }
+ const previousReviewRender=renderSynapse27;
+ renderSynapse27=function(){previousReviewRender();refreshReviewEmpty()};
+ refreshReviewEmpty();
+ const previousProfileRender=renderProfile5;
+ renderProfile5=function(){previousProfileRender();if(!v5.profile.name)$id('profileDisplayName').textContent=t('Kişisel çalışma alanı','Personal workspace')};
+ if(!v5.profile.name)$id('profileDisplayName').textContent=t('Kişisel çalışma alanı','Personal workspace');
+ 
+  // Use meaningful titles for a native app without removing functional help text.
  const installNav=sidebar.querySelector('[data-view="install"]');
  if(installNav){const label=installNav.querySelector('span');if(label)copy(label,'Cihaz ve uygulama','Device and app');}
 })();

@@ -106,6 +106,10 @@
     const ticks=n===7?s.days:[s.days[0],s.days[14],s.days.at(-1)];
     chartAxis.replaceChildren(...ticks.map(d=>make('span','',fmt.format(core.dateFromKey(d.date)))));
     chartAxis.classList.toggle('long',n===30);
+    const noHistory=s.count===0&&s.priorCount===0;
+    // Keep zero-state meaningful and compact; a blank 30-day chart is not data.
+    for(const node of [top,chart,chartAxis,metrics,goal,details])node.hidden=noHistory;
+    range.hidden=!data.sessions.length;
     empty.hidden=s.count>0;empty.textContent=local('İlk tamamlanan odak seansın burada görünecek.','Your first completed focus session will appear here.');
     sessions.value.textContent=s.count;sessions.label.textContent=local('Seans','Sessions');
     activeDays.value.textContent=s.activeDays+'/'+n;activeDays.label.textContent=local('Aktif gün','Active days');

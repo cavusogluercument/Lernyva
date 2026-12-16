@@ -69,6 +69,24 @@ try {
   assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);
   assert.deepEqual(await page.evaluate(()=>BilvionAndroid.checkAssets()),[]);
 
+  // Empty review has two direct, functional first actions.
+  await page.evaluate(()=>navigate('synapse'));
+  assert.equal(await page.locator('#androidReviewEmpty').isVisible(),true);
+  assert.equal(await page.locator('#synapseQueueCard27').isVisible(),false);
+  await page.locator('#androidReviewEmpty').getByRole('button',{name:'+ Kart oluştur'}).click();
+  assert.equal(await active(),'cards');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'cardQuestion');
+  await page.evaluate(()=>navigate('home'));
+  // New installations can act immediately or dismiss onboarding permanently.
+  assert.equal(await page.locator('#androidFirstSteps').isVisible(),true);
+  await page.locator('#androidFirstSteps').getByRole('button',{name:'+ Görev oluştur'}).click();
+  assert.equal(await active(),'tasks');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'fullTitle');
+  await page.evaluate(()=>navigate('home'));
+  await page.locator('#androidDismissIntro').click();
+  assert.equal(await page.locator('#androidFirstSteps').isVisible(),false);
+  await page.reload({waitUntil:'load'});
+  assert.equal(await page.locator('#androidFirstSteps').isVisible(),false);
   // Pomodoro starts, counts down and pauses. Task creation survives a reload.
   await page.locator('#start').click();
   await page.waitForFunction(()=>document.querySelector('#clock').textContent!=='25:00');
@@ -81,7 +99,17 @@ try {
   await page.locator('.android-actions').waitFor();
   assert.match(await page.locator('#homeTasks').innerText(),/Android çalışma görevi/);
 
-  // Android 1.4: idle timer does not occupy every workspace; paused/running timers do.
+  // A real newly created flashcard activates the normal review workspace.
+  await page.evaluate(()=>navigate('cards'));
+  await page.locator('#cardTopic').fill('BILVION QA');
+  await page.locator('#cardQuestion').fill('Örnek tekrar sorusu');
+  await page.locator('#cardAnswer').fill('Örnek cevap');
+  await page.locator('#cardForm button[type=submit]').click();
+  await page.evaluate(()=>navigate('synapse'));
+  assert.equal(await page.locator('#androidReviewEmpty').isVisible(),false);
+  assert.equal(await page.locator('#synapseQueueCard27').isVisible(),true);
+  assert.match(await page.locator('#synapseQueue27').innerText(),/Örnek tekrar sorusu/);
+    // Android 1.4: idle timer does not occupy every workspace; paused/running timers do.
   await page.evaluate(()=>{setMode('focus');navigate('library')});
   assert.equal(await page.locator('#miniFocus15').isVisible(),false);
   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('has-mini15')),false);
@@ -110,10 +138,16 @@ try {
   assert.equal(await page.locator('#settings').evaluate(e=>e.classList.contains('show')),true);
   await page.locator('#closeSettings').click();
   await page.evaluate(()=>navigate('home'));
-  assert.equal(await page.locator('#androidWorkspaceMore').evaluate(e=>e.open),false);
-  await page.locator('#androidWorkspaceMore summary').click();
-  assert.equal(await page.locator('#androidWorkspaceMore').evaluate(e=>e.open),true);
-  await page.locator('#androidWorkspaceMore summary').click();
+  assert.equal(await page.locator('#androidWorkspaceMore').isVisible(),false);
+  assert.equal(await page.locator('#androidClassicPlan').isVisible(),false);
+  assert.equal(await page.locator('#androidClassicStats').isVisible(),false);
+  assert.equal(await page.locator('#androidFirstSteps').isVisible(),false,'Existing task records suppress onboarding');
+  await page.evaluate(()=>navigate('profile'));
+  assert.equal(await page.locator('#androidPrivacy').isVisible(),true);
+  assert.equal(await page.locator('#profile [data-go="social"]').isVisible(),false);
+  await page.locator('#androidPrivacy').getByRole('button',{name:'Yedekle / geri yükle'}).click();
+  assert.equal(await active(),'backup');
+  await page.evaluate(()=>navigate('home'));
   assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),false);
   await page.locator('#androidExtraTools summary').click();
   assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),true);
@@ -123,7 +157,7 @@ try {
   assert.equal(await page.locator('#sidebar .android-menu-group-card').count(),5);
   assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'Menu opens compact');
   assert.equal(await page.locator('#sidebar .android-menu-tile').count(),6);
-  const retired=['rooms','social','groups','membership','nexus','install','about'];
+  const retired=['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','coach','manage','exams'];
   for(const id of retired)assert.equal(await page.locator('#sidebar [data-view="'+id+'"]').isVisible(),false,id+' removed from menu');
   assert.equal(await page.evaluate(ids=>localRecords13().some(r=>r.type==='view'&&ids.includes(r.id)),retired),false,'Retired pages absent in global search');
   await page.locator('#sidebar [data-group15="learning"]').click();
@@ -131,9 +165,9 @@ try {
   assert.equal(await page.locator('#nav15-learning [data-view="bookletLab"]').isVisible(),false);
   await page.locator('#sidebar [data-group15="advanced"]').click();
   assert.equal(await page.locator('#nav15-learning').isVisible(),false);
-  assert.equal(await page.locator('#nav15-advanced [data-view="ultra"]').isVisible(),true);
-  assert.equal(await page.locator('#nav15-advanced button[data-view]:visible').count(),12);
-  assert.equal(await page.locator('#nav15-advanced [data-view="momentum"]').isVisible(),false);
+  assert.equal(await page.locator('#sidebar [data-view="ultra"]').isVisible(),false);
+  assert.equal(await page.locator('#nav15-advanced button[data-view]:visible').count(),6);
+  assert.equal(await page.locator('#sidebar [data-view="momentum"]').isVisible(),false);
   await page.locator('#sidebar [data-group15="advanced"]').click();
   assert.equal(await page.locator('#nav15-advanced').isVisible(),false);
   await page.locator('[data-android-launch="tasks"]').click();
@@ -165,7 +199,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/1\.7\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/1\.8\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
