@@ -149,7 +149,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/1\.5\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/1\.6\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -306,11 +306,15 @@ try {
   const xref=pdf.length;
   pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
   await page.locator('[data-dock27="library"]').click();
+  await page.locator('#library [data-workspace-tab="1"]').click();
   await page.locator('#libTitle').fill('Reader test PDF');
   await page.locator('#libTopic').fill('Test');
   await page.locator('#libFile').setInputFiles({name:'reading-test.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdf)});
   await page.locator('#libText').fill('BILVION Focus reader test');
   await page.locator('#libSave').click();
+  await page.waitForFunction(()=>document.querySelector('#library [data-workspace-switch]').dataset.activeTab==='2');
+  assert.equal(await page.locator('#libReader18').isVisible(),true);
+  await page.locator('#library [data-workspace-tab="0"]').click();
   const libRow=page.locator('#libList .lib-row').filter({hasText:'Reader test PDF'});
   await libRow.getByRole('button',{name:'Oku',exact:true}).click();
   await page.locator('#atlasCanvas18:not(.hidden)').waitFor({timeout:20000});
@@ -332,6 +336,53 @@ try {
   await page.evaluate(()=>androidCallbacks.backButton());
   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('android-reader-mode')),false);
   assert.equal(await active(),'atlas');
+  assert.equal(await page.locator('#atlas [data-workspace-switch]').getAttribute('data-active-tab'),'1');
+  await page.locator('#atlasBookmark18').click();
+  await page.locator('#atlas [data-workspace-tab="2"]').click();
+  await page.locator('#atlasNote18').fill('Yerel PDF çalışma notu');
+  await page.locator('#atlasSaveNote18').click();
+  await page.locator('#atlasBookmarks18 button').first().click();
+  await page.waitForFunction(()=>document.querySelector('#atlas [data-workspace-switch]').dataset.activeTab==='1');
+  await page.locator('#atlas [data-workspace-tab="2"]').click();
+  await page.waitForFunction(()=>document.querySelector('#atlasNote18').value==='Yerel PDF çalışma notu');
+  await page.locator('#atlasBooklet18').click();
+  assert.equal(await active(),'booklet');
+  assert.equal(await page.locator('#booklet [data-workspace-switch]').getAttribute('data-active-tab'),'0');
+  assert.match(await page.locator('#bookletTitle7').inputValue(),/Reader test PDF/);
+  await page.locator('#bookletText7').fill('Fotosentez bitkilerde ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışık enerjisini soğurur. Kloroplast bitki hücrelerinde fotosentezin gerçekleştiği organeldir. Mitokondri hücresel solunum ile ATP üretir. Ribozom protein sentezini gerçekleştirir. Hücre zarı madde geçişini düzenler. Enzimler kimyasal reaksiyonların hızını artırır. DNA kalıtsal bilgiyi taşır.');
+  await page.locator('#booklet [data-workspace-tab="1"]').click();
+  await page.locator('#bookletCreate7').click();
+  await page.waitForFunction(()=>document.querySelector('#booklet [data-workspace-switch]').dataset.activeTab==='2'&&!!document.querySelector('#bookletResult7 .booklet-cover7'));
+  await page.locator('#bookletSave8').click();
+  await page.locator('#booklet [data-workspace-tab="3"]').click();
+  await page.locator('#savedBooklets8 .task').first().waitFor();
+  await page.locator('#savedBooklets8 .task').first().getByRole('button',{name:'Aç',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#booklet [data-workspace-switch]').dataset.activeTab==='2');
+  assert.equal(await page.locator('#bookletResult7 .booklet-cover7').isVisible(),true);
+
+  await page.evaluate(()=>navigate('immersiveLibrary'));
+  await page.locator('#immersiveLibrary [data-workspace-tab="0"]').click();
+  assert.equal(await page.locator('#libraryClock10').isVisible(),true);
+  await page.locator('#immersiveLibrary [data-workspace-tab="3"]').click();
+  await page.locator('#libraryDeskOpen11').click();
+  assert.equal(await page.locator('#libraryDesk11').isVisible(),true);
+  await page.locator('#libraryDeskClose11').click();
+  await page.locator('#immersiveLibrary [data-workspace-tab="1"]').click();
+  assert.equal(await page.locator('#sanctuaryPlay21').isVisible(),true);
+  await page.locator('#immersiveLibrary [data-workspace-tab="2"]').click();
+  assert.equal(await page.locator('#libraryApply10').isVisible(),true);
+  await page.locator('#immersiveLibrary [data-workspace-tab="0"]').click();
+  await page.locator('#immersiveStage10 button').filter({hasText:'PDF / not'}).click();
+  assert.equal(await page.locator('#libraryDesk11').isVisible(),true);
+
+  await page.evaluate(()=>navigate('voyager'));
+  await page.locator('#voyager [data-workspace-tab="0"]').click();
+  assert.equal(await page.locator('#voyagerProjectForm22').isVisible(),true);
+  await page.locator('#voyager [data-workspace-tab="1"]').click();
+  assert.equal(await page.locator('#voyagerBulk22').isVisible(),true);
+  assert.equal(await page.locator('#voyagerTopics22').isVisible(),true);
+  await page.locator('#voyager [data-workspace-tab="2"]').click();
+  assert.equal(await page.locator('#voyagerPlanForm22').isVisible(),true);
   await page.evaluate(()=>navigate('home'));
 
   // Search understands common terms and Turkish spelling without accents.
@@ -378,7 +429,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

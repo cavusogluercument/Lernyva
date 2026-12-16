@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.5.0 önizlemesi
+## Android 1.6.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
@@ -19,6 +19,15 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - **Odak analizi**: son 7 veya 30 takvim gününde tamamlanan odak süresi, önceki eşit dönemle fark, seans sayısı, aktif gün, gün serisi, günün hedefi, en çok çalışılan görev ve günlük süreler. Veri yoksa demo gösterilmez. Mükerrer kimlikli, geçersiz tarih/süreli veya gelecekteki kayıtlar hesaba katılmaz.
 - **Bugünün planı**: mevcut takvimdeki tamamlanan bloklar ve süreleri, sıradaki tamamlanmamış blok ve bugüne doğrudan geçiş. Takvimde yapılan değişiklikler ana ekrana yansır.
 - Yeni paneller açık/koyu temada, küçük ekranlarda ve İngilizce/Türkçe profillerde kullanılabilir. Hızlı erişim ve analiz aralığı Android'e özel yerel tercihlerdir.
+
+### 1.6.0 çalışma akışları
+
+- 1.5.0 gerçek Android Studio emülatöründe 134 görüntüyle doğrulandı; koyu/açık sistem simgeleri okunuyor, yatay taşma veya çekim hatası yok.
+- Ders kütüphanesi: kaynak listesi, tekli/toplu yükleme ve önizleme. Kaynak açılması veya kaydedilmesi önizlemeyi otomatik gösterir.
+- Atlas: kaynak seçimi, gerçek PDF okuma ve not/arama. Kaynak açma, yer imi ve arama sonucu okuma sayfasına yönlendirir.
+- Kitapçık: kaynak, oluşturma, sonuç ve arşiv. Sayfa aralığı araçları ve ikincil aktarmalar açılır bölümlerde; üretim ve arşiv açma sonucu gösterir.
+- Odak kütüphanesi: canlı sayaç, ortam, süre ve masa/not bölümleri. Voyager: hedef, konular ve takvim ayrı bölümlerde.
+- İnceleme: 58 ana çalışma alanı ve bütün alt bölümlerin iki tema görüntüleri; 412, 360, 320 CSS px düzen ölçümleri. 1.6.0 APK gerçek emülatör doğrulaması ayrı yapılmalıdır.
 
 ### 1.5.0 gerçek emülatör denetimine dayalı düzenleme
 
@@ -53,7 +62,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.5.0 / versionCode 6. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 1.6.0 / versionCode 7. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 

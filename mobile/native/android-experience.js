@@ -7,6 +7,7 @@
  const copy=(e,tr,en)=>{e.dataset.langTr=tr;e.dataset.langEn=en;e.textContent=t(tr,en);return e};
  const action=(tr,en,fn,cls='btn')=>{const b=copy(el('button',cls),tr,en);b.type='button';b.addEventListener('click',fn);return b};
  const go=(id)=>()=>navigate(id);
+ const workspaceReveals=new Map();
  // A running OR paused, started session keeps its control; untouched idle timers do not.
  const originalMini=syncMini15;
  syncMini15=function(){
@@ -19,7 +20,7 @@
  };
  syncMini15();
  // Essential operations near the title, using the real existing form and field.
- function jump(id){return ()=>{const target=$id(id);if(!target)return;target.scrollIntoView({block:'center',behavior:'auto'});if(target.matches('input:not([type=file]),textarea,select'))target.focus({preventScroll:true});};}
+ function jump(id){return ()=>{const target=$id(id);if(!target)return;workspaceReveals.get(target.closest('.view')?.id)?.(target);target.scrollIntoView({block:'center',behavior:'auto'});if(target.matches('input:not([type=file]),textarea,select'))target.focus({preventScroll:true});};}
  const quick=[
   ['tasks','+ Görev ekle','+ Add task',jump('fullTitle')],
   ['planner','+ Çalışma bloğu','+ Study block',jump('planTitle')],
@@ -119,7 +120,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.5.0 · Yerel çalışma alanı','Version 1.5.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.6.0 · Yerel çalışma alanı','Version 1.6.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -160,7 +161,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 1.5.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.5.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 1.6.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.6.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');
@@ -227,6 +228,172 @@
    const statusRow=el('div','android-lab-status');
    if(labStatus?.getAttribute('role')==='status')statusRow.append(labStatus);
    statusRow.append(labCancel);labSwitch.after(statusRow);
+ }
+ // Study workflows: preserve live form nodes and provide direct navigation.
+ // Visibility belongs to this Android layer, not to the persisted web records.
+ function studySections(view,groups,containers=[]){
+   const root=$id(view),head=root?.querySelector('.pagehead');
+   const all=[...new Set(groups.flatMap(g=>g[2]))].filter(Boolean);
+   if(!head||groups.some(g=>g[2].some(n=>!n)))return null;
+   const strip=el('div','android-workspace-switch android-study-switch');
+   strip.style.setProperty('--study-tabs',groups.length);
+   strip.dataset.workspaceSwitch=view;
+   strip.setAttribute('role','group');strip.setAttribute('aria-label',t('Çalışma adımları','Study steps'));
+   if(view==='booklet')strip.classList.add('booklet-control7');
+   const buttons=groups.map(([tr,en],i)=>{
+     const b=action(tr,en,()=>select(i,true),'android-workspace-tab');
+     b.dataset.workspaceTab=String(i);strip.append(b);return b;
+   });
+   function select(i,scroll=false){
+     const visible=new Set(groups[i][2]);
+     for(const node of all)node.classList.toggle('android-panel-hidden',!visible.has(node));
+     for(const container of containers)container.classList.toggle('android-panel-hidden',!all.some(n=>visible.has(n)&&container.contains(n)));
+     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+     strip.dataset.activeTab=String(i);
+     if(scroll&&root.classList.contains('active'))window.scrollTo({top:0,behavior:'instant'});
+   }
+   workspaceReveals.set(view,target=>{
+     if(!target.closest('.android-panel-hidden'))return;
+     const i=groups.findIndex(g=>g[2].some(n=>n===target||n.contains(target)));
+     if(i>=0)select(i,false);
+   });
+   // Keep the selector after the existing page action when present.
+   const after=head.nextElementSibling?.classList.contains('android-page-actions')?head.nextElementSibling:head;
+   after.after(strip);select(0);return select;
+ }
+ // Library: collection, import, and preview. Selecting a resource shows the actual preview.
+ const lib=$id('library'),libGrid=lib.querySelector(':scope > .grid'),libCards=[...libGrid.children];
+ const libPreview=$id('libPreview').closest('.card');
+ const libSelect=studySections('library',[
+   ['Kaynaklar','Resources',[libCards[0]]],
+   ['Kaynak ekle','Add source',[libCards[1],$id('batchImport27')]],
+   ['Önizleme','Preview',[libPreview]]
+ ],[libGrid]);
+ if(libSelect){
+   // The individual file form is the primary import; bulk import is optional.
+   libGrid.after($id('batchImport27'));
+   const priorShow=showResource;
+   showResource=function(r){
+     priorShow(r);
+     if(r&&lib.classList.contains('active'))libSelect(2,true);
+   };
+   const readAction=action('Atlas okuma masası','Atlas reader',go('atlas'));
+   libCards[0].append(readAction);
+ }
+ // Atlas: opening a source takes the reader directly to the rendered page.
+ const atlas=$id('atlas'),atlasSource=atlas.querySelector('.atlas-source18'),atlasLayout=atlas.querySelector('.atlas-layout18');
+ const atlasReader=atlas.querySelector('.atlas-reader18'),atlasNotes=atlas.querySelector('.atlas-sidebar18');
+ const atlasSelect=studySections('atlas',[
+   ['Kaynak','Source',[atlasSource]],
+   ['Oku','Read',[atlasReader]],
+   ['Notlar / ara','Notes / search',[atlasNotes]]
+ ],[atlasLayout]);
+ if(atlasSelect){
+   const status=$id('atlasStatus18');status.classList.add('android-atlas-status');
+   atlasSource.after(status);
+   const title=el('h2','android-atlas-reader-title');title.textContent=$id('atlasTitle18').textContent;
+   atlasReader.prepend(title);
+   new MutationObserver(()=>{title.textContent=$id('atlasTitle18').textContent}).observe($id('atlasTitle18'),{childList:true,characterData:true,subtree:true});
+   const previousOpenReader=openReader18;
+   openReader18=function(resource,...args){
+     if(canRead18(resource))atlasSelect(1,true);
+     return previousOpenReader(resource,...args);
+   };
+   const notes=action('Sayfa notu / ara','Page notes / search',()=>atlasSelect(2,true));
+   notes.classList.add('android-atlas-notes-action');
+   atlasReader.querySelector('.atlas-footer18').prepend(notes);
+   atlasNotes.addEventListener('click',e=>{
+     if(e.target.closest('.atlas-chip18:not(:disabled),.atlas-result18:not(:disabled)'))atlasSelect(1,true);
+   });
+ }
+ // Booklet: source -> configuration -> useful result -> reusable archive.
+ const book=$id('booklet'),bookGrid=book.querySelector(':scope > .grid');
+ const [bookSource,bookSettings]=bookGrid.children;
+ const bookOps=$id('bookletCreate7')&&$id('bookletSave8').closest('.card');
+ const bookArchive=$id('savedBooklets8').closest('.card'),bookResult=$id('bookletResult7');
+ const bookletSelect=studySections('booklet',[
+   ['Kaynak','Source',[bookSource]],
+   ['Oluştur','Generate',[bookSettings]],
+   ['Sonuç','Result',[bookOps,bookResult]],
+   ['Arşiv','Archive',[bookArchive]]
+ ],[bookGrid]);
+ if(bookletSelect){
+   const fileLabel=$id('bookletFile7').closest('label'),titleLabel=$id('bookletTitle7').closest('label');
+   fileLabel.before(titleLabel);
+   const pageGrid=$id('bookletPageFrom8').closest('.plan-form-grid'),pageHint=pageGrid.nextElementSibling;
+   const pageTools=disclosure('androidBookletPages','PDF sayfa aralığı ve inceleme','PDF page range and review',[]);
+   const pageContent=pageTools.querySelector('.android-workspace-content');
+   pageGrid.before(pageTools);
+   pageContent.append(pageGrid,pageHint,$id('bookletReRead8'),bookSource.querySelector('[data-go="documentStudio"]'),$id('inspectPages9'));
+   fileLabel.after($id('bookletFileState7'));
+   const draftRow=el('div','android-study-actions');draftRow.append($id('draftSave13'),$id('draftRestore13'));
+   bookSource.append(draftRow,action('Ayarlar ve oluştur →','Settings and generate →',()=>bookletSelect(1,true),'btn primary'));
+   const localAi=$id('bookletAI10'),localAiStatus=$id('bookletAIStatus10');
+   // The remote endpoint is not connected in the local Android package.
+   localAi.classList.add('android-unavailable-content');localAiStatus.classList.add('android-unavailable-content');
+   const options=bookOps.querySelector('.booklet-options7');
+   const extra=disclosure('androidBookletExtra','Diğer işlemler ve aktarma','More actions and export',[]);
+   const extraContent=extra.querySelector('.android-workspace-content');
+   const topIds=new Set(['bookletDirectPDF8','bookletSave8','bookletPractice9','bookletEdit9']);
+   for(const b of [...options.children])if(!topIds.has(b.id))extraContent.append(b);
+   bookOps.append(extra);
+   const previousBookletRender=renderBooklet8;
+   let lastRendered=booklet7;
+   renderBooklet8=function(){
+     const next=booklet7,changed=next&&next!==lastRendered;
+     previousBookletRender();
+     lastRendered=next;
+     if(changed&&book.classList.contains('active'))bookletSelect(2,true);
+   };
+   const previousBookletOpen=openBooklet7;
+   openBooklet7=function(text,title){
+     if(String(text||'').trim())bookletSelect(0);
+     return previousBookletOpen(text,title);
+   };
+   $id('labPreview9')?.addEventListener('click',()=>booklet7&&bookletSelect(2,true));
+ }
+ // A quiet study room starts with the real timer rather than configuration.
+ const room=$id('immersiveLibrary'),stage=$id('immersiveStage10'),ritual=room.querySelector('.sanctuary-ritual21');
+ const roomSettings=room.querySelector(':scope > .grid.fullgrid:not(.sanctuary-below21)');
+ const [roomAtmosphere,roomDuration]=roomSettings.children;
+ const reflections=room.querySelector('.sanctuary-below21'),desk=$id('libraryDesk11');
+ const roomDesk=el('div','card cardpad stack');
+ roomDesk.append(copy(el('h2'),'Çalışma masam','My study desk'),$id('libraryDeskOpen11'),$id('atlasDesk18'),roomSettings.querySelector('[data-go="libraryJournal"]'));
+ desk.before(roomDesk);
+ const roomSelect=studySections('immersiveLibrary',[
+   ['Oturum','Session',[stage,ritual]],
+   ['Ortam','Atmosphere',[roomAtmosphere]],
+   ['Süre','Duration',[roomDuration]],
+   ['Masa / not','Desk / notes',[roomDesk,desk,reflections]]
+ ],[roomSettings]);
+ if(roomSelect){
+   ritual.before(stage);
+   copy(room.querySelector('.pagehead h1'),'Odak kütüphanesi','Focus library');
+   // Settings remain directly reachable, and an open desk remains reachable when returning.
+   const previousDesk=openDesk11;
+   openDesk11=function(){roomSelect(3);return previousDesk()};
+   $id('libraryDeskOpen11').onclick=openDesk11;deskBtn11.onclick=openDesk11;
+   stage.querySelector('.library-actions10').append(action('Ortamı ayarla','Adjust atmosphere',()=>{
+     if(stage.classList.contains('full10'))closeLibrary10();
+     roomSelect(1,true);
+   }));
+   roomSettings.append(action('Oturuma dön','Return to session',()=>roomSelect(0,true),'btn primary'));
+ }
+ // Voyager: goals, syllabus and calendar are independent, shorter screens.
+ const voyager=$id('voyager'),voyHero=voyager.querySelector('.voyager-hero22'),voyGrid=voyager.querySelector('.voyager-grid22');
+ const [voyGoals,voyBulk]=voyGrid.children;
+ const voyTopics=voyager.querySelector('.voyager-topics22'),voyPlan=$id('voyagerPlanForm22').closest('.card');
+ const voySelect=studySections('voyager',[
+   ['Hedefler','Goals',[voyHero,voyGoals]],
+   ['Konular','Topics',[voyBulk,voyTopics]],
+   ['Takvim','Calendar',[voyPlan]]
+ ],[voyGrid]);
+ if(voySelect){
+   // Put the goal form before progress metrics so a new user can act immediately.
+   voyHero.before(voyGrid);
+   voyGoals.append(action('Konuları düzenle','Manage topics',()=>voySelect(1,true),'btn android-voyager-next'));
+   voyTopics.append(action('Takvime rota çıkar','Plan study route',()=>voySelect(2,true),'btn android-voyager-next'));
+   const cap=voyGoals.querySelector('.cardhead .pill');if(cap)copy(cap,'En çok 30','Up to 30');
  }
  // Helpful next actions on empty screens; genuine forms only.
  const emptyActions=[

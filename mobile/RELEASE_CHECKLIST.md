@@ -1,6 +1,6 @@
-# BILVION Focus Android 1.5.0 — yayın kapısı
+# BILVION Focus Android 1.6.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 6. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 7. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 

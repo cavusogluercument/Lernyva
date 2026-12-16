@@ -367,3 +367,24 @@
  .bilvion-android .topbar .top-actions,.bilvion-android .topbar .rowflex>.iconbtn{flex-shrink:0}
  .bilvion-android body:not([data-android-view="home"]) .topbar .crumb{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* 1.6: study workflow steps; native forms keep their existing state and handlers. */
+.bilvion-android .android-study-switch{grid-template-columns:repeat(var(--study-tabs,3),minmax(0,1fr))}
+.bilvion-android .android-study-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bilvion-android .android-study-actions>.btn{min-width:0;white-space:normal}
+.bilvion-android #atlas .atlas-layout18{display:block}
+.bilvion-android #atlas .android-atlas-status{margin:0 0 12px;font-size:13px;line-height:1.45}
+.bilvion-android body.android-reader-mode #atlas>.android-study-switch,.bilvion-android body.android-reader-mode #atlas>.android-atlas-status,.bilvion-android body.android-reader-mode #atlas>.android-page-actions{display:none!important}
+.bilvion-android #booklet #androidBookletExtra .android-workspace-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bilvion-android #booklet #androidBookletExtra .btn{min-width:0;white-space:normal}
+.bilvion-android #voyager .voyager-grid22{grid-template-columns:minmax(0,1fr)}
+.bilvion-android #immersiveLibrary .sanctuary-ritual21 .eyebrow{display:none}
+.bilvion-android #immersiveLibrary .immersive-stage10:not(.full10){min-height:380px}
+@media print{
+ .bilvion-android #bookletResult7.android-panel-hidden{display:block!important}
+ .bilvion-android #booklet .android-study-switch{display:none!important}
+}
+.bilvion-android #atlas .android-atlas-reader-title{font-size:17px;line-height:1.3;overflow-wrap:anywhere;margin:0}
+.bilvion-android body.android-reader-mode #atlas .android-atlas-reader-title{display:none!important}
+.bilvion-android #booklet #androidBookletPages .android-workspace-content{display:grid;gap:9px}
+.bilvion-android #voyager .android-voyager-next{display:block;width:100%;margin-top:12px}
