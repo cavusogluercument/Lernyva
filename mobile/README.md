@@ -1,57 +1,75 @@
-# BILVION Focus — Android (Capacitor)
+# BILVION Focus — Android
 
-This folder contains the native Android wrapper. The existing `/web` application remains the single source of truth; the Android web bundle is copied into `mobile/public/` before Capacitor sync and is intentionally not committed.
+Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Requirements
+## Android 1.0.0 önizlemesi
 
-- Node.js 24+
-- Android Studio 2026.1.4+
-- Android SDK Platform 26+ and Android build tools
-- A physical Android device or emulator for runtime testing
+- Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
+- Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
+- Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
+- Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
+- Yerel APK, 63 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
+- Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
-Capacitor 9.2.0 is pinned across the CLI, core runtime and Android platform.
+## Gereksinimler
 
-## First-time setup (Windows PowerShell)
+- Node.js 24+, npm; bağımlılıkları `npm ci` ile kur.
+- JDK 21 (Android Studio ile gelen veya kurulu tam JDK; yalnızca JRE yeterli değildir).
+- Android Studio 2026.1.4 veya üstü, Android SDK Platform 37.0, Build Tools 36.0.0, Platform Tools.
+- Oluşan uygulama: Android 8.0 / API 26 ve üstü. Compile/target SDK 37.
+- Cihaz veya emülatör, ayrıca fiziksel Android üzerinde mikrofon ve dosya erişimi testleri.
 
-From the repository root:
+## İlk kurulum — Windows PowerShell
+
+Depo kökünden:
 
 ```powershell
 npm ci
 npm run build-device
+npm test
+npm run preflight
 cd mobile
-npm install
-npm run prepare:web
-npm run android:add
-npm run android:sync
+npm ci
+npm test
+npm run android:both
+```
+
+İlk `android:both` komutu Android platformu yoksa oluşturur ve hem APK hem AAB üretir. Android Studio'da projeyi açmak için:
+
+```powershell
 npm run android:open
 ```
 
-In Android Studio, allow Gradle sync to finish, select an emulator or connected device, then run the app.
+Bağımsız hedefler: `npm run android:apk`, `npm run android:aab`. Android Studio SDK Manager içinde gereken paketleri kur ve SDK lisanslarını tamamla.
 
-## Build outputs
+## Çıktılar
 
-After the Android platform has been added:
+| Çıktı | Yol | Kullanım |
+| --- | --- | --- |
+| Debug APK | `android/app/build/outputs/apk/debug/app-debug.apk` | Telefona test kurulumu. Debug anahtarıyla imzalı. |
+| Release AAB | `android/app/build/outputs/bundle/release/app-release.aab` | İmzalanmamış Google Play derleme doğrulaması. |
+
+AAB yüklenmeden önce güvenli, geliştiriciye ait upload key ile imzalanmalıdır. Anahtar, parola, erişim belirteci, yerel SDK yolu veya Android Studio kullanıcı ayarlarını depoya koyma.
+
+## Doğrulama
 
 ```powershell
-npm run android:apk
-npm run android:aab
+npm test
+npx playwright-core install chromium
+npm run test:browser
 ```
 
-- Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
-- Release AAB: `android/app/build/outputs/bundle/release/app-release.aab`
+Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini ve varlık doğrulamasını kontrol eder. Native App eklentisinin geri dönüşleri testte taklit edilir; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı, mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
 
-The AAB produced by this initial pipeline is **unsigned**. It is a build-validation artifact, not ready for Google Play upload. Production distribution requires a protected upload keystore and Gradle signing configuration. Never commit keystores, passwords or signing secrets.
+## Bulut sınırı
 
-## Architecture notes
+Bu önizleme yerel-önceliklidir. Cloudflare Access/Worker hesabı, bulut AI, oda/sosyal işlemler ve sunucu eşitlemesi için Android WebView origin, güvenli yetkilendirme ve veri ayrımı henüz bağlanmamıştır. Android derlemesi bu API isteklerini durdurur ve yerel kullanım mesajı verir; sunucu anahtarı içermez. Bu özellikler çalışıyor diye sunulmamalıdır. Cihaz üzeri AI modeli ayrıca model indirme, donanım ve kapasite doğrulaması gerektirir.
 
-- Native package ID: `com.bilvion.focus`
-- Display name: `BILVION Focus`
-- The web UI and its study/AI/PDF modules are reused; they are not rewritten in Kotlin.
-- The local Android bundle is built from the repository's `web/` directory.
-- No remote `server.url` is configured: the app loads bundled assets rather than silently depending on a hosted page.
-- Native camera, microphone, notifications, share sheet, file access and Android lifecycle integrations need device-level verification and dedicated plugin wiring before they are advertised as native capabilities.
-- Cloudflare Worker/API authentication and the Android WebView origin/cookie flow must be validated separately before relying on account-backed features. Do not weaken Cloudflare Access or embed API keys to work around this.
+## Derleme mimarisi
 
-## Troubleshooting
-
-Run `npm run build-device` at the repository root before preparing Android assets. If the generated native project is missing, run `npm run android:add` from this folder once. If Android Studio reports an SDK or Gradle error, install the SDK version requested by the generated Gradle project and resync.
+- `mobile/prepare:web`: PWA kaynaklarını geçici klasöre kopyalar, eksikleri doğrular, Android'e özgü adaptasyonları uygular ve yalnızca testi geçen paketi değiştirir.
+- `mobile/native/`: Android arayüzü, menü erişimi ve cihaz gezinme davranışı.
+- `scripts/configure-android.mjs`: deterministik ikon, splash, izin, SDK hedefi ve güvenlik ayarı.
+- `package-lock.json`: sabitlenmiş npm bağımlılıkları.
+- `.github/workflows/android.yml`: web kontrolleri, native testler, tarayıcı regresyonu, APK/AAB ve imza/zip kontrolü. GitHub Actions hesap kotası veya ödeme durumu nedeniyle runner tahsis edilemiyorsa Windows üzerinden yukarıdaki komutlar kullanılabilir.

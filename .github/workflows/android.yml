@@ -1,14 +1,12 @@
 name: BILVION Focus Android
 
 on:
-  push:
-    branches:
-      - feat/android-capacitor-foundation
   pull_request:
     paths:
       - 'web/**'
       - 'mobile/**'
       - 'scripts/**'
+      - 'tests/**'
       - '.github/workflows/android.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -17,10 +15,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: bilvion-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -28,6 +30,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
 
       - uses: actions/setup-java@v4
         with:
@@ -36,43 +41,44 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK platform
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+      - name: Install the SDK requested by Capacitor 9.2.0 / AGP 9.4.1
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
 
-      - name: Diagnose build environment
+      - name: Build and verify unchanged web app
         run: |
-          node --version
-          npm --version
-          java -version
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          test -n "$ANDROID_HOME" || test -n "$ANDROID_SDK_ROOT"
-
-      - name: Install and verify existing web application
-        run: |
-          set -euxo pipefail
           npm ci
           npm run build-device
           npm test
           npm run preflight
 
-      - name: Install Capacitor Android shell
+      - name: Install pinned native dependencies and verify bundle
+        working-directory: mobile
+        run: |
+          npm ci
+          npm test
+
+      - name: Mobile browser regression
+        working-directory: mobile
+        run: |
+          npx playwright-core install --with-deps chromium
+          npm run test:browser
+
+      - name: Produce APK and AAB
+        working-directory: mobile
+        run: npm run android:both
+
+      - name: Inspect artifacts
         working-directory: mobile
         run: |
           set -euxo pipefail
-          npm install --no-audit --no-fund
-          npm run prepare:web
-          npx cap --version
-          npx cap add android --verbose
-          npx cap sync android --verbose
-
-      - name: Build debug APK
-        working-directory: mobile/android
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
-
-      - name: Build release AAB (unsigned validation artifact)
-        working-directory: mobile/android
-        run: ./gradlew --no-daemon --stacktrace bundleRelease
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$APK"
+          unzip -tq "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/bilvion-apk-badging.txt"
+          head -15 "$RUNNER_TEMP/bilvion-apk-badging.txt"
+          sha256sum "$APK" "$AAB"
 
       - name: Upload Android build artifacts
         uses: actions/upload-artifact@v4

@@ -1,0 +1,71 @@
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+export async function configureAndroid(androidRoot = resolve(mobileRoot, 'android'), logo = resolve(mobileRoot, '..', 'web', 'icon-512.png')) {
+  const main = resolve(androidRoot, 'app', 'src', 'main');
+  const res = resolve(main, 'res');
+  const manifest = resolve(main, 'AndroidManifest.xml');
+  let xml = await readFile(manifest, 'utf8');
+  if (!/android:allowBackup="(?:true|false)"/.test(xml)) throw new Error('Review Android manifest template: allowBackup missing');
+  // Study documents and notes stay local; users can make explicit exports within BILVION.
+  xml = xml.replace(/android:allowBackup="(?:true|false)"/, 'android:allowBackup="false"');
+  if (!xml.includes('android:usesCleartextTraffic=')) {
+    xml = xml.replace('<application', '<application\n        android:usesCleartextTraffic="false"');
+  }
+  for (const permission of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS']) {
+    const entry = `<uses-permission android:name="android.permission.${permission}" />`;
+    if (!xml.includes('android.permission.' + permission)) xml = xml.replace('</manifest>', `    ${entry}\n</manifest>`);
+  }
+  await writeFile(manifest, xml);
+
+  await mkdir(resolve(res, 'drawable-nodpi'), { recursive: true });
+  await cp(logo, resolve(res, 'drawable-nodpi', 'bilvion_logo.png'));
+  const adaptive = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@drawable/bilvion_logo_foreground"/>
+</adaptive-icon>
+`;
+  const foreground = `<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bilvion_logo" android:inset="13%"/>
+`;
+  await writeFile(resolve(res, 'drawable', 'bilvion_logo_foreground.xml'), foreground);
+  for (const name of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+    await writeFile(resolve(res, 'mipmap-anydpi-v26', name), adaptive);
+  }
+  await writeFile(resolve(res, 'values', 'ic_launcher_background.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="ic_launcher_background">#111629</color></resources>
+`);
+  const styles = resolve(res, 'values', 'styles.xml');
+  let theme = await readFile(styles, 'utf8');
+  const launch = '<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">';
+  if (!theme.includes(launch)) throw new Error('Review Android splash theme template');
+  if (!theme.includes('windowSplashScreenAnimatedIcon')) {
+    theme = theme.replace(launch, launch + `
+        <item name="windowSplashScreenBackground">#111629</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/bilvion_logo_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`);
+    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#111629</item>');
+  }
+  await writeFile(styles, theme);
+
+  const gradle = resolve(androidRoot, 'app', 'build.gradle');
+  let build = await readFile(gradle, 'utf8');
+  if (!/\btargetSdk(?:Version)?\s*[= ]/.test(build)) {
+    const anchor = 'minSdkVersion rootProject.ext.minSdkVersion';
+    if (!build.includes(anchor)) throw new Error('Review Android Gradle SDK template');
+    build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
+  }
+  build = build.replace(/\bversionName "1\.0"/, 'versionName "1.0.0"');
+  await writeFile(gradle, build);
+  return { version: '1.0.0', logo: true, microphone: true, cleartext: false, automaticBackup: false };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await configureAndroid();
+  console.log('Configured BILVION launcher, splash, local-data policy and microphone permission.');
+}
