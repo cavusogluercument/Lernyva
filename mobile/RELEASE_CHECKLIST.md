@@ -1,6 +1,6 @@
-# BILVION Focus Android 1.9.0 — yayın kapısı
+# BILVION Focus Android 2.0.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 10. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 11. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -21,12 +21,18 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 - [ ] Dokunsal geri bildirim: uygulama tercihi ve sistem dokunsal ayarı açık/kapalı.
 - [ ] Erişilebilirlik (TalkBack, büyük yazı, dokunma alanları), uzun oturum, yedek dışa/içe aktarımı. Preview ve üretim kimlikleri ayrı olduğundan veri geçişini açıkça test et.
 
+## AI hizmeti yayın kapısı
+
+- [ ] Merkezi geçit, gerçek cihaz ve gerçek OpenAI hesabı; kota, maliyet, kötüye kullanım ve ağa erişim testi.
+- [ ] Uygunsuz çıktı denetimi, uygulama içi bildirim ve düzenli güvenlik inceleme süreci; gizlilik/saklama sürelerini doğrula.
+- [ ] Gerçek WebGPU model indirme, yerel üretim, düşük RAM ve uyumsuz telefon testleri.
+
 ## Üretim yayınlama
 
 - [ ] Geliştiriciye ait, güvenli upload key ile release AAB imzala; debug anahtarını kullanma, anahtarı Git'e ekleme.
 - [ ] Play Console'da güncel gereksinimleri ve paket/versionCode uyumunu kontrol et, dahili test kanalına yükle.
 - [ ] [Mağaza hazırlığı](PLAY_LAUNCH.md): TR/EN mağaza metinleri ve gerçek sürüm ekran görüntüleri; ikon 512 × 512 RGBA, tanıtım grafiği 1024 × 500 RGB.
-- [ ] Doğrulanmış geliştirici iletişimi, herkese açık HTTPS gizlilik politikası ve uygulama içinden erişim. Uygulama içeriği, izinler ve veri güvenliği beyanını gerçek işlevlerle ve gerçek cihaz ağ denetimiyle eşleştir; bulut AI ve hesap eşitlemesi bağlı değildir.
+- [ ] Doğrulanmış geliştirici iletişimi, herkese açık HTTPS gizlilik politikası ve uygulama içinden erişim. Uygulama içeriği, izinler ve veri güvenliği beyanını gerçek işlevlerle ve gerçek cihaz ağ denetimiyle eşleştir; bulut AI yalnızca yapılandırılmış ve doğrulanmış merkezi hizmette; hesap eşitlemesi kapalıdır.
 - [ ] Hesap için uygulanıyorsa kapalı testte en az 12 katılımcının kesintisiz 14 günlük katılımı; üretim erişimi başvurusu ve Play incelemesi.
 - [ ] Dahili test geri bildirimleri ve cihaz testleri geçince çekme isteğini birleştirip üretim yayınını değerlendir.
 

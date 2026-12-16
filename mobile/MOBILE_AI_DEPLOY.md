@@ -1,0 +1,35 @@
+# BILVION Focus 2.0 — ortak AI geçidi
+Kullanıcıdan OpenAI anahtarı alınmaz. API anahtarı yalnızca Cloudflare Worker secret olarak tutulur. Android APK içine yalnız geçidin herkese açık HTTPS origin'i girer. Mevcut özel PWA erişim kuralları değişmez.
+
+## Önkoşullar
+- Geliştiricinin Cloudflare hesabı, OpenAI API projesi, harcama takibi ve onayladığı bütçe. ChatGPT aboneliği API kotası değildir.
+- Geçidin varsayılanı kapalıdır. Önizleme APK'sı canlı geçit olmadan derlenir. Cihaz içi model gerçek WebGPU ve model ağırlığı indirme testi gerektirir.
+- Doğrulanmış gizlilik politikası, destek e-postası, sağlayıcıların veri saklama koşulları ve moderasyon/rapor inceleme süreci. Genel erişim için bot koruması, yük testi ve maliyet izleme; üretimde kullanıcı başına adil kota için hesap/Play Integrity eklenmesi değerlendirilmeli. Origin tek başına kimlik doğrulama değildir.
+
+## Cloudflare hazırlığı (repo kökünde PowerShell)
+1. `npx wrangler login` (tarayıcıda hesabını onayla).
+2. `npx wrangler d1 create bilvion-ai-quota` komutunun verdiği database_id'yi al.
+3. `Copy-Item wrangler.mobile-ai.example.jsonc wrangler.mobile-ai.local.jsonc` ve **yalnız** yerel kopyada database_id'yi değiştir. Rate limit namespace hesabında benzersiz olmalı. DAILY_LIMIT ilk aşamada 100 toplam istek/gün; UTC günü, her IP için üç istek/dakika yaklaşık sınır. Bu değer bir para bütçesi değildir; hata/filtrelenen istek de kota tüketebilir. AI_ENABLED ilk aşamada false.
+4. `npx wrangler d1 migrations apply AI_QUOTA --remote --config wrangler.mobile-ai.local.jsonc`
+5. `npx wrangler deploy --config wrangler.mobile-ai.local.jsonc`
+6. `npx wrangler secret put OPENAI_API_KEY --config wrangler.mobile-ai.local.jsonc` (gizli etkileşimli girişe geliştiricinin anahtarını yapıştır; sohbete, koda, git'e yazma).
+7. Güvenlik ve veri beyanı tamamlandıktan sonra **yerel** kopyada AI_ENABLED true yap ve deploy et. Saniyelik/dakikalık hız sınırları, D1 global günlük rezervasyon ve OpenAI proje harcama takibini ayrı yönet. Public erişim kötüye kullanımı kotayı tüketebilir. Gerekirse AI_ENABLED false ile kapat.
+8. Worker'ın verdiği HTTPS origin'i al. Android derlemesinde:
+   ```powershell
+   $env:BILVION_AI_GATEWAY = "https://GERCEK-WORKER-ADRESIN.workers.dev"
+   cd mobile
+   npm ci
+   npm run android:both
+   ```
+   Sadece URL pakete yazılır. Gerçek Android'de kaynak onayı, plan/kart, ağ yok, kota, filtre, rapor ve eski kayıtların korunmasını dene. Bu yapı uç nokta ve model hazır olduğunda kullanıcı için anahtarsız çalışır.
+
+## Sunucu sınırları
+- /study: açık onay, maksimum 2800 karakter, yaklaşık 3/IP/dk, D1 atomik global günlük çağrı sınırı, sabit model ve 1300 çıktı token sınırı, giriş/çıkış moderasyonu, kaynak alıntısı doğrulaması. PWA API'si açılmaz.
+- /report: açık onay, neden ve üretilmiş içerik en fazla 1500 karakter. IP kaydedilmez. Günde en fazla 50 rapor; ayrı hız sınırı. Geliştirici D1 ai_reports tablosunu düzenli incelemeli ve silme/saklama politikasını uygulamalı. Bu aşamada yönetim ekranı yok.
+- Gerçek model çağrısı ve Cloudflare dağıtımı bu çevrede yapılmadı; unit testlerde HTTP yanıtları taklit edildi. Moderasyon tam güvenlik garantisi değildir.
+
+Resmi teknik kaynaklar:
+https://developers.openai.com/api/docs/guides/structured-outputs
+https://developers.openai.com/api/docs/guides/moderation
+https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+https://support.google.com/googleplay/android-developer/answer/14094294

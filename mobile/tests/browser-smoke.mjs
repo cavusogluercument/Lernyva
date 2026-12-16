@@ -154,12 +154,28 @@ try {
   await page.locator('#androidExtraTools summary').click();
   assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),true);
   await page.locator('#androidExtraTools summary').click();
+  assert.equal(await page.locator('#mobileDock27').evaluate(e=>e.firstElementChild.id),'dockMore27');
+  await page.locator('#androidAiHome').click();
+  assert.equal(await active(),'coach');
+  assert.equal(await page.locator('#androidAiEngine option[value=cloud]').isDisabled(),true);
+  await page.locator('#androidAiText').fill('Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışığı soğurur.');
+  await page.locator('#androidAiGenerate').click();
+  assert.equal(await page.locator('#androidAiDevice').evaluate(e=>e.open),true);
+  await page.evaluate(()=>{window.__deviceBackup=[deviceIsReady26, rpcDevice26];});
+  // A true model inference is NOT claimed: validate protocol/UI with a controlled response.
+  await page.evaluate(()=>{deviceWorker26={};deviceLoaded26='test';deviceVerified26=true;rpcDevice26=async()=>({text:JSON.stringify({summary:[{text:'Işık enerjisi dönüşür.',evidence:'Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.'}],cards:[{question:'Klorofil ne yapar?',answer:'Işığı soğurur.',evidence:'Klorofil ışığı soğurur.'}]})});});
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).click();
+  assert.equal(await page.evaluate(()=>data.cards.some(c=>c.question==='Klorofil ne yapar?')),true);
+  await page.evaluate(()=>{rpcDevice26=window.__deviceBackup[1];deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;delete window.__deviceBackup;data.cards=data.cards.filter(c=>c.question!=='Klorofil ne yapar?');save();render();});
+  await page.evaluate(()=>androidCallbacks.backButton());
+  assert.equal(await active(),'home');
   await page.locator('#dockMore27').click();
   assert.equal(await page.locator('#androidMenuFlat').isVisible(),true);
   assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['tasks','simulator','vivaVoice','profile']);
   assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'All legacy catalog entries hidden');
   assert.equal(await page.locator('#navSearch6').isVisible(),false,'One global search only');
-  const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup'];
+  const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup','coach'];
   assert.deepEqual(await page.evaluate(()=>localRecords13().filter(r=>r.type==='view').map(r=>r.id).sort()),pageIds.sort());
   for(const id of ['simulator','vivaVoice']){
     await page.locator('#androidMenuFlat [data-android-launch="'+id+'"]').click();
@@ -239,7 +255,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/1\.9\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/2\.0\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {normalizeGateway} from '../native/android-ai-core.mjs';
 
 const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cloudMessage = 'Bu Android sürümünde bulut AI, hesap ve sunucu özellikleri henüz bağlanmadı. Yerel çalışma araçlarını kullanabilirsin.';
@@ -54,7 +55,7 @@ async function adaptScripts(root) {
     ['<html lang="tr">', '<html lang="tr" class="bilvion-android">'],
     ['</head>', '<link rel="stylesheet" href="/android-ui.css"></head>'],
     ['<script src="/pdf-compat.js">', '<script src="/android-shell.js"></script><script src="/pdf-compat.js">'],
-    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script><script src="/android-dashboard-core.js"></script><script src="/android-dashboard.js"></script><script src="/android-tools-core.js"></script><script src="/android-tools.js"></script><script src="/android-experience.js"></script>']
+    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script><script src="/android-dashboard-core.js"></script><script src="/android-dashboard.js"></script><script src="/android-tools-core.js"></script><script src="/android-tools.js"></script><script src="/android-experience.js"></script><script type="module" src="/android-ai.mjs"></script>']
   ]);
   await patch('app.js', [
     ['function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};save()}', 'function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};const saved=save();globalThis.BilvionFocusRuntime?.sync(saved);return saved}'],
@@ -95,8 +96,10 @@ async function adaptScripts(root) {
 }
 
 function shellSource(manifest) {
+  const gateway=normalizeGateway(process.env.BILVION_AI_GATEWAY||'');
   return `'use strict';
 globalThis.BilvionAndroid = Object.freeze({
+  aiGateway: ${JSON.stringify(gateway)},
   cloudFetch: async () => { throw new Error(${JSON.stringify(cloudMessage)}); },
   checkAssets: async () => {
     const entries = Object.entries(${JSON.stringify(manifest)});
@@ -131,7 +134,7 @@ export async function prepareWeb(source, destination) {
     // Cloudflare response configuration must not be installed as an executable web asset.
     await rm(resolve(staging, '_headers'), { force: true });
     await adaptScripts(staging);
-    const extras = ['/android-ui.css', '/android-ui.js', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js'];
+    const extras = ['/android-ui.css', '/android-ui.js', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js','/android-ai.mjs','/android-ai-core.mjs'];
     for (const path of extras) await cp(resolve(mobileRoot, 'native', '.' + path), resolve(staging, '.' + path));
     const manifest = {};
     for (const path of [...core, ...extras]) {

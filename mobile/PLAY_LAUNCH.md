@@ -1,6 +1,6 @@
-# BILVION Focus 1.9.0 — Google Play yayın taslağı
+# BILVION Focus 2.0.0 — Google Play yayın taslağı
 
-Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. İlk sürümde reklam, üyelik, topluluk, uzaktan AI ve hesap eşitlemesi sunulmaz.
+Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. Reklam, üyelik, topluluk ve hesap eşitlemesi sunulmaz. Bulut AI, merkezi geçit doğrulanıp devreye alındıktan sonra sunulabilir.
 
 ## Mağaza metni
 
@@ -20,7 +20,7 @@ BILVION Focus ile kendi çalışma ritmini oluştur. Odak sayacın, görevlerin,
 • İlerleme: Tamamlanan gerçek odak sürelerini ve 7/30 günlük çalışma geçmişini izle.
 • Tercihler: Açık/koyu tema, kişiselleştirilebilir kısayollar, isteğe bağlı Android widget'ı, yerel kayıt yedekleme.
 
-Temel çalışma araçları çevrimdışı kullanılabilir. Ses tanıma desteği cihazın konuşma hizmetine ve izinlerine bağlıdır. Bu sürümde hesap eşitlemesi veya çevrimiçi AI hizmeti bulunmaz.
+Temel çalışma araçları çevrimdışı kullanılabilir. Ses tanıma desteği cihazın konuşma hizmetine ve izinlerine bağlıdır. Hesap eşitlemesi yoktur. Cihaz içi AI, uyumlu GPU ve model indirme gerektirir; bulut AI ancak canlı hizmet doğrulandıktan sonra mağaza metnine eklenmelidir.
 
 EN full description:
 
@@ -33,7 +33,7 @@ Build a study rhythm that works for you. BILVION Focus brings your focus timer, 
 • Progress: Track completed focus time and real 7- or 30-day study records.
 • Preferences: Light and dark themes, customizable shortcuts, an optional Android widget and local backups.
 
-Core study tools work offline. Speech recognition depends on the device's speech service and permissions. This version does not provide account sync or online AI services.
+Core study tools work offline. Speech recognition depends on the device's speech service and permissions. Account sync is not provided. On-device AI requires a compatible GPU and model download; advertise cloud AI only after live validation.
 
 ## Sürüm notları
 TR: Dört seçenekli menü, tek arama, çalışma alanları içinde doğrudan araç erişimi, tek ayarlar ekranı ve bağlamsal geri gezinme.
@@ -41,11 +41,11 @@ EN: Four-entry menu, one search, contextual study actions, unified settings and 
 
 ## Yayın varlıkları
 - 512 × 512 RGBA ikon; 1024 × 500 RGB tanıtım grafiği.
-- Gerçek 1.9 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
+- Gerçek 2.0 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
 - Test kullanıcılarına gerçek, tarafsız geri bildirim sorun. Puan/yorum karşılığında ödül, olumlu yorum şartı veya garanti edilen mağaza sıralaması yok.
 
 ## Yayın kapısı
-- Üretim kimliği: com.bilvion.focus; versionName 1.9.0; versionCode 10; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
+- Üretim kimliği: com.bilvion.focus; versionName 2.0.0; versionCode 11; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
 - Play Console'da hedef API şartını tekrar doğrula. 31.08.2026 itibarıyla yeni uygulama/güncellemeler için API 36 veya üzeri talep edilir.
 - Geliştirici adı ve yayın/destek e-postası sahibinden doğrulanacak. Gizlilik politikasının TR/EN metnini, iletişim adresini ve yürürlük tarihini kesinleştir; erişilebilir HTTPS sayfası yayınla; uygulama içinden ve mağazadan erişimi test et.
 - Veri güvenliği formunu tüm gerçek veri akışları (işletim sistemi ses sağlayıcısı, olası ağ istekleri, açık kullanıcı dışa aktarma, yerel veriler) doğrulanmadan kesinleştirme. Android izinlerini Play Console beyanıyla eşleştir.

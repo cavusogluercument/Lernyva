@@ -74,7 +74,7 @@
   const route = home.querySelector('.orbit-route17');
   if (route) dashboard.append(route);
 
-  // Android's bottom navigation uses the five most frequent destinations.
+  // Four study destinations plus a leading menu control.
   const dockEntries = [
     ['home', '⌂', 'Bugün', 'Today'],
     ['planner', '▦', 'Plan', 'Plan'],
@@ -95,6 +95,7 @@
   more.setAttribute('aria-expanded', 'false');
   more.querySelector('i').setAttribute('aria-hidden', 'true');
   language(more.querySelector('span'), 'Menü', 'Menu');
+  dock.prepend(more);
   more.onclick = () => document.getElementById('menuBtn').click();
 
   document.getElementById('skip').textContent = '»';
@@ -225,7 +226,7 @@
         const view=document.body.dataset.androidView;
         // Direct shortcut from Today returns to Today. A contextual child
         // otherwise returns to its owning parent, never to a stale page.
-        const destination=enteredFrom==='home'?'home':parentView[view]||'home';
+        const destination=view==='coach'&&['home','planner','library','atlas','synapse','vivaVoice'].includes(enteredFrom)?enteredFrom:enteredFrom==='home'?'home':parentView[view]||'home';
         navigate(destination);return;
       }
       persist();

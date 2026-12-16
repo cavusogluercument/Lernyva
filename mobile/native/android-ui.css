@@ -492,3 +492,21 @@
 .bilvion-android .android-theme-card{display:grid;gap:10px;margin:0 0 14px;padding:16px}
 .bilvion-android .android-theme-card h2{font-size:16px;margin:0}
 .bilvion-android .android-theme-card .android-theme-button{min-height:46px;padding:10px;border:1px solid var(--android-line);border-radius:12px;background:var(--android-surface-raised);color:var(--ink);font-weight:700}
+
+/* 2.0: leading menu control and one contextual AI workspace. */
+.bilvion-android .mobile-dock27 #dockMore27{border-right:1px solid var(--android-line)}
+.bilvion-android .android-ai-panel{display:grid;gap:12px;padding:16px;margin-bottom:14px;min-width:0}
+.bilvion-android .android-ai-field{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:650}
+.bilvion-android .android-ai-panel textarea{resize:vertical;min-height:130px;max-width:100%;width:100%;line-height:1.5}
+.bilvion-android .android-ai-panel .field,.bilvion-android .android-ai-panel .btn{min-height:46px;width:100%;min-width:0}
+.bilvion-android .android-ai-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;padding:10px;background:var(--android-surface-raised);border-radius:12px}
+.bilvion-android .android-ai-consent input{width:22px;height:22px;flex:none;accent-color:var(--android-primary)}
+.bilvion-android .android-ai-provider,.bilvion-android .android-ai-status{font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:0}
+.bilvion-android .android-ai-result{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.bilvion-android .android-ai-item{display:grid;gap:7px;padding:13px;border:1px solid var(--android-line);border-radius:12px;background:var(--android-bg)}
+.bilvion-android .android-ai-item p{margin:0;white-space:pre-wrap}
+.bilvion-android .android-ai-item small{border-left:2px solid var(--android-primary);padding-left:8px;line-height:1.5}
+.bilvion-android .android-ai-home{width:100%;min-height:48px;border:1px solid var(--android-line);background:var(--android-surface-raised);color:var(--android-primary);margin:4px 0 10px;font-weight:700}
+.bilvion-android .android-ai-device{padding:14px;margin:10px 0}
+.bilvion-android .android-ai-device summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.bilvion-android .android-ai-panel [hidden],.bilvion-android .android-ai-device[hidden]{display:none!important}

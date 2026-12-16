@@ -46,7 +46,7 @@ try{
  };
  const flatMenu=await page.locator('#androidMenuFlat').count()===1;
  const menuStates=flatMenu?['default']:['default','learning','advanced','search'];
- const detailStates=flatMenu?['androidProfileDetails','androidPrivacyDetails']:[];
+ const detailStates=flatMenu?['androidProfileDetails','androidPrivacyDetails','androidAiDevice']:[];
  const detailCaptures=[];
  const setMenu=async state=>{
    await page.evaluate(state=>{
@@ -87,12 +87,12 @@ try{
    await closeMenu();
   }
   if(!menuOnly)for(const state of detailStates){
-   await show('profile');
-   await page.evaluate(state=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=d.id===state;document.getElementById(state).scrollIntoView({block:'start',behavior:'instant'})},state);
-   const file=theme+'/profile-'+(state==='androidProfileDetails'?'language':'privacy')+'.png';
+   await show(state==='androidAiDevice'?'coach':'profile');
+   await page.evaluate(state=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=d.id===state;document.getElementById(state).scrollIntoView({block:'start',behavior:'instant'})},state);
+   const file=theme+'/'+(state==='androidAiDevice'?'ai-model':'profile-'+(state==='androidProfileDetails'?'language':'privacy'))+'.png';
    await page.screenshot({path:resolve(out,file),animations:'disabled'});
    detailCaptures.push({theme,state,file,...await measure()});
-   await page.evaluate(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=false});
+   await page.evaluate(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=false});
   }
   console.log(theme+' '+(menuOnly?0:targets.length)+' viewport screenshots + '+(newMenu?menuStates.length:0)+' drawer screenshots');
  }

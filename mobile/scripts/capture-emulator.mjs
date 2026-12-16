@@ -55,10 +55,10 @@ try{
   if(p){clearTimeout(p.timeout);pending.delete(msg.id);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}
  });
  for(let n=0;n<20;n++){if(await evaluate("Boolean(document.querySelector('.android-actions') && typeof navigate==='function')"))break;await delay(500);}
- initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),flatMenu:!!document.getElementById('androidMenuFlat'),settingsDetails:[...document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails')].map(n=>({id:n.id,open:n.open})),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
+ initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),flatMenu:!!document.getElementById('androidMenuFlat'),settingsDetails:[...document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice')].map(n=>({id:n.id,open:n.open})),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
  if(!initial.views?.length||!initial.view)throw Error('BILVION workspace not ready');
  const menuStates=initial.flatMenu?['default']:initial.newMenu?['default','learning','advanced','search']:[];
- const detailStates=initial.flatMenu?['androidProfileDetails','androidPrivacyDetails']:[];
+ const detailStates=initial.flatMenu?initial.settingsDetails.map(x=>x.id):[];
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});
@@ -68,7 +68,7 @@ try{
    for(const tab of targets){
     const name=v.id+(tab&&tab.index!=='0'?'-tab-'+tab.index:'');
     try{
-     await evaluate(`navigate(${JSON.stringify(v.id)});if(${v.id==='profile'})for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=false;true`);
+     await evaluate(`navigate(${JSON.stringify(v.id)});if(${v.id==='profile'})for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=false;true`);
      if(tab)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+tab.index+'"]')}).click();true`);
      await evaluate('window.scrollTo(0,0);true');await delay(450);
      const active=await evaluate("document.querySelector('.view.active')?.id");
@@ -101,19 +101,20 @@ try{
   }
   await evaluate("if(document.getElementById('sidebar').classList.contains('open'))document.getElementById('navShade17').click();true");
   for(const state of detailStates){
-   const file='profile-'+(state==='androidProfileDetails'?'language':'privacy')+'.png';
+   const view=state==='androidAiDevice'?'coach':'profile';
+   const file=(state==='androidAiDevice'?'ai-model':'profile-'+(state==='androidProfileDetails'?'language':'privacy'))+'.png';
    try{
-    await evaluate(`navigate('profile');for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=d.id===${JSON.stringify(state)};document.getElementById(${JSON.stringify(state)}).scrollIntoView({block:'start',behavior:'instant'});true`);
+    await evaluate(`navigate(${JSON.stringify(view)});for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=d.id===${JSON.stringify(state)};document.getElementById(${JSON.stringify(state)}).scrollIntoView({block:'start',behavior:'instant'});true`);
     await delay(450);
     const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
     const png=run(['-s',selected,'exec-out','screencap','-p'],true);
     if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
     await writeFile(resolve(out,theme,file),png);
-    captures.push({id:'profile',title:'Settings detail',tab:state,theme,file:theme+'/'+file,...metrics});
+    captures.push({id:view,title:'Settings detail',tab:state,theme,file:theme+'/'+file,...metrics});
     console.log(theme+' '+file+' OK');
-   }catch(e){errors.push({view:'profile',tab:state,theme,error:e.message});}
+   }catch(e){errors.push({view,tab:state,theme,error:e.message});}
   }
-  await evaluate("for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails'))d.open=false;true");
+  await evaluate("for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=false;true");
 
  }
  const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;

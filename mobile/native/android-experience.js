@@ -68,7 +68,7 @@
  // Keep hidden navigation nodes for the legacy record/search/navigation code;
  // the user-facing catalog is explicitly allowlisted rather than another hierarchy.
  const sidebar=$id('sidebar'),search=$id('navSearch6');
- const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','coach','manage','exams','adaptive','adaptiveExam','mastery','tutor','studio','insights']);
+ const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about','ultra','apex','apexEvidence','deviceLab','momentum','journey','career','universe','manage','exams','adaptive','adaptiveExam','mastery','tutor','studio','insights']);
  const pageNames=[
   ['home','Bugün','Today','pomodoro sayaç timer odak'],
   ['planner','Plan','Plan','takvim haftalık program hedef'],
@@ -78,6 +78,7 @@
   ['simulator','Denemeler','Practice exams','sınav test soru bankası'],
   ['vivaVoice','Sözlü prova','Oral practice','ses mikrofon konuşma'],
   ['profile','Ayarlar','Settings','profil gizlilik tema dil izin'],
+  ['coach','AI çalışma asistanı','AI study assistant','yapay zeka özet kart ai plan'],
   ['atlas','PDF okuyucu','PDF reader','pdf okuma'],
   ['booklet','Kitapçık','Booklet','kitapçık çalışma kağıdı'],
   ['notebook','Ders notları','Study notes','not defter'],
@@ -115,7 +116,7 @@
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 1.9.0','BILVION Focus · 1.9.0');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 2.0.0','BILVION Focus · 2.0.0');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -169,7 +170,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.9.0 · Yerel çalışma alanı','Version 1.9.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 2.0.0 · Yerel çalışma alanı','Version 2.0.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -210,7 +211,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 1.9.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.9.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 2.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 2.0.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');

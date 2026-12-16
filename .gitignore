@@ -44,3 +44,5 @@ deliverables/
 *.aab
 *.jks
 *.keystore
+
+wrangler.mobile-ai.local.jsonc

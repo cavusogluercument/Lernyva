@@ -2,13 +2,13 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.9.0 önizlemesi
+## Android 2.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
-- Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
+- Alt gezinme: Menü, Bugün, Plan, Kaynaklar, Tekrar. Türkçe karakter ve günlük terimlerle menü araması.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 70 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 72 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
@@ -72,7 +72,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.9.0 / versionCode 10. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 2.0.0 / versionCode 11. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 
@@ -124,9 +124,11 @@ npm run test:browser
 
 Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini, kısayol tercihlerini, gerçek seans analizi ve bugünkü planı ve varlık doğrulamasını kontrol eder. Widget izin/veri temizleme, dokunsal geri bildirim köprüsü ve gerçek PDF dosyası ile okuma/zoom kontrolleri de sınanır. Native App, Local Notifications ve FocusTools eklentilerinin geri dönüşleri testte taklit edilir; izin, alarm iptali, arka plan ve soğuk açılış senaryoları doğrulanır; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı ve gerçek alarm teslimi (izin reddi, Doze ve yeniden açılış dahil), mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
 
-## Bulut sınırı
-
-Bu önizleme yerel-önceliklidir. Cloudflare Access/Worker hesabı, bulut AI, oda/sosyal işlemler ve sunucu eşitlemesi için Android WebView origin, güvenli yetkilendirme ve veri ayrımı henüz bağlanmamıştır. Android derlemesi bu API isteklerini durdurur ve yerel kullanım mesajı verir; sunucu anahtarı içermez. Bu özellikler çalışıyor diye sunulmamalıdır. Cihaz üzeri AI modeli ayrıca model indirme, donanım ve kapasite doğrulaması gerektirir.
+## 2.0 — AI çalışma asistanı ve sol menü
+- AI asistanı Bugün, Plan ve Kaynaklar'da bağlamsal giriş sunar. Kaynak özeti, kaynak alıntılı kartlar, hedef/süreye göre çalışma planı.
+- Cihaz içi model, WebGPU uyumu, açık indirme onayı ve gerçek yerel üretim testi ister. Başarısız veya desteklenmeyen cihazlarda klasik araçlar kalır.
+- Ayrı, merkezi bulut geçidi, kullanıcı API anahtarı istemez. Yapılandırılmamış APK'da bulut devre dışıdır. PWA'nın özel hesap, sesli bulut, sosyal ve eşitleme uçları hâlâ kapalı. [Sunucu yayını ve maliyet/gizlilik kapıları](MOBILE_AI_DEPLOY.md).
+- Her kaynak alıntısı doğrulanır; üretilen kartlar sadece kullanıcı onayıyla kaydedilir.
 
 ## Derleme mimarisi
 

@@ -84,7 +84,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 10').replace(/\bversionName "[^"]+"/, 'versionName "1.9.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 11').replace(/\bversionName "[^"]+"/, 'versionName "2.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -102,7 +102,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
 </resources>
 `);
   await writeFile(gradle, build);
-  return { version: '1.9.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
+  return { version: '2.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

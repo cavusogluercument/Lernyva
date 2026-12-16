@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS ai_daily_usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL CHECK(calls >= 0));
+CREATE TABLE IF NOT EXISTS ai_reports (
+ id INTEGER PRIMARY KEY, day TEXT NOT NULL, reason TEXT NOT NULL, excerpt TEXT NOT NULL, created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ai_reports_day ON ai_reports(day);
