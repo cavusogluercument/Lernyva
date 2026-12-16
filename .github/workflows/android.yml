@@ -47,6 +47,7 @@ jobs:
         working-directory: mobile
         run: |
           npm install --no-audit --no-fund
+          npm run prepare:web
           npm run android:add
           npm run android:sync
 
