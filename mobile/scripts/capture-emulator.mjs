@@ -61,6 +61,8 @@ try{
  const detailMeta={androidProfileDetails:['profile','profile-language'],androidPrivacyDetails:['profile','profile-privacy'],androidAiDevice:['coach','ai-model'],androidAiEngineDetails:['coach','ai-engine'],androidAiLibrary:['coach','ai-library'],androidVivaAdvanced:['vivaVoice','viva-options'],aiQuestion:['coach','ai-question'],aiPlan:['coach','ai-plan']};
  const detailStates=initial.flatMenu?[...initial.settingsDetails.map(x=>x.id),'aiQuestion','aiPlan']:[];
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
+ const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;
+ const checkpoint=()=>writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});
   await evaluate(`if(document.body.classList.contains('light')!==${theme==='light'})document.getElementById('themeBtn').click(); true`);
@@ -114,11 +116,13 @@ try{
     console.log(theme+' '+file+' OK');
    }catch(e){errors.push({view,tab:state,theme,error:e.message});}
   }
-  await evaluate("for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;const m=document.getElementById('androidAiMode');if(m){m.value='source';m.dispatchEvent(new Event('change'));}const e=document.getElementById('androidAiEngine');if(e){e.value='local';e.dispatchEvent(new Event('change'));}true");
+  await checkpoint();
+  try{
+   await evaluate("(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;const m=document.getElementById('androidAiMode');if(m){m.value='source';m.dispatchEvent(new Event('change'));}const e=document.getElementById('androidAiEngine');if(e){e.value='local';e.dispatchEvent(new Event('change'));}return true})()");
+  }catch(e){errors.push({view:'cleanup',theme,error:e.message});await checkpoint();console.error(theme+' cleanup ERROR '+e.message);}
 
  }
- const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;
- await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
+ await checkpoint();
  console.log('Captured '+captures.length+'/'+expected+' native emulator screenshots in '+out);
  if(errors.length)process.exitCode=1;
 }finally{
