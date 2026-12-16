@@ -1,0 +1,68 @@
+name: BILVION Focus Android
+
+on:
+  push:
+    branches:
+      - feat/android-capacitor-foundation
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'mobile/**'
+      - 'scripts/**'
+      - '.github/workflows/android.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install and verify existing web application
+        run: |
+          npm ci
+          npm run build-device
+          npm test
+          npm run preflight
+
+      - name: Install Capacitor Android shell
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npm run android:add
+          npm run android:sync
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Build release AAB (unsigned validation artifact)
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilvion-focus-android-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/outputs/bundle/release/*.aab
