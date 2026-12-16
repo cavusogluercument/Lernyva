@@ -19,7 +19,25 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     const entry = `<uses-permission android:name="android.permission.${permission}" />`;
     if (!xml.includes('android.permission.' + permission)) xml = xml.replace('</manifest>', `    ${entry}\n</manifest>`);
   }
+  // The receiver is private to the application/system app-widget service.
+  if (!xml.includes('android:name=".FocusWidgetProvider"')) {
+    const anchor = '</application>';
+    if (!xml.includes(anchor)) throw new Error('Android manifest application missing');
+    xml = xml.replace(anchor, `    <receiver android:name=".FocusWidgetProvider" android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bilvion_focus_widget_info"/>
+        </receiver>
+    ` + anchor);
+  }
   await writeFile(manifest, xml);
+  // Owned native sources are regenerated alongside the Capacitor project.
+  await cp(resolve(mobileRoot,'native','android'),main,{recursive:true,force:true});
 
   await mkdir(resolve(res, 'drawable-nodpi'), { recursive: true });
   await cp(logo, resolve(res, 'drawable-nodpi', 'bilvion_logo.png'));
@@ -66,7 +84,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 3').replace(/\bversionName "[^"]+"/, 'versionName "1.2.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 4').replace(/\bversionName "[^"]+"/, 'versionName "1.3.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -84,7 +102,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
 </resources>
 `);
   await writeFile(gradle, build);
-  return { version: '1.2.0', logo: true, microphone: true, cleartext: false, automaticBackup: false };
+  return { version: '1.3.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

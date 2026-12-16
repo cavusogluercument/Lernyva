@@ -202,6 +202,7 @@
       if (document.getElementById('searchModal13').classList.contains('open')) { closeSearch13(); return; }
       if (document.getElementById('bookletHallModal12').classList.contains('open')) { document.getElementById('bookletHallCancel12').click(); return; }
       if (document.getElementById('preflight11').classList.contains('open')) { resetPreflight11(); return; }
+      if (globalThis.BilvionNativeRuntime?.exitReading()) return;
       if (document.getElementById('focusOverlay').classList.contains('open')) { closeFocus(); return; }
       if (document.getElementById('examExperience10').classList.contains('open')) { closeHall10(); return; }
       if (document.getElementById('immersiveStage10').classList.contains('full10')) { closeLibrary10(); return; }

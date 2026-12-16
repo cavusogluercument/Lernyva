@@ -54,7 +54,7 @@ async function adaptScripts(root) {
     ['<html lang="tr">', '<html lang="tr" class="bilvion-android">'],
     ['</head>', '<link rel="stylesheet" href="/android-ui.css"></head>'],
     ['<script src="/pdf-compat.js">', '<script src="/android-shell.js"></script><script src="/pdf-compat.js">'],
-    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script><script src="/android-dashboard-core.js"></script><script src="/android-dashboard.js"></script>']
+    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script><script src="/android-dashboard-core.js"></script><script src="/android-dashboard.js"></script><script src="/android-tools-core.js"></script><script src="/android-tools.js"></script>']
   ]);
   await patch('app.js', [
     ['function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};save()}', 'function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};const saved=save();globalThis.BilvionFocusRuntime?.sync(saved);return saved}'],
@@ -131,7 +131,7 @@ export async function prepareWeb(source, destination) {
     // Cloudflare response configuration must not be installed as an executable web asset.
     await rm(resolve(staging, '_headers'), { force: true });
     await adaptScripts(staging);
-    const extras = ['/android-ui.css', '/android-ui.js', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js'];
+    const extras = ['/android-ui.css', '/android-ui.js', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js'];
     for (const path of extras) await cp(resolve(mobileRoot, 'native', '.' + path), resolve(staging, '.' + path));
     const manifest = {};
     for (const path of [...core, ...extras]) {

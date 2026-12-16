@@ -2,13 +2,13 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.2.0 önizlemesi
+## Android 1.3.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 67 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 69 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
@@ -20,6 +20,15 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - **Bugünün planı**: mevcut takvimdeki tamamlanan bloklar ve süreleri, sıradaki tamamlanmamış blok ve bugüne doğrudan geçiş. Takvimde yapılan değişiklikler ana ekrana yansır.
 - Yeni paneller açık/koyu temada, küçük ekranlarda ve İngilizce/Türkçe profillerde kullanılabilir. Hızlı erişim ve analiz aralığı Android'e özel yerel tercihlerdir.
 
+### Android araçları ve Atlas okuma modu
+
+- Hızlı erişim → Düzenle → Android araçları: ana ekran widget'ını ve dokunsal geri bildirimi ayrı ayrı aç/kapat. İkisi de ilk kurulumda kapalıdır.
+- Gerçek Android AppWidget, yalnızca gün, bugünkü odak dakikası, günlük hedef ve seans sayısını cihaz içindeki özel native depoya alır. Görev adları ve notlar aktarılmaz. Kapatıldığında bu metrikler silinir. Widget'ı başlatıcının onayıyla veya ana ekrana uzun basarak ekle.
+- Widget uygulama içindeki değişiklikler ve ön plana dönüşte güncellenir. Başlatıcının periyodik yenilemesi ve tarih değişikliği de desteklenir; yeni günde uygulama henüz açılmadıysa eski günü bugüne ait gibi göstermez. Sistem yenilemesi anlık garanti değildir.
+- Android dokunsal geri bildirimi sistem tercihine uyar; odak, gezinme ve okuma düğmelerinde isteğe bağlıdır.
+- Atlas'ta bir PDF veya metin açıp **Odaklı oku** ile kaynak, not ve menü bölmelerini gizle. PDF'de yakınlaştır/uzaklaştır/sığdır, sayfa seç ve yer imi kontrolleri korunur. Android geri tuşu önce okuma modundan çıkar; PDF'nin kendisi cihazda işlenir.
+- Özgün PDF görüntüleme mevcut yerel PDF.js motorunu kullanır; taranmış PDF'de metin işleme sınırlı olabilir.
+
 ### Odak sayacı ve yerel bildirimler
 
 - Sayaç, Android arka plandayken WebView zamanlayıcısına güvenmez: bitiş zamanı kalıcı olarak saklanır ve uygulama açıldığında mutlak zamandan hesaplanır.
@@ -27,7 +36,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.2.0 / versionCode 3. Debug APK kimliği artık `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 1.3.0 / versionCode 4. Debug APK kimliği artık `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 
@@ -77,7 +86,7 @@ npx playwright-core install chromium
 npm run test:browser
 ```
 
-Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini, kısayol tercihlerini, gerçek seans analizi ve bugünkü planı ve varlık doğrulamasını kontrol eder. Native App ve Local Notifications eklentilerinin geri dönüşleri testte taklit edilir; izin, alarm iptali, arka plan ve soğuk açılış senaryoları doğrulanır; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı ve gerçek alarm teslimi (izin reddi, Doze ve yeniden açılış dahil), mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
+Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini, kısayol tercihlerini, gerçek seans analizi ve bugünkü planı ve varlık doğrulamasını kontrol eder. Widget izin/veri temizleme, dokunsal geri bildirim köprüsü ve gerçek PDF dosyası ile okuma/zoom kontrolleri de sınanır. Native App, Local Notifications ve FocusTools eklentilerinin geri dönüşleri testte taklit edilir; izin, alarm iptali, arka plan ve soğuk açılış senaryoları doğrulanır; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı ve gerçek alarm teslimi (izin reddi, Doze ve yeniden açılış dahil), mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
 
 ## Bulut sınırı
 
@@ -90,3 +99,5 @@ Bu önizleme yerel-önceliklidir. Cloudflare Access/Worker hesabı, bulut AI, od
 - `scripts/configure-android.mjs`: deterministik ikon, splash, izin, SDK hedefi ve güvenlik ayarı.
 - `package-lock.json`: sabitlenmiş npm bağımlılıkları.
 - `.github/workflows/android.yml`: web kontrolleri, native testler, tarayıcı regresyonu, APK/AAB ve imza/zip kontrolü. GitHub Actions hesap kotası veya ödeme durumu nedeniyle runner tahsis edilemiyorsa Windows üzerinden yukarıdaki komutlar kullanılabilir.
+
+Yayın öncesi fiziksel cihaz ve imzalama adımları: [Yayın kontrol listesi](RELEASE_CHECKLIST.md).

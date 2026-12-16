@@ -32,9 +32,14 @@ try {
     globalThis.androidCallbacks = {};
     globalThis.focusNative = {permission:'denied',exact:'denied',pending:null,requests:0};
     const mock = globalThis.focusNative;
+    globalThis.toolsNative = {snapshot:null,requests:0,feedback:0};
     globalThis.Capacitor = {getPlatform:()=> 'android',Plugins:{App:{
       addListener:(name,cb)=>{globalThis.androidCallbacks[name]=cb;return {remove:async()=>{}};},
       minimizeApp:async()=>{globalThis.androidMinimized=true;}
+    },FocusTools:{
+      syncWidget:async snapshot=>{toolsNative.snapshot=snapshot},
+      requestWidgetPin:async()=>{toolsNative.requests++;return {supported:true,requested:true}},
+      touchFeedback:async()=>{toolsNative.feedback++}
     },LocalNotifications:{
       checkPermissions:async()=>({display:mock.permission}),
       requestPermissions:async()=>{mock.requests++;mock.permission='granted';return {display:'granted'}},
@@ -188,6 +193,76 @@ try {
   await page.locator('#androidRange7').click();
   assert.equal(await page.locator('#androidInsightChart .android-chart-bar').count(),7);
 
+  // Opt-in widget bridge shares only aggregates, and disables/clears them on demand.
+  assert.deepEqual(await page.evaluate(()=>toolsNative.snapshot),{enabled:false});
+  await page.locator('#androidCustomizeShortcuts').click();
+  await page.locator('#androidWidgetToggle').click();
+  await page.waitForFunction(()=>toolsNative.snapshot?.enabled===true);
+  assert.deepEqual(await page.evaluate(()=>toolsNative.snapshot),{enabled:true,day:await page.evaluate(()=>day()),minutes:25,goal:120,sessions:1});
+  await page.locator('#androidWidgetPin').click();
+  await page.waitForFunction(()=>toolsNative.requests===1);
+  assert.match(await page.locator('#androidWidgetStatus').innerText(),/onayını/);
+  await page.locator('#androidHapticToggle').click();
+  await page.waitForFunction(()=>toolsNative.feedback===1);
+  await page.locator('#androidShortcutDone').click();
+  await page.waitForTimeout(90);
+  await page.locator('#start').click();
+  await page.waitForFunction(()=>toolsNative.feedback>1);
+  await page.locator('#start').click();
+  await page.locator('#reset').click();
+  await page.reload({waitUntil:'load'});
+  await page.waitForFunction(()=>toolsNative.snapshot?.enabled===true);
+  await page.locator('#androidCustomizeShortcuts').click();
+  assert.equal(await page.locator('#androidHapticToggle').getAttribute('aria-pressed'),'true');
+  await page.locator('#androidHapticToggle').click();
+  await page.locator('#androidWidgetToggle').click();
+  await page.waitForFunction(()=>toolsNative.snapshot?.enabled===false);
+  assert.deepEqual(await page.evaluate(()=>toolsNative.snapshot),{enabled:false});
+  if(process.env.BILVION_SCREENSHOT_DIR){
+    await page.locator('#androidNativeTools').scrollIntoViewIfNeeded();
+    await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-tools.png')});
+  }
+  await page.locator('#androidShortcutDone').click();
+
+  // Generate a tiny actual PDF and load the original, packaged PDF.js/Atlas reader.
+  const stream='BT /F1 20 Tf 45 170 Td (BILVION Focus reader test) Tj ET';
+  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 250] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
+  let pdf='%PDF-1.4\n';const offsets=[];
+  for(const [i,o] of objects.entries()){offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n';}
+  const xref=pdf.length;
+  pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+  await page.locator('[data-dock27="library"]').click();
+  await page.locator('#libTitle').fill('Reader test PDF');
+  await page.locator('#libTopic').fill('Test');
+  await page.locator('#libFile').setInputFiles({name:'reading-test.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdf)});
+  await page.locator('#libText').fill('BILVION Focus reader test');
+  await page.locator('#libSave').click();
+  const libRow=page.locator('#libList .lib-row').filter({hasText:'Reader test PDF'});
+  await libRow.getByRole('button',{name:'Oku',exact:true}).click();
+  await page.locator('#atlasCanvas18:not(.hidden)').waitFor({timeout:20000});
+  assert.equal(await active(),'atlas');
+  assert.equal(await page.locator('#atlasZoom18').inputValue(),'100');
+  assert.ok(await page.locator('#atlasCanvas18').evaluate(c=>c.width>0&&c.height>0));
+  await page.locator('#atlasZoomPlus').click();
+  assert.equal(await page.locator('#atlasZoom18').inputValue(),'125');
+  await page.locator('#atlasZoomMinus').click();
+  assert.equal(await page.locator('#atlasZoom18').inputValue(),'100');
+  await page.locator('#atlasReaderMode').click();
+  assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('android-reader-mode')),true);
+  assert.equal(await page.locator('.mobile-dock27').isVisible(),false);
+  await page.locator('#atlasZoomPlus').click();
+  await page.locator('#atlasZoomFit').click();
+  assert.equal(await page.locator('#atlasZoom18').inputValue(),'100');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),412);
+  if(process.env.BILVION_SCREENSHOT_DIR)await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-pdf-reader.png')});
+  await page.evaluate(()=>androidCallbacks.backButton());
+  assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('android-reader-mode')),false);
+  assert.equal(await active(),'atlas');
+  await page.evaluate(()=>navigate('home'));
+
   // Search understands common terms and Turkish spelling without accents.
   await page.locator('#dockMore27').click();
   await page.locator('#navSearch6').fill('pomodoro');
@@ -232,7 +307,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan and no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

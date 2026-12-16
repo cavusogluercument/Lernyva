@@ -56,6 +56,9 @@ jobs:
         run: |
           npm ci
           npm test
+          mkdir -p "$RUNNER_TEMP/bilvion-widget-test"
+          javac -d "$RUNNER_TEMP/bilvion-widget-test" native/android/java/com/bilvion/focus/FocusWidgetState.java tests/FocusWidgetStateTest.java
+          java -ea -cp "$RUNNER_TEMP/bilvion-widget-test" com.bilvion.focus.FocusWidgetStateTest
 
       - name: Mobile browser regression
         working-directory: mobile
