@@ -213,6 +213,7 @@ try {
   for(const id of ['simulator','vivaVoice']){
     await page.locator('#androidMenuFlat [data-android-launch="'+id+'"]').click();
     assert.equal(await active(),id);
+    if(id==='vivaVoice')assert.equal(await page.locator('#voiceConsentRow23').isVisible(),false);
     await page.locator('#'+id+' [data-workspace-tab="1"]').click();
     assert.equal(await page.locator('#'+id+' [data-workspace-tab="1"]').getAttribute('aria-pressed'),'true');
     await page.locator('#'+id+' [data-workspace-tab="0"]').click();

@@ -30,8 +30,9 @@ Geçerli 2.0 görünüm yükseklikleri (koyu tema, CSS px): Bugün 1786, Plan 17
 - 27 kök test, 43 kaynak preflight kontrolü, 20 mobil birim testi, saf JVM widget testi geçti.
 - Chromium smoke testi: gerçek çevrimdışı yerel CPU işlemi, kütüphaneden kaynak okuma, kanıt eşleştirme ve yanıtsız kalma, kart kaydı, takvim kaydı, sade menü ve sekme geçişleri. Gerçek PDF görüntüleme ve yerel kayıt testleri de başarılı.
 - İsteğe bağlı LLM arayüz testinde kontrollü yanıt kullanıldı; gerçek WebGPU model üretimi değildir. Bulut yolu açık onay ve sahte HTTP ile doğrulandı, canlı hizmet değildir.
-- 412 px koyu tema 2.1 Chromium ölçümleri: Plan hafta 915, blok ekle 1130; Deneme 1043, Soru bankası 1013; Sözlü prova 1290; AI 915. Bu ölçümler Android 2.0 ile bire bir cihaz kıyaslaması değildir.
+- 412 px koyu tema 2.1 Chromium ölçümleri: Plan hafta 915, blok ekle 1130; Deneme 1043, Soru bankası 1013; Sözlü prova 1166; AI 915. Bu ölçümler Android 2.0 ile bire bir cihaz kıyaslaması değildir.
 - Android Gradle offline APK ve AAB derlemeleri başarılı, 79 web varlığı paketle bayt düzeyinde eşleşiyor, CRC temiz. APK versionCode 12, önceki önizleme ile aynı debug imzası. AAB üretim imzası uygulanmadı.
 - Yeni Android çekim hedefi 186 (84 görünüm/alt sekme + 1 menü + 8 ayrıntılı durum, iki tema). Çekim aracı model indirme veya AI işlemini otomatik çalıştırmaz.
 - Google Play yayını, gerçek cihazda WebGPU, ses, izin, güç yönetimi, erişilebilirlik ve üretim imzası için son doğrulama açık. 14 önceden var olan iç çizim/tablo bölgesinin kaydırılması gerçek cihazda kontrol edilmelidir.
 - Son paket ön yüz denetimi: 58 görünüm, 84 görünüm/alt bölüm, 336 düzen ölçümü, 273 PNG, 16 ayrıntılı durum çekimi, 2 menü çekimi, 0 JavaScript hatası ve 0 belge genişliği taşması.
+- Son görsel kontrol: kapalı bulut seçeneği ile ilgili gereksiz sözlü prova onayı gizlendi, gelişmiş prova seçenekleri açılır duruma taşındı.

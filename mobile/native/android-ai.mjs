@@ -52,7 +52,8 @@ const devicePanel=$('devicePanel26'),oldDetails=devicePanel.closest('details'),d
 deviceDetails.append(label(el('summary'),'İsteğe bağlı dil modelini hazırla','Set up optional language model'),devicePanel);
 root.append(deviceDetails);oldDetails?.replaceWith(button('Cihaz içi AI ayarları','On-device AI settings',()=>{open('source');engine.value='device';engineDetails.open=true;refresh();deviceDetails.open=true;}));
 const oldCloud=$('voiceKeyPanel24')?.closest('details');if(oldCloud)oldCloud.classList.add('android-panel-hidden');
-$('voiceAIOption23').hidden=true;$('voiceCloud26')?.classList.add('android-panel-hidden');
+$('voiceAIOption23').hidden=true;$('voiceAIOption23').disabled=true;$('voiceConsentRow23')?.classList.add('android-panel-hidden');$('voiceCloud26')?.classList.add('android-panel-hidden');
+if($('voiceEngine23').value==='ai'){$('voiceEngine23').value='auto';$('voiceEngine23').dispatchEvent(new Event('change'));}
 // No per-user API key, no automatic source uploads. Classic/local Viva remains intact.
 let busy=false,job=0,controller=null,activeEngine='';
 function clear(){result.replaceChildren()}
