@@ -64,7 +64,8 @@ try {
   const timer=await page.locator('#start').boundingBox();
   assert.ok(timer && timer.y+timer.height<915-65,'Start must be in first phone viewport');
   const firstQuick=await page.locator('.android-action').first().boundingBox();
-  assert.ok(firstQuick && firstQuick.y+firstQuick.height<915-65,'Quick actions must fit on first viewport');
+  assert.ok(firstQuick && firstQuick.height>=44,'Quick actions remain reachable and touch-sized');
+  const next=await page.locator('#androidTodayPlan').boundingBox();assert.ok(next&&next.y<915-65,'Next step should start within first phone viewport');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),412);
   assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);
   assert.deepEqual(await page.evaluate(()=>BilvionAndroid.checkAssets()),[]);
@@ -98,6 +99,17 @@ try {
   await page.reload({waitUntil:'load'});
   await page.locator('.android-actions').waitFor();
   assert.match(await page.locator('#homeTasks').innerText(),/Android çalışma görevi/);
+
+  // One-tap daily recommendation starts the real timer for a selected pending task.
+  await page.evaluate(()=>setMode('focus'));
+  await page.waitForFunction(()=>document.getElementById('androidNextAction').dataset.kind==='task');
+  await page.locator('#androidNextAction').click();
+  assert.equal(await page.evaluate(()=>running&&data.tasks.find(t=>t.id===selected)?.title==='Android çalışma görevi'),true);
+  await page.waitForFunction(()=>document.getElementById('androidNextAction').dataset.kind==='resume');
+  const activeSince=await page.evaluate(()=>phaseStarted);
+  await page.locator('#androidNextAction').click();
+  assert.equal(await page.evaluate(since=>running&&phaseStarted===since,activeSince),true,'return action must never change active timer');
+  await page.evaluate(()=>setMode('focus'));
 
   // A real newly created flashcard activates the normal review workspace.
   await page.evaluate(()=>navigate('cards'));
@@ -170,6 +182,16 @@ try {
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiResult').getByText('Yerel çalışma sonucu').waitFor();
   await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).first().click();
+  await page.locator('#androidAiSaveNote').click();
+  assert.equal(await page.evaluate(()=>v6.notes.filter(n=>n.subject==='BILVION AI'&&n.body.includes('Fotosentez ışık enerjisini')).length),1);
+  await page.locator('#androidAiSaveNote').click();
+  assert.equal(await active(),'notebook');
+  assert.match(await page.locator('#notebookBody').inputValue(),/Fotosentez ışık/);
+  await page.evaluate(()=>navigate('coach'));
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiSaveNote').click();
+  assert.equal(await page.evaluate(()=>v6.notes.filter(n=>n.subject==='BILVION AI'&&n.body.includes('Fotosentez ışık enerjisini')).length),1,'duplicate summary must not create a second note');
+
   assert.equal(await page.evaluate(()=>data.cards.some(c=>c.topic==='AI'&&c.question.includes('____'))),true);
   await page.locator('[data-ai-mode="question"]').click();
   await page.locator('#androidAiQuestion').fill('Fotosentez enerji dönüşümü nedir?');
@@ -319,7 +341,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/2\.2\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/3\.0\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -430,7 +452,7 @@ try {
   await page.locator('#planBlocks input[type=checkbox]').first().check();
   await page.evaluate(()=>navigate('home'));
   assert.match(await page.locator('#androidPlanProgress').innerText(),/1\/1/);
-  assert.match(await page.locator('#androidNextBlock').innerText(),/bütün blokları/);
+  assert.match(await page.locator('#androidNextBlock').innerText(),/Android çalışma görevi/);
   await page.locator('#androidRange7').click();
   assert.equal(await page.locator('#androidInsightChart .android-chart-bar').count(),7);
 

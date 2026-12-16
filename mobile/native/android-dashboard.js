@@ -85,7 +85,28 @@
   planButton.id='androidOpenTodayPlan';planHead.append(planTitle,planButton);
   const planStats=make('p','android-dash-muted');planStats.id='androidPlanProgress';
   const nextBlock=make('div','android-plan-next');nextBlock.id='androidNextBlock';
-  plan.append(planHead,planStats,nextBlock);
+  const nextAction=button('btn primary android-next-action',()=>actOnNext());nextAction.id='androidNextAction';
+  const dailyCounts=make('div','android-today-counts');dailyCounts.id='androidTodayCounts';
+  plan.append(planHead,planStats,nextBlock,nextAction,dailyCounts);
+  function recommendation(){return core.nextAction({tasks:data.tasks,blocks:learning3.blocks,cards:data.cards,active:running||phaseStarted>0,selected,focusMinutes:data.settings.focus});}
+  function actOnNext(){
+    const current=recommendation();
+    if(current.kind==='resume'){navigate('home');document.getElementById('start').scrollIntoView({block:'center',behavior:'smooth'});return;}
+    if(current.kind==='review'){navigate('synapse');return;}
+    if(current.kind==='empty'){navigate('tasks');document.getElementById('fullTitle').focus();return;}
+    // Guard against changing an in-flight/paused timer; explicit button starts only a fresh focus.
+    if(running||phaseStarted>0)return;
+    let task;
+    if(current.kind==='block'){
+      const block=learning3.blocks.find(b=>b.id===current.id&&!b.done&&b.date===day());
+      if(!block){refreshInsights();return;}
+      task=data.tasks.find(t=>!t.done&&t.title===block.title&&t.category===(block.subject||''));
+      if(!task)task=addTask(block.title,block.subject||'','Normal');
+    }else task=data.tasks.find(t=>t.id===current.id&&!t.done);
+    if(!task){refreshInsights();return;}
+    setMode('focus');selected=task.id;render();persistTimer();navigate('home');startTimer();refreshInsights();
+    document.getElementById('start').scrollIntoView({block:'center',behavior:'smooth'});
+  }
   root.append(insight,plan);
   function refreshInsights(){
     const now=new Date(),n=preference.period,s=core.summarize(data.sessions,data.settings.goal,n,now),p=core.todayPlan(learning3.blocks,now);
@@ -121,17 +142,40 @@
     summary.textContent=local('Günlük süreler','Daily totals');rows.replaceChildren(...s.days.slice().reverse().map(d=>{
       const row=make('div','android-day-row');row.append(make('span','',fmt.format(core.dateFromKey(d.date))),make('b','',duration(d.minutes)),make('small','android-dash-muted',d.count+local(' seans',' sessions')));return row;
     }));
-    planTitle.textContent=local('Bugünün planı','Today’s plan');planButton.textContent=local('Planı aç','Open plan');
-    planStats.textContent=p.count?p.done+'/'+p.count+local(' blok tamamlandı · ',' blocks completed · ')+duration(p.completed)+' / '+duration(p.planned):local('Bugün için henüz plan yok.','No blocks scheduled for today.');
+    planTitle.textContent=local('Sıradaki adım','Next step');planButton.textContent=local('Planı aç','Open plan');
+    const r=recommendation();
+    planStats.hidden=!p.count;planStats.textContent=p.done+'/'+p.count+local(' blok tamamlandı',' blocks completed');
     nextBlock.replaceChildren();
-    if(p.next){
-      const time=make('strong','android-plan-time',p.next.time),info=make('div','android-next-info');
-      info.append(make('small','android-dash-muted',local('Sıradaki tamamlanmamış blok','Next unfinished block')),make('b','',p.next.title),make('span','android-dash-muted',duration(p.next.duration)));
-      nextBlock.append(time,info);
-    }else nextBlock.append(make('p','android-dash-muted',p.count?local('Bugünün bütün blokları tamamlandı.','All of today’s blocks are complete.'):local('Takvimden çalışma blokları ekle.','Add study blocks from the calendar.')));
+    const info=make('div','android-next-info');
+    if(r.kind==='resume'){
+      info.append(make('small','android-dash-muted',local('Açık sayaç oturumu','Open timer session')),make('b','',r.title||local('Serbest çalışma','Free study')));
+      nextAction.textContent=local('Oturuma dön','Return to session');
+    }else if(r.kind==='block'){
+      nextBlock.append(make('strong','android-plan-time',r.time));
+      info.append(make('small','android-dash-muted',local('Planlanan blok','Scheduled block')),make('b','',r.title),make('span','android-dash-muted',duration(r.duration)+local(' plan · ',' planned · ')+duration(data.settings.focus)+local(' odak',' focus')));
+      nextAction.textContent=local('Bu görevle odaklan','Focus on this task');
+    }else if(r.kind==='task'){
+      info.append(make('small','android-dash-muted',r.priority?local('Yüksek öncelikli görev','High priority task'):local('Tamamlanmamış görev','Unfinished task')),make('b','',r.title),make('span','android-dash-muted',duration(r.duration)+local(' odak seansı',' focus session')));
+      nextAction.textContent=local('Bu görevle odaklan','Focus on this task');
+    }else if(r.kind==='review'){
+      info.append(make('b','',r.due+local(' kart tekrar bekliyor',' cards due')),make('small','android-dash-muted',local('Bilgini tazele.','Refresh your memory.')));
+      nextAction.textContent=local('Tekrara başla','Start review');
+    }else{
+      info.append(make('b','',local('Bugün ne öğrenmek istiyorsun?','What do you want to learn today?')),make('small','android-dash-muted',local('Bir hedef ekle ve ilk seansını başlat.','Add a goal and start your first session.')));
+      nextAction.textContent=local('Görev ekle','Add a task');
+    }
+    nextBlock.append(info);nextAction.dataset.kind=r.kind;
+    dailyCounts.replaceChildren(...[
+      [r.planned,local('Plan bloğu','Plan blocks'),'planner'],
+      [r.pending,local('Açık görev','Open tasks'),'tasks'],
+      [r.due,local('Tekrar kartı','Due cards'),'synapse']
+    ].map(([count,label,view])=>{const b=button('android-today-metric',()=>navigate(view));b.append(make('strong','',String(count)),make('span','',label));return b;}));
   }
   const oldRender=render;
   render=function(){oldRender();if(document.getElementById('home').classList.contains('active')){refreshInsights();if(actionTitle.textContent!==local('Hızlı erişim','Quick access'))refreshShortcuts();}if(settings.classList.contains('active'))refreshPreferences();};
+  let lastState='';
+  const updateNextIfChanged=()=>{if(!document.getElementById('home').classList.contains('active'))return;const state=JSON.stringify(recommendation());if(state!==lastState){lastState=state;refreshInsights();}};
+  setInterval(updateNextIfChanged,1000);
   let lastDay=core.dateKey(new Date());
   setInterval(()=>{const current=core.dateKey(new Date());if(lastDay!==current){lastDay=current;refreshInsights();}},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInsights();});

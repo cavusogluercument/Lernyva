@@ -6,7 +6,7 @@ const button=(a,b,fn,cls='btn')=>{const n=label(el('button',cls),a,b);n.type='bu
 const wrap=(a,b,node)=>{const n=el('label','android-ai-field');n.append(label(el('span'),a,b),node);return n};
 const root=$('coach'),head=root.querySelector('.pagehead');
 label(head.querySelector('h1'),'BILVION AI','BILVION AI');
-label(head.querySelector('p'),'Öğren, hatırla ve ilerle. Kendi çalışma alanında.','Learn, recall and progress in your own workspace.');
+label(head.querySelector('p'),'Ders kaynağını seç veya bir hedefle başla.','Choose study material or start with a goal.');
 head.querySelector('.eyebrow')?.remove();
 for(const c of root.children)if(c!==head)c.classList.add('android-panel-hidden');
 const panel=el('section','card android-ai-panel');panel.id='androidAiPanel';
@@ -95,9 +95,9 @@ function refresh(){
  source.placeholder=plan?tr('Örn. Pediatri, zor: yenidoğan, aktif tekrar…','E.g. Pediatrics, hard: newborn care, recall…'):tr('Ders metnini yapıştır veya kütüphaneden seç…','Paste study text or choose from your library…');
  engine.querySelector('[value="device"]').disabled=quiz;engine.querySelector('[value="local"]').disabled=tutor;engine.querySelector('[value="cloud"]').disabled=ask||quiz||tutor||!gateway;
  engineDetails.hidden=quiz||tutor;consentLabel.hidden=!cloud;deviceDetails.hidden=engine.value!=='device';
- modelRow.hidden=quiz||plan; // contextual, not a second settings panel
+ modelRow.hidden=engine.value!=='device'; // Don't interrupt offline study with model setup.
  const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Qwen ile cihazında sohbet et. Model yanılabilir; yanıtları doğrula.','Chat with Qwen on your device. Verify model answers.']};
- help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('● Çevrimdışı · Kaynak analizi ve algoritmik planlama','● Offline · Source analysis and algorithmic planning'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('● Yerel dil modeli · Metin cihazda; ilk model indirmesi gerekli.','● Local language model · Text stays on device; initial download required.');
+ help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('Çevrimdışı · Cihaz içi analiz','Offline · On-device analysis'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('● Yerel dil modeli · Metin cihazda; ilk model indirmesi gerekli.','● Local language model · Text stays on device; initial download required.');
  const names={source:['Özet ve kart oluştur','Create summary & cards'],question:['Yanıtı bul','Find answer'],quiz:['Provayı başlat','Start self-test'],plan:['Plan oluştur','Create plan'],tutor:['Gönder','Send']};
  generate.textContent=busy?tr('İşleniyor…','Working…'):tr(...names[selected]);
  for(const n of [mode,source,question,minutes,engine,consent,pickPdf,picker,loadSource,goalImport,generate])n.disabled=busy;
@@ -132,11 +132,32 @@ function addReport(host,excerpt){
   form.append(submit,button('İptal','Cancel',()=>{form.remove();report.disabled=false}));report.disabled=true;host.append(form);
  });host.append(report);
 }
+// Save a result as a real editable notebook entry, with source text and provenance.
+function saveStudyNote(items,which,host){
+ const entries=items.filter(item=>typeof item.text==='string'&&item.text.trim());
+ if(!entries.length)return;
+ const body=tr('## Çalışma özeti','## Study summary')+'\n\n'+entries.map(item=>'- '+item.text+(item.evidence&&item.evidence!==item.text?'\n  '+tr('Kaynak: ','Source: ')+item.evidence:'')).join('\n\n')+'\n\n'+tr('İşleme: ','Processing: ')+(which==='local'?tr('Cihaz içi kaynak analizi','On-device source analysis'):tr('Üretken AI · doğrula','Generative AI · verify'));
+ const title=tr('Çalışma özeti: ','Study summary: ')+entries[0].text.replace(/\s+/g,' ').slice(0,78);
+ const buttonNode=button('Ders notlarıma kaydet','Save to study notes',()=>{
+   const existing=v6.notes.find(n=>n.subject==='BILVION AI'&&n.body===body);
+   let target=existing;
+   if(!target){
+     if(v6.notes.length>=300){status.textContent=tr('Not sınırına ulaştın.','Study note limit reached.');return;}
+     target={id:uid(),title,subject:'BILVION AI',tags:'',body,pinned:false,updated:Date.now()};
+     v6.notes.unshift(target);
+     if(!save6()){v6.notes.shift();status.textContent=tr('Not kaydedilemedi.','Could not save note.');return;}
+     render();
+   }
+   buttonNode.textContent=tr('Kaydedildi · Notu aç','Saved · Open note');buttonNode.onclick=()=>{notebookSelected6=target.id;notePreview6=false;navigate('notebook');renderNotebook6();};
+   status.textContent=existing?tr('Bu not zaten kayıtlıydı.','This note was already saved.'):tr('Ders notu cihazına kaydedildi.','Study note saved on your device.');
+ },'btn primary');buttonNode.id='androidAiSaveNote';host.append(buttonNode);
+}
 function show(data,which){
  clear();result.append(el('h3','',which==='cloud'?tr('Bulut AI sonucu','Cloud AI result'):which==='local'?tr('Yerel çalışma sonucu','Local study result'):tr('Yerel dil modeli sonucu','Local language model result')));
  const note=el('p','muted',which==='local'?tr((mode.value==='plan'?'Cihazda hazırlandı; süreleri ve başlangıç saatini kontrol et.':'Cihazda işlendi; kaynak cümleleri değiştirilmeden gösterilir.'),(mode.value==='plan'?'Prepared on device; check durations and start time.':'Processed on device; source sentences are shown verbatim.')):tr('Taslağı kaynakla kontrol et. AI hata yapabilir.','Check the draft against your source. AI can make mistakes.'));result.append(note);
  if(data.noMatch){result.append(el('p','muted',tr('Bu soruyu destekleyen yeterli kaynak cümlesi bulunamadı. Başka bir soru veya kaynak dene.','No sufficiently matching source passage. Try another question or source.')));return;}
  for(const item of data.summary){const row=el('div','android-ai-item');row.append(el('p','',item.text));if(item.evidence&&item.text!==item.evidence)row.append(el('small','muted',item.evidence));result.append(row)}
+ if(mode.value==='source'||mode.value==='question')saveStudyNote(data.summary,which,result);
  if(data.cards.length>1)result.append(button('Tüm kartları kaydet','Save all flashcards',()=>{try{const added=saveCards(data.cards);status.textContent=tr(added+' kart kaydedildi.',added+' cards saved.');show(data,which)}catch(e){status.textContent=e.message}}));
  for(const item of data.cards){const row=el('div','android-ai-item');row.append(el('strong','',item.question),el('p','',item.answer),el('small','muted',item.evidence),cardButton(item));result.append(row)}
  if(which==='local'&&mode.value==='plan'){
@@ -220,7 +241,7 @@ const action=(selector,a,b,m,pdf=false)=>{const target=document.querySelector(se
 action('#androidPlanTools','AI ile planla','Plan with AI','plan');action('#androidResourceTools','AI ile çalış','Study with AI','source');action('#androidPdfTools','Bu sayfayı AI ile çalış','Study this page with AI','source',true);
 // AI is also available in context, right beside the existing timer workspace.
 const homeAction=button('✦ AI ile öğren','✦ Learn with AI',()=>open('source'),'btn android-ai-home');homeAction.id='androidAiHome';
-document.getElementById('androidInsights')?.before(homeAction);
+document.querySelector('#home .android-actions')?.append(homeAction);
 const privacy=$('androidPrivacy');privacy?.append(label(el('p','muted'),'AI: Varsayılan kaynak analizi çevrimdışıdır; Qwen isteğe bağlı ilk model indirmesi gerektirir. Yerel sohbet oturum belleğindedir. Bulut modu yalnızca açık onayla seçili metni BILVION geçidine ve OpenAI hizmetine gönderir. Kayıtlar otomatik gönderilmez.','AI: default source analysis is offline; Qwen requires an optional initial model download. Local chat is held in session memory. Cloud mode sends selected text only with consent to BILVION gateway and OpenAI. Records are not uploaded automatically.'));
 refresh();
 new MutationObserver(()=>refresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

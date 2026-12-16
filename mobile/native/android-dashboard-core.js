@@ -90,5 +90,19 @@
     return {count:items.length,done:items.length-pending.length,next,
       planned:items.reduce((sum,b)=>sum+b.duration,0),completed:items.filter(b=>b.done).reduce((sum,b)=>sum+b.duration,0)};
   }
-  globalThis.BilvionDashboardCore=Object.freeze({shortcuts,prefs,selectShortcut,dateKey,dateFromKey,summarize,todayPlan});
+  // A deterministic, explainable daily recommendation. Never mutates records.
+  function nextAction({tasks=[],blocks=[],cards=[],active=false,selected='',focusMinutes=25}={},now=new Date()) {
+    const pending=(Array.isArray(tasks)?tasks:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.title==='string'&&t.title.trim()&&!t.done);
+    const plan=todayPlan(blocks,now), today=dateKey(now), due=(Array.isArray(cards)?cards:[]).filter(c=>c&&typeof c.id==='string'&&typeof c.question==='string'&&(!c.due||dateFromKey(c.due)&&c.due<=today)).length;
+    const high=t=>/^(yüksek|high)$/i.test(String(t.priority||'').trim());
+    const task=pending.find(high)||pending[0]||null;
+    let recommendation;
+    if(active)recommendation={kind:'resume',title:pending.find(t=>t.id===selected)?.title||'',id:selected};
+    else if(plan.next)recommendation={kind:'block',id:plan.next.id,title:plan.next.title,time:plan.next.time,duration:plan.next.duration};
+    else if(task)recommendation={kind:'task',id:task.id,title:task.title,duration:Math.max(1,Math.min(180,Number(focusMinutes)||25)),priority:high(task)};
+    else if(due)recommendation={kind:'review',due};
+    else recommendation={kind:'empty'};
+    return {...recommendation,pending:pending.length,planned:plan.count-plan.done,due};
+  }
+  globalThis.BilvionDashboardCore=Object.freeze({shortcuts,prefs,selectShortcut,dateKey,dateFromKey,summarize,todayPlan,nextAction});
 })();

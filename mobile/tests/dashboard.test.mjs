@@ -50,3 +50,16 @@ test('today plan selects ongoing or upcoming incomplete block, preserves missed 
   assert.equal(core.todayPlan(list.map(b=>({...b,done:true})),now).next,null);
   assert.equal(core.todayPlan(null,now).count,0);
 });
+
+test('daily recommendation prioritizes active session, scheduled block, high priority task, then due cards',()=>{
+  const tasks=[{id:'n',title:'Normal',priority:'Normal'},{id:'h',title:'High',priority:'Yüksek'},{id:'d',title:'Done',priority:'Yüksek',done:true}];
+  const blocks=[{id:'b',title:'Plan',date:'2026-12-16',time:'15:00',duration:45}];
+  const cards=[{id:'c',question:'Q',due:'2026-12-16'},{id:'future',question:'Q2',due:'2026-12-17'}];
+  const original=JSON.stringify({tasks,blocks,cards});
+  assert.equal(core.nextAction({tasks,blocks,cards,active:true,selected:'n'},now).kind,'resume');
+  const b=core.nextAction({tasks,blocks,cards},now);assert.equal(b.kind,'block');assert.equal(b.id,'b');assert.equal(b.pending,2);assert.equal(b.due,1);
+  assert.equal(core.nextAction({tasks,cards},now).id,'h');
+  assert.equal(core.nextAction({cards},now).kind,'review');
+  assert.equal(core.nextAction({},now).kind,'empty');
+  assert.equal(JSON.stringify({tasks,blocks,cards}),original);
+});

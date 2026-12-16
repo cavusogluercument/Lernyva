@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 2.2.0 önizlemesi
+## Android 3.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte. Türkçe karakter ve günlük terimlerle menü araması.
@@ -12,6 +12,14 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 3.0.0 — Study Studio
+- Yeşil mürekkep/kâğıt renk sistemi, daha yalın başlık, iki temada yeni sayaç ve AI paneli, beş temel sekme.
+- Bugün sayfasında açıklanabilir, yerel sıradaki adım: açık sayaç > plan bloğu > yüksek öncelikli görev > normal görev > zamanı gelen kart > ilk görev.
+- Tek dokunuşla görev seçip normal odak seansını başlat; plan bloğu ve sayaç süresi ayrı gösterilir. Mevcut aktif/duraklatılmış seans değiştirilmez.
+- Üç canlı sayaç: kalan plan blokları, açık görevler, tekrar zamanı gelen kartlar.
+- AI sonucu kaynak kanıtıyla düzenlenebilir ders notuna kaydedilebilir; aynı sonuç ikinci kez eklenmez. Model ayarları yalnız üretken cihaz motoru seçildiğinde öne çıkar.
+- [3.0 gerçek emülatör girdisi ve tasarım denetimi](UI_AUDIT_3.0.md).
 
 ### 2.2.0 — AI merkezi
 - Sabit alt gezinmenin merkezindeki AI: Özet ve kart, Kaynağa sor, Prova, Plan, Sohbet.
