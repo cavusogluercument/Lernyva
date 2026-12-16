@@ -36,6 +36,9 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+
       - name: Diagnose build environment
         run: |
           node --version
