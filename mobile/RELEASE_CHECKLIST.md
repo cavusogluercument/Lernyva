@@ -1,6 +1,6 @@
-# BILVION Focus Android 2.1.0 — yayın kapısı
+# BILVION Focus Android 2.2.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 12. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 13. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -23,8 +23,8 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 
 ## AI hizmeti yayın kapısı
 
-- [ ] Merkezi geçit, gerçek cihaz ve gerçek OpenAI hesabı; kota, maliyet, kötüye kullanım ve ağa erişim testi.
-- [ ] Uygunsuz çıktı denetimi, uygulama içi bildirim ve düzenli güvenlik inceleme süreci; gizlilik/saklama sürelerini doğrula.
+- [ ] Bulut modunu yayınlayacaksan merkezi geçit, gerçek cihaz ve gerçek sağlayıcı hesabı; kota, maliyet, kötüye kullanım ve ağa erişim testi. Bulut kapalı kalabilir.
+- [ ] Uygunsuz çıktı denetimi, gerçekten iletilen uygulama içi bildirim ve düzenli güvenlik inceleme süreci; gizlilik/saklama sürelerini doğrula.
 - [ ] Gerçek WebGPU model indirme, yerel üretim, düşük RAM ve uyumsuz telefon testleri.
 
 ## Üretim yayınlama
@@ -38,9 +38,13 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 
 Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın tamamlanmış sayılmaz.
 
-## 2.1 ek doğrulamalar
+## 2.2 ek doğrulamalar
 - [ ] Uçak modunda yerel özet, kaynak sorusu, kart kaydı ve takvime aktarma.
 - [ ] Kütüphane metni seçme ve açık PDF sayfası; metinsiz PDF için açıklama.
 - [ ] Çakışan planın atomik reddi; 5–180 dk bloklar.
 - [ ] Uyumlu gerçek Android cihazda Qwen indirme, hazır olma, üretim ve önbellek.
-- [ ] 186 ekran görüntüsü, dinamik alt bölümler ve aktif sınav/prova.
+- [ ] 190 ekran görüntüsü, dinamik alt bölümler ve aktif sınav/prova.
+
+- [ ] Kaynağa sor akışında yetersiz kanıt, doğrulanabilir kaynak cümlesi, Qwen hatası/geçersiz yanıt.
+- [ ] Prova sırası, kendini değerlendirme, yalnız seçilen yanlış kartların kaydedilmesi.
+- [ ] Yerel sohbet: indirme izni, bağlam sınırı, takip sorusu, iptal/hata, geçmiş temizleme ve bildirim.

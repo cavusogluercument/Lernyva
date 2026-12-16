@@ -78,7 +78,7 @@
   ['simulator','Denemeler','Practice exams','sınav test soru bankası'],
   ['vivaVoice','Sözlü prova','Oral practice','ses mikrofon konuşma'],
   ['profile','Ayarlar','Settings','profil gizlilik tema dil izin'],
-  ['coach','AI çalışma asistanı','AI study assistant','yapay zeka özet kart ai plan'],
+  ['coach','AI çalışma asistanı','AI study assistant','yapay zeka özet kart ai plan sohbet prova'],
   ['atlas','PDF okuyucu','PDF reader','pdf okuma'],
   ['booklet','Kitapçık','Booklet','kitapçık çalışma kağıdı'],
   ['notebook','Ders notları','Study notes','not defter'],
@@ -103,7 +103,6 @@
   button.append(icon,words,arrow);return button;
  }
  for(const entry of [
-  ['coach','✦','Yerel AI asistanı','Local AI assistant','Özet, kaynak sorusu ve çalışma planı','Summary, source questions and study plan'],
   ['simulator','◎','Denemeler','Practice exams','Soru bankası ve sonuçlar','Question bank and results'],
   ['vivaVoice','◉','Sözlü prova','Oral practice','Sesli veya yazılı alıştırma','Voice or written practice'],
   ['profile','⚙','Ayarlar','Settings','Görünüm, bildirimler ve veriler','Appearance, alerts and data']
@@ -116,7 +115,7 @@
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 2.1.0','BILVION Focus · 2.1.0');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 2.2.0','BILVION Focus · 2.2.0');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -170,7 +169,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 2.1.0 · Yerel çalışma alanı','Version 2.1.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 2.2.0 · Yerel çalışma alanı','Version 2.2.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -211,7 +210,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 2.1.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 2.1.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 2.2.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 2.2.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');
@@ -583,7 +582,7 @@
  reportTools.append(action('Rapor oluştur','Create report',go('reports')));
  $id('stats').querySelector('.pagehead').after(reportTools);
   // Label controls whose symbols alone are not spoken meaningfully by TalkBack.
- for(const [id,tr,en] of [['reset','Sayacı sıfırla','Reset timer'],['skip','Sonraki sayaç aşaması','Next timer phase'],['timerSettings','Sayaç ayarları','Timer settings'],['menuBtn','Menüyü aç','Open menu'],['dockMore27','Menü','Menu']]){
+ for(const [id,tr,en] of [['reset','Sayacı sıfırla','Reset timer'],['skip','Sonraki sayaç aşaması','Next timer phase'],['timerSettings','Sayaç ayarları','Timer settings'],['menuBtn','Menüyü aç','Open menu'],['dockMore27','AI çalışma asistanı','AI study assistant']]){
    $id(id)?.setAttribute('aria-label',t(tr,en));
  }
  // Keep the primary review screen factual rather than presenting artificial AI claims.

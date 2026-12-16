@@ -74,7 +74,7 @@
   const route = home.querySelector('.orbit-route17');
   if (route) dashboard.append(route);
 
-  // Four study destinations plus a leading menu control.
+  // Five primary destinations with AI in the center. Menu stays at the top left.
   const dockEntries = [
     ['home', '⌂', 'Bugün', 'Today'],
     ['planner', '▦', 'Plan', 'Plan'],
@@ -91,12 +91,19 @@
     language(button.querySelector('span'), tr, en);
   });
   const more = dock.querySelector('#dockMore27');
-  more.setAttribute('aria-controls', 'sidebar');
-  more.setAttribute('aria-expanded', 'false');
-  more.querySelector('i').setAttribute('aria-hidden', 'true');
-  language(more.querySelector('span'), 'Menü', 'Menu');
-  dock.prepend(more);
-  more.onclick = () => document.getElementById('menuBtn').click();
+  const menuButton=document.getElementById('menuBtn');
+  menuButton.setAttribute('aria-controls','sidebar');
+  menuButton.setAttribute('aria-expanded','false');
+  more.dataset.dock27='coach';
+  more.removeAttribute('aria-controls');
+  more.removeAttribute('aria-expanded');
+  more.querySelector('i').textContent='✦';
+  more.querySelector('i').setAttribute('aria-hidden','true');
+  language(more.querySelector('span'),'AI','AI');
+  more.setAttribute('aria-label','AI');
+  dock.insertBefore(more,dockButtons[2]);
+  more.onclick=()=>navigate('coach');
+  dockButtons.splice(2,0,more);
 
   document.getElementById('skip').textContent = '»';
   const toolsMenu = sidebar.querySelector('nav:not(.nav-group15)');
@@ -179,12 +186,12 @@
     document.body.dataset.androidView = active;
     const selectedOwner=dockOwner(active);
     const opened = sidebar.classList.contains('open');
-    more.setAttribute('aria-expanded', String(opened));
+    menuButton.setAttribute('aria-expanded',String(opened));
     if (!opened && search.value) {
       search.value = '';
       navApply15();
     }
-    more.classList.toggle('android-secondary-active', !dockButtons.some(b=>b.dataset.dock27===selectedOwner));
+    menuButton.classList.toggle('android-secondary-active',!dockButtons.some(b=>b.dataset.dock27===selectedOwner));
     // aria-current is also updated by existing navigation during later transitions.
     for (const button of dockButtons) {
       const selected = button.dataset.dock27 === selectedOwner;

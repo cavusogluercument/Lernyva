@@ -46,7 +46,7 @@ try{
  };
  const flatMenu=await page.locator('#androidMenuFlat').count()===1;
  const menuStates=flatMenu?['default']:['default','learning','advanced','search'];
- const detailMeta={androidProfileDetails:['profile','profile-language'],androidPrivacyDetails:['profile','profile-privacy'],androidAiDevice:['coach','ai-model'],androidAiEngineDetails:['coach','ai-engine'],androidAiLibrary:['coach','ai-library'],androidVivaAdvanced:['vivaVoice','viva-options'],aiQuestion:['coach','ai-question'],aiPlan:['coach','ai-plan']};
+ const detailMeta={androidProfileDetails:['profile','profile-language'],androidPrivacyDetails:['profile','profile-privacy'],androidAiDevice:['coach','ai-model'],androidAiEngineDetails:['coach','ai-engine'],androidAiLibrary:['coach','ai-library'],androidVivaAdvanced:['vivaVoice','viva-options'],aiQuestion:['coach','ai-question'],aiPlan:['coach','ai-plan'],aiQuiz:['coach','ai-quiz'],aiTutor:['coach','ai-tutor']};
  const detailStates=flatMenu?Object.keys(detailMeta):[];
  const detailCaptures=[];
  const setMenu=async state=>{
@@ -93,7 +93,7 @@ try{
     const e=document.getElementById('androidAiEngine'),m=document.getElementById('androidAiMode');
     for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;
     if(state==='androidVivaAdvanced')document.querySelector('#vivaVoice [data-workspace-tab="0"]').click();
-    if(state==='aiQuestion'||state==='aiPlan'){m.value=state==='aiQuestion'?'question':'plan';m.dispatchEvent(new Event('change'));window.scrollTo(0,0);}
+    if(['aiQuestion','aiPlan','aiQuiz','aiTutor'].includes(state)){m.value=({aiQuestion:'question',aiPlan:'plan',aiQuiz:'quiz',aiTutor:'tutor'})[state];m.dispatchEvent(new Event('change'));window.scrollTo(0,0);}
     else {if(state==='androidAiDevice'){e.value='device';e.dispatchEvent(new Event('change'));}const node=document.getElementById(state);node.open=true;node.scrollIntoView({block:'start',behavior:'instant'});}
    },state);
    await page.waitForTimeout(150);
@@ -107,7 +107,7 @@ try{
  if(full){
   await mkdir(resolve(out,'overlays'),{recursive:true});
   await show('home');
-  await page.locator('#dockMore27').click();await page.waitForTimeout(300);
+  await page.locator('#menuBtn').click();await page.waitForTimeout(300);
   await page.screenshot({path:resolve(out,'overlays/menu.png'),animations:'disabled'});
   await page.evaluate(()=>document.getElementById('navShade17').click());
   await page.locator('#timerSettings').click();await page.waitForTimeout(200);

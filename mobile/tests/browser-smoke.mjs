@@ -154,7 +154,7 @@ try {
   await page.locator('#androidExtraTools summary').click();
   assert.equal(await page.locator('#androidExtraTools').evaluate(e=>e.open),true);
   await page.locator('#androidExtraTools summary').click();
-  assert.equal(await page.locator('#mobileDock27').evaluate(e=>e.firstElementChild.id),'dockMore27');
+  assert.deepEqual(await page.locator('#mobileDock27 [data-dock27]').evaluateAll(nodes=>nodes.map(n=>n.dataset.dock27)),['home','planner','coach','library','synapse']);
   await page.locator('#androidAiHome').click();
   assert.equal(await active(),'coach');
   assert.equal(await page.locator('#androidAiEngine option[value=cloud]').isDisabled(),true);
@@ -171,14 +171,22 @@ try {
   await page.locator('#androidAiResult').getByText('Yerel çalışma sonucu').waitFor();
   await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).first().click();
   assert.equal(await page.evaluate(()=>data.cards.some(c=>c.topic==='AI'&&c.question.includes('____'))),true);
-  await page.locator('#androidAiMode').selectOption('question');
+  await page.locator('[data-ai-mode="question"]').click();
   await page.locator('#androidAiQuestion').fill('Fotosentez enerji dönüşümü nedir?');
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiResult').getByText('Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.').waitFor();
   await page.locator('#androidAiQuestion').fill('Volkan lav patlama');
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiResult').getByText(/yeterli kaynak cümlesi bulunamadı/).waitFor();
-  await page.locator('#androidAiMode').selectOption('plan');
+  await page.locator('[data-ai-mode="quiz"]').click();
+  await page.locator('#androidAiText').fill(studyText+' Bitkiler kloroplastlarda enerji dönüşümü gerçekleştirir. Glikoz kimyasal enerjiyi depolar.');
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiReveal').click();
+  await page.locator('#androidAiRepeat').click();
+  await page.locator('#androidAiReveal').click();
+  await page.locator('#androidAiKnew').click();
+  assert.ok(await page.locator('#androidAiQuiz').isVisible());
+  await page.locator('[data-ai-mode="plan"]').click();
   await page.locator('#androidAiText').fill('Eksik konu, tekrar');
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiSavePlan').waitFor();
@@ -188,7 +196,7 @@ try {
   assert.equal(await page.evaluate(()=>learning3.blocks.filter(b=>b.date==='2099-01-01').length),3);
   await page.evaluate(()=>{learning3.blocks=learning3.blocks.filter(b=>b.date!=='2099-01-01');save3();data.cards=data.cards.filter(c=>c.topic!=='AI');save();render();navigate('coach');});
   await context.setOffline(false);
-  await page.locator('#androidAiMode').selectOption('source');
+  await page.locator('[data-ai-mode="source"]').click();
   await page.locator('#androidAiText').fill(studyText);
   await page.locator('#androidAiEngineDetails summary').click();
   await page.locator('#androidAiEngine').selectOption('device');
@@ -200,12 +208,29 @@ try {
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).click();
   assert.equal(await page.evaluate(()=>data.cards.some(c=>c.question==='Klorofil ne yapar?')),true);
+  await page.locator('[data-ai-mode="tutor"]').click();
+  await page.locator('#androidAiQuestion').fill('Fotosentezi açıkla');
+  await page.evaluate(()=>{rpcDevice26=async(_,payload)=>{window.__lastTutorPayload=payload;return {text:JSON.stringify({answer:'Bitkiler ışık enerjisini kimyasal enerjiye dönüştürür.',followups:['Klorofil nedir?']})}}});
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiResult').getByText('Bitkiler ışık enerjisini kimyasal enerjiye dönüştürür.').waitFor();
+  await page.locator('#androidAiResult').getByRole('button',{name:'Klorofil nedir?'}).click();
+  await page.locator('#androidAiGenerate').click();
+  await page.waitForFunction(()=>JSON.parse(window.__lastTutorPayload.messages[1].content).previous.length===1);
+  await page.locator('#androidAiResult').getByRole('button',{name:'Sohbeti temizle'}).click();
+  assert.equal(await page.locator('#androidAiResult').textContent(),'');
+  await page.locator('[data-ai-mode="question"]').click();
+  await page.locator('#androidAiText').fill(studyText);
+  await page.locator('#androidAiQuestion').fill('Fotosentez enerji dönüşümü nedir?');
+  await page.locator('#androidAiEngine').selectOption('device');
+  await page.evaluate(()=>{rpcDevice26=async()=>({text:JSON.stringify({summary:[{text:'Kaynağa göre ışık enerjisi dönüşür.',evidence:'Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.'}],cards:[]})});});
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiResult').getByText('Kaynağa göre ışık enerjisi dönüşür.').waitFor();
   await page.evaluate(()=>{rpcDevice26=window.__deviceBackup[1];deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;delete window.__deviceBackup;data.cards=data.cards.filter(c=>c.question!=='Klorofil ne yapar?');save();render();});
   await page.evaluate(()=>navigate('home'));
   assert.equal(await active(),'home');
-  await page.locator('#dockMore27').click();
+  await page.locator('#menuBtn').click();
   assert.equal(await page.locator('#androidMenuFlat').isVisible(),true);
-  assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['coach','simulator','vivaVoice','profile']);
+  assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['simulator','vivaVoice','profile']);
   assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'All legacy catalog entries hidden');
   assert.equal(await page.locator('#navSearch6').isVisible(),false,'One global search only');
   const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup','coach'];
@@ -218,7 +243,7 @@ try {
     assert.equal(await page.locator('#'+id+' [data-workspace-tab="1"]').getAttribute('aria-pressed'),'true');
     await page.locator('#'+id+' [data-workspace-tab="0"]').click();
     await page.evaluate(()=>navigate('home'));
-    await page.locator('#dockMore27').click();
+    await page.locator('#menuBtn').click();
   }
   await page.locator('.android-menu-close').click();
   await page.evaluate(()=>navigate('planner'));
@@ -245,7 +270,7 @@ try {
   assert.equal(await active(),'mistakes');
   await page.evaluate(()=>androidCallbacks.backButton());
   assert.equal(await active(),'synapse');
-  await page.locator('#dockMore27').click();
+  await page.locator('#menuBtn').click();
   await page.locator('#androidMenuFlat [data-android-launch="profile"]').click();
   assert.equal(await active(),'profile');
   await page.locator('#androidProfileDetails summary').click();
@@ -279,7 +304,7 @@ try {
     await page.evaluate(view=>navigate(view),view);
     const switcher=page.locator('[data-workspace-switch="'+view+'"]');
     assert.equal(await switcher.isVisible(),true);
-    assert.equal(await page.locator('#dockMore27').evaluate(e=>e.classList.contains('android-secondary-active')),true);
+    assert.equal(await page.locator('#menuBtn').evaluate(e=>e.classList.contains('android-secondary-active')),true);
     for(const id of ids){
       let shown=false;
       for(let i=0;i<4;i++){
@@ -294,7 +319,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/2\.1\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/2\.2\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -531,8 +556,8 @@ try {
   await page.evaluate(()=>navigate('home'));
 
   // Only one global search; canonical pages and existing records still work.
-  await page.locator('#dockMore27').click();
-  assert.equal(await page.locator('#androidMenuFlat [data-android-launch]').count(),4);
+  await page.locator('#menuBtn').click();
+  assert.equal(await page.locator('#androidMenuFlat [data-android-launch]').count(),3);
   await page.evaluate(()=>globalThis.androidCallbacks.backButton());
   assert.equal(await page.locator('#sidebar').evaluate(e=>e.classList.contains('open')),false);
   await page.locator('#globalSearch13').click();
@@ -554,7 +579,7 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,`Horizontal overflow at ${width}px`);
   }
   await page.setViewportSize({width:412,height:915});
-  await page.locator('#dockMore27').click();
+  await page.locator('#menuBtn').click();
   await page.locator('#androidMenuFlat [data-android-launch="profile"]').click();
   await page.locator('#androidSettingsList [data-android-launch="dashboardSettings"]').click();
   await page.locator('.android-theme-button').click();

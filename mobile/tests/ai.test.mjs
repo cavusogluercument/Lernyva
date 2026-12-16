@@ -49,3 +49,35 @@ test('offline CPU NLP: extracts evidence, creates cloze, retrieves or abstains',
 test('offline adaptive schedule is bounded and prioritizes weak topics at every duration',()=>{
  for(let minutes=10;minutes<=480;minutes++){const r=localStudy({mode:'plan',text:'Normal konu, eksik konu, zor konu, diğer',minutes});assert.equal(r.summary.reduce((sum,x)=>sum+x.minutes,0),minutes);assert.ok(r.summary[0].title.includes('eksik'));assert.ok(r.summary.filter(x=>!x.break).every(x=>x.minutes>=5));}
 });
+
+test('active recall preserves source and provides a bounded, unique answer set',async()=>{
+ const {localQuiz}=await import('../native/android-ai-core.mjs');
+ const text='Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışığı soğurur ve enerjiyi aktarır. Kloroplast bitki hücrelerinde bulunur. Glikoz enerji depolar ve metabolizmada kullanılır.';
+ const quiz=localQuiz({text,count:8});
+ assert.ok(quiz.length>=3&&quiz.length<=8);
+ assert.equal(new Set(quiz.map(x=>x.answer)).size,quiz.length);
+ for(const q of quiz){assert.ok(text.includes(q.evidence));assert.equal(q.question.replace('____',q.answer),q.evidence);}
+ assert.throws(()=>localQuiz({text:'short'}));
+});
+test('grounded generation retrieves first, abstains on irrelevant questions and validates exact evidence',async()=>{
+ const {prepareGroundedQuestion,validateGroundedQuestion}=await import('../native/android-ai-core.mjs');
+ const text='Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışık enerjisini soğurur.';
+ const p=prepareGroundedQuestion({text,question:'Fotosentez enerji dönüşümü nedir?'});
+ assert.ok(p.source.includes('Fotosentez'));
+ assert.equal(prepareGroundedQuestion({text,question:'Volkan lav patlama'}),null);
+ assert.throws(()=>validateGroundedQuestion({summary:[{text:'Uydurma',evidence:'uydurulmuş alıntı'}],cards:[]},p));
+ assert.equal(validateGroundedQuestion({summary:[],cards:[]},p).noMatch,true);
+ const quote='Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.';
+ assert.equal(validateGroundedQuestion({summary:[{text:'Enerji dönüşümü',evidence:quote}],cards:[]},p).summary[0].evidence,quote);
+});
+test('local tutor bounds dialogue and refuses malformed model output',async()=>{
+ const {prepareTutor,validateTutor}=await import('../native/android-ai-core.mjs');
+ const history=Array.from({length:5},(_,i)=>({question:'Question '+i,answer:'Answer '+i}));
+ const p=prepareTutor({question:'Explain photosynthesis',history,language:'en'});
+ assert.equal(JSON.parse(p.input).previous.length,2);
+ assert.ok(p.instructions.includes('English'));
+ assert.throws(()=>prepareTutor({question:'x'.repeat(801)}));
+ assert.throws(()=>validateTutor({answer:'',followups:[]}));
+ assert.throws(()=>validateTutor({answer:'A',followups:['a','b','c']}));
+ assert.deepEqual(validateTutor({answer:' A ',followups:[' B ']}),{answer:'A',followups:['B']});
+});

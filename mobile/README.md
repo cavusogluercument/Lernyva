@@ -2,16 +2,26 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 2.1.0 önizlemesi
+## Android 2.2.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
-- Alt gezinme: Menü, Bugün, Plan, Kaynaklar, Tekrar. Türkçe karakter ve günlük terimlerle menü araması.
+- Alt gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte. Türkçe karakter ve günlük terimlerle menü araması.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
 - Yerel APK, 72 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 2.2.0 — AI merkezi
+- Sabit alt gezinmenin merkezindeki AI: Özet ve kart, Kaynağa sor, Prova, Plan, Sohbet.
+- Yerel CPU modunda özet, kanıta dayalı soru eşleştirme ve aktif hatırlama provası internet olmadan çalışır; dil modeli değildir.
+- İsteğe bağlı WebGPU Qwen ile kaynak temelli üretken yanıt ve kısa sohbet. Önce kaynak eşleştirilir; kanıt yoksa kaynak sorusu yanıtlanmaz. İlk model indirmesi açık onay gerektirir. Üretken yanıtlar hata içerebilir.
+- Prova: yanıtı aç, kendini değerlendir, kaçırdığın kartları seçerek tekrar listesine kaydet.
+- Tamamlanmamış görevlerden çalışma planı oluştur; planı onayla, çakışmasız biçimde takvime aktar.
+- Sohbet geçmişi oturum içi, sınırlı ve silinebilir. Yapılandırılmış geçit olursa bildirim açık kullanıcı eylemiyle gönderilir; çevrimdışı önizlemede rapor kopyalanabilir ama sunucuya ulaşmaz.
+- Menü yalnız Denemeler, Sözlü prova ve Ayarlar; mevcut çalışma kayıtları korunur.
+- [2.2 denetim ve doğrulama notları](UI_AUDIT_2.2.md).
 
 ### 2.1.0 — çevrimdışı yerel AI ve tek amaçlı çalışma bölümleri
 - Menü: Yerel AI asistanı, Denemeler, Sözlü prova, Ayarlar. Görevler Plan bölümünde erişilebilir.
@@ -164,7 +174,7 @@ node mobile/scripts/capture-emulator.mjs ./BILVION_emulator_ekranlari
 Compress-Archive -Path ./BILVION_emulator_ekranlari/* -DestinationPath ./BILVION_emulator_ekranlari.zip
 ```
 
-Araç gerçek emülatörün ekran tamponundan ADB screencap ile PNG alır; debug WebView üzerinden çalışma alanlarına sırayla gider. Her 58 ekran için iki tema, toplam 116 ana görünüm hedefler. Sistemde bağlı fiziksel telefon seçmez; veri silmez ve temayı/başlangıç sayfasını geri yüklemeye çalışır. Sistem bildirimleri ve widget gibi işletim sistemi yüzeyleri için ayrıca elle test gerekir.
+Araç gerçek emülatörün ekran tamponundan ADB screencap ile PNG alır; debug WebView üzerinden çalışma alanlarına sırayla gider. 58 ekranın alt bölümleri ve AI durumları dahil, iki temada 190 görüntü hedefler. Sistemde bağlı fiziksel telefon seçmez; veri silmez ve temayı/başlangıç sayfasını geri yüklemeye çalışır. Sistem bildirimleri ve widget gibi işletim sistemi yüzeyleri için ayrıca elle test gerekir.
 
 Paketlenmiş web arayüzünü cihaz dışında tekrarlanabilir biçimde incelemek için:
 ```powershell
