@@ -1,4 +1,4 @@
-# BILVION Focus 2.0.0 — Google Play yayın taslağı
+# BILVION Focus 2.1.0 — Google Play yayın taslağı
 
 Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. Reklam, üyelik, topluluk ve hesap eşitlemesi sunulmaz. Bulut AI, merkezi geçit doğrulanıp devreye alındıktan sonra sunulabilir.
 
@@ -45,7 +45,7 @@ EN: Four-entry menu, one search, contextual study actions, unified settings and 
 - Test kullanıcılarına gerçek, tarafsız geri bildirim sorun. Puan/yorum karşılığında ödül, olumlu yorum şartı veya garanti edilen mağaza sıralaması yok.
 
 ## Yayın kapısı
-- Üretim kimliği: com.bilvion.focus; versionName 2.0.0; versionCode 11; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
+- Üretim kimliği: com.bilvion.focus; versionName 2.1.0; versionCode 12; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
 - Play Console'da hedef API şartını tekrar doğrula. 31.08.2026 itibarıyla yeni uygulama/güncellemeler için API 36 veya üzeri talep edilir.
 - Geliştirici adı ve yayın/destek e-postası sahibinden doğrulanacak. Gizlilik politikasının TR/EN metnini, iletişim adresini ve yürürlük tarihini kesinleştir; erişilebilir HTTPS sayfası yayınla; uygulama içinden ve mağazadan erişimi test et.
 - Veri güvenliği formunu tüm gerçek veri akışları (işletim sistemi ses sağlayıcısı, olası ağ istekleri, açık kullanıcı dışa aktarma, yerel veriler) doğrulanmadan kesinleştirme. Android izinlerini Play Console beyanıyla eşleştir.
@@ -58,3 +58,7 @@ https://support.google.com/googleplay/android-developer/answer/11926878
 https://support.google.com/googleplay/android-developer/answer/14151465
 https://support.google.com/googleplay/android-developer/answer/10144311
 https://support.google.com/googleplay/android-developer/answer/9866151
+
+## 2.1 yerel AI farkı
+- İnternet veya API anahtarı istemeyen yerel kaynak özetleme, hafıza kartı, kaynak cümlesi eşleştirme ve plana öncelik verme. Üretken dil modeli değildir; opsiyonel cihaz içi Qwen ayrı seçilir ve ilk model indirmesi ister.
+- Gerçek Android 2.1 testi tamamlanmadan mağaza ekran görüntülerini cihaz görüntüsü olarak sunmayın.

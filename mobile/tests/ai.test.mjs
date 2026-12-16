@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {prepare,validate,normalizeGateway} from '../native/android-ai-core.mjs';
+import {prepare,validate,normalizeGateway,localStudy} from '../native/android-ai-core.mjs';
 import {makeGateway} from '../../worker/mobile-ai.mjs';
 const source='Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışığı soğurur.';
 const result={summary:[{text:'Işık enerjisi dönüşür.',evidence:'Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.'}],cards:[{question:'Klorofil ne yapar?',answer:'Işığı soğurur.',evidence:'Klorofil ışığı soğurur.'}]};
@@ -37,4 +37,15 @@ test('flagged input stops inference; reports require consent and store bounded g
  assert.equal((await gateway.fetch(report({consent:false,reason:'unsafe',excerpt:'example'}),env)).status,400);
  assert.equal((await gateway.fetch(report({consent:true,reason:'unsafe',excerpt:'x'.repeat(1501)}),env)).status,400);
  const r=await gateway.fetch(report({consent:true,reason:'inaccurate',excerpt:'generated text'}),env);assert.equal(r.status,200);assert.equal((await r.json()).received,true);assert.equal(reportArgs[1],'inaccurate');assert.equal(reportArgs[2],'generated text');assert.ok(!reportArgs.includes('192.0.2.10'));
+});
+
+test('offline CPU NLP: extracts evidence, creates cloze, retrieves or abstains',()=>{
+ const text='Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışık enerjisini soğurur. Bitkilerin yapraklarında kloroplast bulunur.';
+ const r=localStudy({mode:'source',text});assert.ok(r.summary.length&&r.cards.length);for(const x of [...r.summary,...r.cards])assert.ok(text.includes(x.evidence));assert.ok(r.cards.every(x=>x.question.includes('____')&&x.evidence.includes(x.answer)));
+ const found=localStudy({mode:'question',text,question:'Klorofil ışık enerjisi'});assert.ok(found.summary.some(x=>x.text.startsWith('Klorofil')));
+ assert.equal(localStudy({mode:'question',text,question:'Volkan lav patlama'}).noMatch,true);
+ assert.throws(()=>localStudy({mode:'source',text:'a'.repeat(12001)}));
+});
+test('offline adaptive schedule is bounded and prioritizes weak topics at every duration',()=>{
+ for(let minutes=10;minutes<=480;minutes++){const r=localStudy({mode:'plan',text:'Normal konu, eksik konu, zor konu, diğer',minutes});assert.equal(r.summary.reduce((sum,x)=>sum+x.minutes,0),minutes);assert.ok(r.summary[0].title.includes('eksik'));assert.ok(r.summary.filter(x=>!x.break).every(x=>x.minutes>=5));}
 });

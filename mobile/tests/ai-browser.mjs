@@ -21,7 +21,7 @@ try{
  });
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.locator('#androidAiHome').click();await page.locator('#androidAiMode').selectOption('plan');await page.locator('#androidAiText').fill('Pediatri sınavına hazırlanmak');
- assert.equal(await page.locator('#androidAiEngine').inputValue(),'cloud');await page.locator('#androidAiGenerate').click();assert.equal(sent,0);
+ assert.equal(await page.locator('#androidAiEngine').inputValue(),'local');await page.locator('#androidAiEngineDetails summary').click();await page.locator('#androidAiEngine').selectOption('cloud');await page.locator('#androidAiGenerate').click();assert.equal(sent,0);
  await page.locator('#androidAiConsent').check();await page.locator('#androidAiGenerate').click();await page.locator('#androidAiResult').getByText('25 dakika oku, 5 dakika mola ver, 30 dakika tekrar et.').waitFor();
  assert.equal(sent,1);await page.getByRole('button',{name:'AI sonucunu bildir'}).click();await page.locator('#androidAiResult select').selectOption('inaccurate');await page.getByRole('button',{name:'Bildirimi gönder'}).click();await page.getByText('Bildirim alındı.').waitFor();assert.equal(reports,1);assert.deepEqual(errors,[]);
  console.log('PASS configured cloud UI: explicit consent, no per-user key, returned plan, explicit report (mock HTTP)');

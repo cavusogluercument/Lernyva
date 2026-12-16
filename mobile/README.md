@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 2.0.0 önizlemesi
+## Android 2.1.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Menü, Bugün, Plan, Kaynaklar, Tekrar. Türkçe karakter ve günlük terimlerle menü araması.
@@ -12,6 +12,17 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 2.1.0 — çevrimdışı yerel AI ve tek amaçlı çalışma bölümleri
+- Menü: Yerel AI asistanı, Denemeler, Sözlü prova, Ayarlar. Görevler Plan bölümünde erişilebilir.
+- Plan: Hafta / Blok ekle / Denge; Denemeler: Deneme / Soru bankası / Geçmiş; Sözlü prova: Prova / Geçmiş. Aktif sınav ve prova kendi ekranlarında.
+- Varsayılan yerel CPU metin analizi: TF-IDF, kaynak cümleleri, soru/kanıt eşleştirme, boşluk doldurma kartları ve öncelik ağırlıklı çalışma planı. Ek indirme, internet veya kişisel API anahtarı yok. Kaynak yetersizse cevap uydurmaz. Bu mod üretken LLM değildir.
+- İsteğe bağlı gerçek Qwen 2.5 (0.5B/1.5B) WebGPU dil modeli: ilk model indirmesi ve cihaz uyumu gerekir; gerçek model çıktısı cihazda doğrulanmadan hazır görünmez.
+- Kütüphane kayıtlarından metin bölümü seç, açık PDF sayfasını kullan veya metni yapıştır. Yerel analizde 12.000 karakter; isteğe bağlı üretken motorlarda 2.800 karakter.
+- Önizlenen yerel çalışma planını kullanıcının seçtiği gün ve saatten takvime ekle. Mevcut planla çakışma varsa hiç kayıt oluşturulmaz. Kart kayıtları açık onayla eklenir.
+- Bulut kapalı önizleme; hiçbir kullanıcı API anahtarı almaz. Yerel model indirmesi yalnız açık onayla.
+- 2.1 cihaz testi hedefi: 186 ekran (84 ana/alt bölüm, 1 menü, 8 açılır/AI durum × 2 tema).
+- [2.1 cihaz QA ve ürün denetimi](UI_AUDIT_2.1.md).
 
 ### Kişiselleştirilebilir ana ekran ve analiz
 
@@ -72,7 +83,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 2.0.0 / versionCode 11. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 2.1.0 / versionCode 12. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 

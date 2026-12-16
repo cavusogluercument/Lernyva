@@ -103,7 +103,7 @@
   button.append(icon,words,arrow);return button;
  }
  for(const entry of [
-  ['tasks','✓','Görevler','Tasks','Yapılacaklar ve öncelikler','To-dos and priorities'],
+  ['coach','✦','Yerel AI asistanı','Local AI assistant','Özet, kaynak sorusu ve çalışma planı','Summary, source questions and study plan'],
   ['simulator','◎','Denemeler','Practice exams','Soru bankası ve sonuçlar','Question bank and results'],
   ['vivaVoice','◉','Sözlü prova','Oral practice','Sesli veya yazılı alıştırma','Voice or written practice'],
   ['profile','⚙','Ayarlar','Settings','Görünüm, bildirimler ve veriler','Appearance, alerts and data']
@@ -116,7 +116,7 @@
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 2.0.0','BILVION Focus · 2.0.0');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 2.1.0','BILVION Focus · 2.1.0');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -170,7 +170,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 2.0.0 · Yerel çalışma alanı','Version 2.0.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 2.1.0 · Yerel çalışma alanı','Version 2.1.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -211,7 +211,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 2.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 2.0.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 2.1.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 2.1.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');
@@ -312,6 +312,28 @@
    after.after(strip);select(0);return select;
  }
  // Library: collection, import, and preview. Selecting a resource shows the actual preview.
+ // Separate long workspaces by purpose; active exam/prova panels stay outside tabs.
+ const planner=$id('planner'),planGrid=planner.querySelector(':scope > .grid'),planCards=[...planGrid.children],planBalance=planner.querySelector(':scope > .card');
+ studySections('planner',[
+  ['Hafta','Week',[planCards[0]]],['Blok ekle','Add block',[planCards[1]]],['Denge','Balance',[planBalance]]
+ ],[planGrid]);
+ const sim=$id('simulator'),simGrid=$id('simSetup'),simCards=[...simGrid.children];
+ studySections('simulator',[
+  ['Deneme','Exam',[simCards[0]]],['Soru bankası','Question bank',[simCards[1]]],['Geçmiş','History',[$id('simHistoryCard')]]
+ ],[simGrid]);
+ const viva=$id('vivaVoice'),vivaHero=viva.querySelector('.voice-card23'),vivaSetup=$id('voiceSetup23'),vivaConfig=$id('voiceConfig28'),vivaHistory=[...viva.children].find(n=>n.querySelector('#voiceHistoryTitle23'));
+ // The practice form is the primary task; preserve motor status/configuration
+ // while making advanced parameters optional rather than filling the first screen.
+ vivaHero.classList.add('android-viva-compact');
+ const vivaHead=viva.querySelector('.pagehead');copy(vivaHead.querySelector('h1'),'Sözlü prova','Oral practice');copy(vivaHead.querySelector('p'),'Kaynağından soru seç, sesli veya yazılı yanıtla.','Choose questions from your source and answer by voice or text.');
+ vivaHead.querySelector('.eyebrow')?.classList.add('android-panel-hidden');
+ const advanced=el('details','android-viva-advanced');advanced.id='androidVivaAdvanced';advanced.append(copy(el('summary'),'Prova seçenekleri','Practice options'));
+ const voiceForm=$id('voiceSetupForm23'),voicePool=$id('voicePool23');
+ for(const id of ['voiceStyle23','voiceFollow23','voiceEngine23']){const field=$id(id);advanced.append(field.closest('label'));}
+ advanced.append($id('voiceRoute26'));voicePool.before(advanced);
+ studySections('vivaVoice',[
+  ['Prova','Practice',[vivaHero,vivaSetup,vivaConfig]],['Geçmiş','History',[vivaHistory]]
+ ]);
  const lib=$id('library'),libGrid=lib.querySelector(':scope > .grid'),libCards=[...libGrid.children];
  const libPreview=$id('libPreview').closest('.card');
  const libSelect=studySections('library',[

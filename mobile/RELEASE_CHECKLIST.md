@@ -1,6 +1,6 @@
-# BILVION Focus Android 2.0.0 — yayın kapısı
+# BILVION Focus Android 2.1.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 11. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 12. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -37,3 +37,10 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 - [ ] Dahili test geri bildirimleri ve cihaz testleri geçince çekme isteğini birleştirip üretim yayınını değerlendir.
 
 Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın tamamlanmış sayılmaz.
+
+## 2.1 ek doğrulamalar
+- [ ] Uçak modunda yerel özet, kaynak sorusu, kart kaydı ve takvime aktarma.
+- [ ] Kütüphane metni seçme ve açık PDF sayfası; metinsiz PDF için açıklama.
+- [ ] Çakışan planın atomik reddi; 5–180 dk bloklar.
+- [ ] Uyumlu gerçek Android cihazda Qwen indirme, hazır olma, üretim ve önbellek.
+- [ ] 186 ekran görüntüsü, dinamik alt bölümler ve aktif sınav/prova.

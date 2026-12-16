@@ -158,21 +158,54 @@ try {
   await page.locator('#androidAiHome').click();
   assert.equal(await active(),'coach');
   assert.equal(await page.locator('#androidAiEngine option[value=cloud]').isDisabled(),true);
-  await page.locator('#androidAiText').fill('Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışığı soğurur.');
+  assert.equal(await page.locator('#androidAiEngine').inputValue(),'local');
+  await context.setOffline(true);
+  const studyText='Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür. Klorofil ışık enerjisini soğurur.';
+  await page.evaluate(async text=>{await libRequest('put',{id:'ai-offline-test',title:'Yerel kaynak testi',text,created:Date.now(),topic:'Test'});},studyText);
+  await page.locator('#androidAiLibrary summary').click();
+  await page.locator('#androidAiResource').selectOption('ai-offline-test');
+  await page.locator('#androidAiLibrary').getByRole('button',{name:'Seçili bölümü kullan'}).click();
+  assert.equal(await page.locator('#androidAiText').inputValue(),studyText);
+  await page.evaluate(()=>libRequest('delete','ai-offline-test'));
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiResult').getByText('Yerel çalışma sonucu').waitFor();
+  await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).first().click();
+  assert.equal(await page.evaluate(()=>data.cards.some(c=>c.topic==='AI'&&c.question.includes('____'))),true);
+  await page.locator('#androidAiMode').selectOption('question');
+  await page.locator('#androidAiQuestion').fill('Fotosentez enerji dönüşümü nedir?');
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiResult').getByText('Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.').waitFor();
+  await page.locator('#androidAiQuestion').fill('Volkan lav patlama');
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiResult').getByText(/yeterli kaynak cümlesi bulunamadı/).waitFor();
+  await page.locator('#androidAiMode').selectOption('plan');
+  await page.locator('#androidAiText').fill('Eksik konu, tekrar');
+  await page.locator('#androidAiGenerate').click();
+  await page.locator('#androidAiSavePlan').waitFor();
+  await page.locator('#androidAiPlanDate').fill('2099-01-01');
+  await page.locator('#androidAiSavePlan').click();
+  assert.equal(await active(),'planner');
+  assert.equal(await page.evaluate(()=>learning3.blocks.filter(b=>b.date==='2099-01-01').length),3);
+  await page.evaluate(()=>{learning3.blocks=learning3.blocks.filter(b=>b.date!=='2099-01-01');save3();data.cards=data.cards.filter(c=>c.topic!=='AI');save();render();navigate('coach');});
+  await context.setOffline(false);
+  await page.locator('#androidAiMode').selectOption('source');
+  await page.locator('#androidAiText').fill(studyText);
+  await page.locator('#androidAiEngineDetails summary').click();
+  await page.locator('#androidAiEngine').selectOption('device');
   await page.locator('#androidAiGenerate').click();
   assert.equal(await page.locator('#androidAiDevice').evaluate(e=>e.open),true);
   await page.evaluate(()=>{window.__deviceBackup=[deviceIsReady26, rpcDevice26];});
-  // A true model inference is NOT claimed: validate protocol/UI with a controlled response.
-  await page.evaluate(()=>{deviceWorker26={};deviceLoaded26='test';deviceVerified26=true;rpcDevice26=async()=>({text:JSON.stringify({summary:[{text:'Işık enerjisi dönüşür.',evidence:'Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.'}],cards:[{question:'Klorofil ne yapar?',answer:'Işığı soğurur.',evidence:'Klorofil ışığı soğurur.'}]})});});
+  // Optional generative model protocol only; this mock is not real model inference.
+  await page.evaluate(()=>{deviceWorker26={};deviceLoaded26='test';deviceVerified26=true;rpcDevice26=async()=>({text:JSON.stringify({summary:[{text:'Işık enerjisi dönüşür.',evidence:'Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.'}],cards:[{question:'Klorofil ne yapar?',answer:'Işık enerjisini soğurur.',evidence:'Klorofil ışık enerjisini soğurur.'}]})});});
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).click();
   assert.equal(await page.evaluate(()=>data.cards.some(c=>c.question==='Klorofil ne yapar?')),true);
   await page.evaluate(()=>{rpcDevice26=window.__deviceBackup[1];deviceWorker26=null;deviceLoaded26='';deviceVerified26=false;delete window.__deviceBackup;data.cards=data.cards.filter(c=>c.question!=='Klorofil ne yapar?');save();render();});
-  await page.evaluate(()=>androidCallbacks.backButton());
+  await page.evaluate(()=>navigate('home'));
   assert.equal(await active(),'home');
   await page.locator('#dockMore27').click();
   assert.equal(await page.locator('#androidMenuFlat').isVisible(),true);
-  assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['tasks','simulator','vivaVoice','profile']);
+  assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['coach','simulator','vivaVoice','profile']);
   assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'All legacy catalog entries hidden');
   assert.equal(await page.locator('#navSearch6').isVisible(),false,'One global search only');
   const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup','coach'];
@@ -180,10 +213,15 @@ try {
   for(const id of ['simulator','vivaVoice']){
     await page.locator('#androidMenuFlat [data-android-launch="'+id+'"]').click();
     assert.equal(await active(),id);
+    await page.locator('#'+id+' [data-workspace-tab="1"]').click();
+    assert.equal(await page.locator('#'+id+' [data-workspace-tab="1"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#'+id+' [data-workspace-tab="0"]').click();
     await page.evaluate(()=>navigate('home'));
     await page.locator('#dockMore27').click();
   }
-  await page.locator('#androidMenuFlat [data-android-launch="tasks"]').click();
+  await page.locator('.android-menu-close').click();
+  await page.evaluate(()=>navigate('planner'));
+  await page.locator('#androidPlanTools').getByRole('button',{name:'Görevler'}).click();
   assert.equal(await active(),'tasks');
   await page.waitForFunction(()=>document.querySelector('[data-dock27="planner"]').getAttribute('aria-current')==='page');
   await page.evaluate(()=>navigate('planner'));
@@ -255,7 +293,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/2\.0\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/2\.1\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.

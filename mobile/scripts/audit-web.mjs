@@ -46,7 +46,8 @@ try{
  };
  const flatMenu=await page.locator('#androidMenuFlat').count()===1;
  const menuStates=flatMenu?['default']:['default','learning','advanced','search'];
- const detailStates=flatMenu?['androidProfileDetails','androidPrivacyDetails','androidAiDevice']:[];
+ const detailMeta={androidProfileDetails:['profile','profile-language'],androidPrivacyDetails:['profile','profile-privacy'],androidAiDevice:['coach','ai-model'],androidAiEngineDetails:['coach','ai-engine'],androidAiLibrary:['coach','ai-library'],androidVivaAdvanced:['vivaVoice','viva-options'],aiQuestion:['coach','ai-question'],aiPlan:['coach','ai-plan']};
+ const detailStates=flatMenu?Object.keys(detailMeta):[];
  const detailCaptures=[];
  const setMenu=async state=>{
    await page.evaluate(state=>{
@@ -87,12 +88,18 @@ try{
    await closeMenu();
   }
   if(!menuOnly)for(const state of detailStates){
-   await show(state==='androidAiDevice'?'coach':'profile');
-   await page.evaluate(state=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=d.id===state;document.getElementById(state).scrollIntoView({block:'start',behavior:'instant'})},state);
-   const file=theme+'/'+(state==='androidAiDevice'?'ai-model':'profile-'+(state==='androidProfileDetails'?'language':'privacy'))+'.png';
-   await page.screenshot({path:resolve(out,file),animations:'disabled'});
+   const [view,name]=detailMeta[state];await show(view);
+   await page.evaluate(state=>{
+    const e=document.getElementById('androidAiEngine'),m=document.getElementById('androidAiMode');
+    for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;
+    if(state==='androidVivaAdvanced')document.querySelector('#vivaVoice [data-workspace-tab="0"]').click();
+    if(state==='aiQuestion'||state==='aiPlan'){m.value=state==='aiQuestion'?'question':'plan';m.dispatchEvent(new Event('change'));window.scrollTo(0,0);}
+    else {if(state==='androidAiDevice'){e.value='device';e.dispatchEvent(new Event('change'));}const node=document.getElementById(state);node.open=true;node.scrollIntoView({block:'start',behavior:'instant'});}
+   },state);
+   await page.waitForTimeout(150);
+   const file=theme+'/'+name+'.png';await page.screenshot({path:resolve(out,file),animations:'disabled'});
    detailCaptures.push({theme,state,file,...await measure()});
-   await page.evaluate(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice'))d.open=false});
+   await page.evaluate(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;const e=document.getElementById('androidAiEngine'),m=document.getElementById('androidAiMode');if(m){m.value='source';m.dispatchEvent(new Event('change'));}if(e){e.value='local';e.dispatchEvent(new Event('change'));}});
   }
   console.log(theme+' '+(menuOnly?0:targets.length)+' viewport screenshots + '+(newMenu?menuStates.length:0)+' drawer screenshots');
  }
