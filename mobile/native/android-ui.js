@@ -173,6 +173,7 @@
       search.value = '';
       navApply15();
     }
+    more.classList.toggle('android-secondary-active', !dockButtons.some(b=>b.dataset.dock27===active));
     // aria-current is also updated by existing navigation during later transitions.
     for (const button of dockButtons) {
       const selected = button.dataset.dock27 === active;

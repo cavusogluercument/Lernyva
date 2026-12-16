@@ -32,14 +32,15 @@ try {
     globalThis.androidCallbacks = {};
     globalThis.focusNative = {permission:'denied',exact:'denied',pending:null,requests:0};
     const mock = globalThis.focusNative;
-    globalThis.toolsNative = {snapshot:null,requests:0,feedback:0};
+    globalThis.toolsNative = {snapshot:null,requests:0,feedback:0,bars:[]};
     globalThis.Capacitor = {getPlatform:()=> 'android',Plugins:{App:{
       addListener:(name,cb)=>{globalThis.androidCallbacks[name]=cb;return {remove:async()=>{}};},
       minimizeApp:async()=>{globalThis.androidMinimized=true;}
     },FocusTools:{
       syncWidget:async snapshot=>{toolsNative.snapshot=snapshot},
       requestWidgetPin:async()=>{toolsNative.requests++;return {supported:true,requested:true}},
-      touchFeedback:async()=>{toolsNative.feedback++}
+      touchFeedback:async()=>{toolsNative.feedback++},
+      setSystemBarTheme:async value=>{toolsNative.bars.push(value.theme)}
     },LocalNotifications:{
       checkPermissions:async()=>({display:mock.permission}),
       requestPermissions:async()=>{mock.requests++;mock.permission='granted';return {display:'granted'}},
@@ -123,6 +124,33 @@ try {
   assert.equal(await active(),'tasks');
   await page.evaluate(()=>navigate('home'));
 
+  // Native emulator audit: theme bridge and all segmented workspace panels.
+  await page.waitForFunction(()=>toolsNative.bars.at(-1)==='dark');
+  await page.evaluate(()=>document.getElementById('themeBtn').click());
+  await page.waitForFunction(()=>toolsNative.bars.at(-1)==='light');
+  await page.evaluate(()=>document.getElementById('themeBtn').click());
+  await page.waitForFunction(()=>toolsNative.bars.at(-1)==='dark');
+  for(const [view,ids] of [['ultra',['ultraForm29','ultraSearch29','ultraSavedPlanner29']],['apex',['apexForm30','apexRiskList30']],['deviceLab',['labMic31','labDeviceLabel31']]]){
+    await page.evaluate(view=>navigate(view),view);
+    const switcher=page.locator('[data-workspace-switch="'+view+'"]');
+    assert.equal(await switcher.isVisible(),true);
+    assert.equal(await page.locator('#dockMore27').evaluate(e=>e.classList.contains('android-secondary-active')),true);
+    for(const id of ids){
+      let shown=false;
+      for(let i=0;i<4;i++){
+        await switcher.locator('[data-workspace-tab="'+i+'"]').click();
+        if(await page.locator('#'+id).isVisible()){shown=true;break;}
+      }
+      assert.equal(shown,true,id+' remains reachable');
+    }
+    await switcher.locator('[data-workspace-tab="0"]').click();
+  }
+  await page.evaluate(()=>navigate('manage'));
+  assert.equal(await page.locator('#manageRefresh').isVisible(),false);
+  await page.evaluate(()=>navigate('systemHealth'));
+  assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
+  assert.match(await page.locator('#systemHealth').innerText(),/1\.5\.0/);
+  await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
   assert.equal(await page.evaluate(()=>focusNative.requests),0);

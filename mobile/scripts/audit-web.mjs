@@ -27,7 +27,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
  await page.locator('.android-actions').waitFor();
- const views=await page.locator('.view').evaluateAll(es=>es.map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id})));
+ const views=await page.locator('.view').evaluateAll(es=>es.map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()}))})));
  const setTheme=async light=>{await page.evaluate(light=>{if(document.body.classList.contains('light')!==light)document.getElementById('themeBtn').click()},light);};
  const show=async id=>{await page.evaluate(id=>{navigate(id);window.scrollTo(0,0)},id);await page.waitForFunction(id=>document.querySelector('.view.active')?.id===id,id);await page.waitForTimeout(90);};
  const measure=()=>page.evaluate(()=>{
@@ -39,12 +39,17 @@ try{
   const first=actionable.find(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().bottom<=innerHeight-65);
   return {viewport:width,documentWidth:document.documentElement.scrollWidth,viewWidth:Math.ceil(rect.width),pageHeight:document.documentElement.scrollHeight,smallTargets:small.length,actionable:actionable.length,firstAction:first?.textContent.trim().slice(0,100)||first?.getAttribute('placeholder')||'',offenders:offenders.slice(0,8)};
  });
+ const targets=views.flatMap(v=>v.tabs?.length?v.tabs.map(tab=>({...v,tabIndex:tab.index,tab:tab.label,file:v.id+(tab.index==='0'?'':'-tab-'+tab.index)})):[{...v,file:v.id}]);
+ const showTarget=async v=>{
+  await show(v.id);
+  if(v.tabIndex!==undefined){await page.locator('#'+v.id+' [data-workspace-tab="'+v.tabIndex+'"]').click();await page.evaluate(()=>window.scrollTo(0,0));}
+ };
  const full=process.env.BILVION_AUDIT_FULL==='1';
  if(full)await mkdir(resolve(out,'full-dark'),{recursive:true});
  for(const theme of ['dark','light']){
   await setTheme(theme==='light');await mkdir(resolve(out,theme),{recursive:true});
-  for(const v of views){await show(v.id);const name=v.id.replace(/[^a-zA-Z0-9_-]/g,'_');const file=resolve(out,theme,name+'.png');await page.screenshot({path:file,animations:'disabled'});results.push({...v,theme,...await measure()});if(full&&theme==='dark')await page.screenshot({path:resolve(out,'full-dark',name+'.png'),fullPage:true,animations:'disabled'});}
-  console.log(theme+' '+views.length+' viewport screenshots');
+  for(const v of targets){await showTarget(v);const name=v.file.replace(/[^a-zA-Z0-9_-]/g,'_');const file=resolve(out,theme,name+'.png');await page.screenshot({path:file,animations:'disabled'});results.push({...v,theme,...await measure()});if(full&&theme==='dark')await page.screenshot({path:resolve(out,'full-dark',name+'.png'),fullPage:true,animations:'disabled'});}
+  console.log(theme+' '+targets.length+' viewport screenshots');
  }
  await setTheme(false);
  if(full){
@@ -61,10 +66,10 @@ try{
   await page.evaluate(()=>setMode('focus'));
  }
  for(const width of [360,320]){
-  await page.setViewportSize({width,height:800});for(const v of views){await show(v.id);results.push({...v,theme:'dark',...await measure()});}
-  console.log(width+'px '+views.length+' layout measurements');
+  await page.setViewportSize({width,height:800});for(const v of targets){await showTarget(v);results.push({...v,theme:'dark',...await measure()});}
+  console.log(width+'px '+targets.length+' layout measurements');
  }
  await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',views,errors,results},null,2));
- console.log('views='+views.length+' screenshots='+(views.length*(full?3:2)+(full?3:0))+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
+ console.log('views='+views.length+' screenshots='+(targets.length*(full?3:2)+(full?3:0))+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
  if(views.length!==58||errors.length||results.some(r=>r.documentWidth>r.viewport+1))process.exitCode=1;
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

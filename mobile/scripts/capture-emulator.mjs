@@ -55,30 +55,41 @@ try{
   if(p){clearTimeout(p.timeout);pending.delete(msg.id);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}
  });
  for(let n=0;n<20;n++){if(await evaluate("Boolean(document.querySelector('.android-actions') && typeof navigate==='function')"))break;await delay(500);}
- initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id}))})");
+ initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
  if(!initial.views?.length||!initial.view)throw Error('BILVION workspace not ready');
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});
   await evaluate(`if(document.body.classList.contains('light')!==${theme==='light'})document.getElementById('themeBtn').click(); true`);
   for(const v of initial.views){
-   try{
-    await evaluate(`navigate(${JSON.stringify(v.id)});window.scrollTo(0,0);true`);await delay(450);
-    const active=await evaluate("document.querySelector('.view.active')?.id");
-    if(active!==v.id)throw Error('Unexpected active screen '+active);
-    const png=run(['-s',selected,'exec-out','screencap','-p'],true);
-    if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
-    const name=v.id.replace(/[^a-zA-Z0-9_-]/g,'_')+'.png';await writeFile(resolve(out,theme,name),png);
-    const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
-    captures.push({...v,theme,file:theme+'/'+name,...metrics});
-    console.log(theme+' '+v.id+' OK');
-   }catch(e){errors.push({view:v.id,theme,error:e.message});console.error(theme+' '+v.id+' ERROR '+e.message);}
+   const targets=v.tabs?.length?v.tabs:[null];
+   for(const tab of targets){
+    const name=v.id+(tab&&tab.index!=='0'?'-tab-'+tab.index:'');
+    try{
+     await evaluate(`navigate(${JSON.stringify(v.id)});true`);
+     if(tab)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+tab.index+'"]')}).click();true`);
+     await evaluate('window.scrollTo(0,0);true');await delay(450);
+     const active=await evaluate("document.querySelector('.view.active')?.id");
+     if(active!==v.id)throw Error('Unexpected active screen '+active);
+     if(tab){
+      const selectedTab=await evaluate("document.querySelector('.view.active [data-workspace-switch]')?.dataset.activeTab");
+      if(selectedTab!==tab.index)throw Error('Unexpected workspace tab '+selectedTab);
+     }
+     const png=run(['-s',selected,'exec-out','screencap','-p'],true);
+     if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+     const file=name.replace(/[^a-zA-Z0-9_-]/g,'_')+'.png';await writeFile(resolve(out,theme,file),png);
+     const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
+     captures.push({id:v.id,title:v.title,tab:tab?.label,tabIndex:tab?.index,theme,file:theme+'/'+file,...metrics});
+     console.log(theme+' '+name+' OK');
+    }catch(e){errors.push({view:v.id,tab:tab?.index,theme,error:e.message});console.error(theme+' '+name+' ERROR '+e.message);}
+   }
   }
  }
- await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected:initial.views.length*2,captures,errors},null,2));
- console.log('Captured '+captures.length+'/'+(initial.views.length*2)+' native emulator screenshots in '+out);
+ const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2;
+ await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
+ console.log('Captured '+captures.length+'/'+expected+' native emulator screenshots in '+out);
  if(errors.length)process.exitCode=1;
 }finally{
- if(ws?.readyState===WebSocket.OPEN&&initial){try{await evaluate(`navigate(${JSON.stringify(initial.view)});if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
+ if(ws?.readyState===WebSocket.OPEN&&initial){try{for(const v of initial.views){if(v.selected!==undefined)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab=+v.selected+]')})?.click();true`);}await evaluate(`navigate(${JSON.stringify(initial.view)});if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
  ws?.close();if(port)try{device('forward','--remove','tcp:'+port);}catch{}
 }

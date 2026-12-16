@@ -49,6 +49,26 @@ public class FocusToolsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setSystemBarTheme(PluginCall call) {
+        String theme = call.getString("theme", "");
+        if (!"light".equals(theme) && !"dark".equals(theme)) {
+            call.reject("Invalid theme");
+            return;
+        }
+        if (!(getActivity() instanceof MainActivity)) {
+            call.reject("Activity unavailable");
+            return;
+        }
+        MainActivity activity = (MainActivity) getActivity();
+        activity.runOnUiThread(() -> {
+            try {
+                activity.applySystemBarTheme("light".equals(theme));
+                call.resolve();
+            } catch (RuntimeException ex) { call.reject("System bar theme unavailable"); }
+        });
+    }
+
+    @PluginMethod
     public void touchFeedback(PluginCall call) {
         if (getActivity() == null) { call.resolve(); return; }
         getActivity().runOnUiThread(() -> {

@@ -1,6 +1,6 @@
-# BILVION Focus Android 1.4.0 — yayın kapısı
+# BILVION Focus Android 1.5.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 5. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 6. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -12,7 +12,7 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 ## Fiziksel cihaz — yayın öncesinde bizzat doğrula
 
 - [ ] Samsung A56 veya benzer gerçek telefon: temiz kurulum ve önceki önizlemeden güncelleme; görev ve PDF'lerin korunduğunu kontrol et.
-- [ ] Android 8+ desteklenen alt sürüm ve güncel Android: ekran kenarları, yazı boyutu, açık/koyu tema, dokunma ve Android geri hareketi.
+- [ ] Android 8+ desteklenen alt sürüm ve güncel Android: ekran kenarları, yazı boyutu, açık/koyu tema, dokunma ve Android geri hareketi; açık/koyu durum çubuğu ve navigation bar simgeleri.
 - [ ] Uçak modunda açılış ve yerel çalışmanın kesilmemesi; bulut işlemlerinin çevrimdışı sınırını doğru açıklaması.
 - [ ] Sayaç: başlat/duraklat/atla/sıfırla, kilit ekranı ve arka plan; izin reddi ve onayı, tam zamanlı alarm izni açık/kapalı, güç tasarrufu; bildirim ve seans kaydı tekil.
 - [ ] Kaynaklar: gerçek PDF içe aktarma, çok sayfalı okuma/zoom, yer imi, geri tuşu ile odaklı moddan çıkma. Büyük/taranmış/bozuk PDF ile zarif hata.

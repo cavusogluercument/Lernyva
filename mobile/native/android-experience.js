@@ -119,7 +119,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.4.0 · Yerel çalışma alanı','Version 1.4.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.5.0 · Yerel çalışma alanı','Version 1.5.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -137,6 +137,109 @@
  const health=$id('systemHealth');
  notice('systemHealth','Android çalışma alanı','Android workspace','Güncellemeler APK veya mağaza üzerinden yapılır. Yerel varlık ve depolama kontrollerini buradan kullanabilirsin.','Updates are installed through APK or app store. Use local asset and storage checks here.',[['Verilerimi yedekle','Back up my data','backup']]);
  $id('labOffline31')?.closest('.card')?.classList.add('android-device-lab-card');
+ // 1.5: Match native system bar icons to the real WebView theme.
+ const systemTools=globalThis.Capacitor?.getPlatform?.()==='android'?globalThis.Capacitor?.Plugins?.FocusTools:null;
+ let lastBarTheme=null;
+ function syncSystemBars(force=false){
+   if(typeof systemTools?.setSystemBarTheme!=='function')return;
+   const theme=document.body.classList.contains('light')?'light':'dark';
+   if(!force&&theme===lastBarTheme)return;
+   lastBarTheme=theme;
+   try{Promise.resolve(systemTools.setSystemBarTheme({theme})).catch(()=>{if(lastBarTheme===theme)lastBarTheme=null;});}catch{lastBarTheme=null;}
+ }
+ new MutationObserver(()=>syncSystemBars()).observe(document.body,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSystemBars(true);});
+ syncSystemBars(true);
+
+ // Native audit: remove remaining web/account-only affordances without altering their web counterparts.
+ const management=$id('manage');
+ const manageCopy=management.querySelector('.pagehead p');
+ if(manageCopy)copy(manageCopy,'Cihazındaki çalışma verilerini, profilini ve yedeklerini yönet.','Manage study records, profile and backups on this device.');
+ $id('manageRefresh')?.closest('.card')?.classList.add('android-unavailable-content');
+ const updateBox=$id('healthUpdate27')?.closest('.card');
+ if(updateBox){
+   const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
+   if(heading)copy(heading,'Android paket sürümü','Android package version');
+   if(desc)copy(desc,'BILVION Focus 1.5.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.5.0 · Updates use APK packages. Back up your local records before updating.');
+   updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
+   $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
+   updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');
+ }
+ const healthHelp=health.querySelector('.grid > .card:nth-child(2) .notice');
+ if(healthHelp)copy(healthHelp,'Temel araçlar çevrimdışı çalışır. Uygulamayı kaldırmak veya Android ayarlarından verilerini silmek yerel kayıtları kaldırır. Düzenli dosya yedeği al.','Core tools work offline. Uninstalling or clearing app data in Android deletes local records. Make regular file backups.');
+ const healthInstall=health.querySelector('[data-go="install"]');
+ if(healthInstall)copy(healthInstall,'Cihaz bilgileri','Device information');
+ const cache=$id('healthOffline7');
+ if(cache)copy(cache,'Paket varlıklarını kontrol et','Check packaged assets');
+ // Keep the actual local planner and AI prompt copy. Hosted AI detail is not configured in this APK.
+ $id('aiCoach')?.classList.add('android-unavailable-content');
+ const coachStatus=$id('aiStatus');
+ if(coachStatus)copy(coachStatus,'Yerel planlayıcı etkin. Çevrimiçi AI hizmeti bu APK’ye bağlı değil.','Local planner is available. Online AI is not connected in this APK.');
+
+ // Start action-oriented workspaces with a short, persistent category selector.
+ // No form or panel is rebuilt: existing event handlers and records remain intact.
+ function panelSelector(view,groups,articleCount){
+   const root=$id(view),head=root?.querySelector('.pagehead'),layout=root?.querySelector('.ultra-layout29');
+   const panels=[...(layout?.querySelectorAll('.ultra-panel29')||[])];
+   const hero=root?.querySelector('.ultra-hero29'),controls=root?.querySelector('.ultra-controls29'),metrics=root?.querySelector('.ultra-metrics29');
+   if(!head||panels.length!==articleCount||!hero||!controls||!metrics)return;
+   const sections={hero,controls,metrics,...Object.fromEntries(panels.map((p,i)=>[i,p]))};
+   const strip=el('div','android-workspace-switch');
+   strip.setAttribute('role','group');strip.setAttribute('aria-label',t('Çalışma alanı bölümleri','Workspace sections'));
+   strip.dataset.workspaceSwitch=view;
+   let selected=0;
+   const buttons=groups.map(([tr,en,keys],i)=>{
+     const b=action(tr,en,()=>select(i,true),'android-workspace-tab');
+     b.dataset.workspaceTab=String(i);strip.append(b);return b;
+   });
+   function select(i,scroll){
+     selected=i;
+     const keys=new Set(groups[i][2]);
+     for(const [key,node] of Object.entries(sections))node.classList.toggle('android-panel-hidden',!keys.has(key));
+     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+     strip.dataset.activeTab=String(i);
+     if(scroll)strip.scrollIntoView({block:'nearest',behavior:'auto'});
+   }
+   head.after(strip);select(selected,false);
+ }
+ panelSelector('ultra',[
+   ['Özet','Overview',['hero','metrics','0']],
+   ['Plan','Plan',['controls','1','5']],
+   ['Kaynaklar','Resources',['2','3']],
+   ['Analiz','Analysis',['4','6']]
+ ],7);
+ panelSelector('apex',[
+   ['Özet','Overview',['hero','metrics','0']],
+   ['Deneme','Practice',['3','4']],
+   ['Analiz','Analysis',['controls','1','2']],
+   ['Rehber','Guide',['5']]
+ ],6);
+ panelSelector('deviceLab',[
+   ['Durum','Status',['hero','metrics','0']],
+   ['Model ve ses','Model & sound',['2','3','4']],
+   ['Raporlar','Reports',['controls','1']],
+   ['Yardım','Help',['5','6']]
+ ],7);
+ // Test progress and cancel must remain available when model/audio panels are selected.
+ const labSwitch=$id('deviceLab').querySelector('.android-workspace-switch');
+ const labCancel=$id('labCancel31'),labStatus=$id('labRunStatus31')||labCancel?.previousElementSibling;
+ if(labSwitch&&labCancel){
+   const statusRow=el('div','android-lab-status');
+   if(labStatus?.getAttribute('role')==='status')statusRow.append(labStatus);
+   statusRow.append(labCancel);labSwitch.after(statusRow);
+ }
+ // Helpful next actions on empty screens; genuine forms only.
+ const emptyActions=[
+  ['atlas','+ Kaynak ekle','+ Add resource',()=>{navigate('library');jump('libTitle')()}],
+  ['tutor','Soru bankası aç','Open question bank',()=>{navigate('simulator');jump('bankQuestion')()}],
+  ['recovery','Deneme oluştur','Create an exam',go('simulator')],
+  ['bookletLab','PDF ekle','Add a PDF',go('booklet')]
+ ];
+ for(const [view,tr,en,fn] of emptyActions){
+   const h=$id(view)?.querySelector('.pagehead');if(!h)continue;
+   const row=el('div','android-page-actions');const b=action(tr,en,fn,'btn android-page-action');
+   b.dataset.androidPageAction=view;row.append(b);h.after(row);
+ }
  // Use meaningful titles for a native app without removing functional help text.
  const installNav=sidebar.querySelector('[data-view="install"]');
  if(installNav){const label=installNav.querySelector('span');if(label)copy(label,'Cihaz ve uygulama','Device and app');}

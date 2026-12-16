@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.4.0 önizlemesi
+## Android 1.5.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
@@ -19,6 +19,15 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - **Odak analizi**: son 7 veya 30 takvim gününde tamamlanan odak süresi, önceki eşit dönemle fark, seans sayısı, aktif gün, gün serisi, günün hedefi, en çok çalışılan görev ve günlük süreler. Veri yoksa demo gösterilmez. Mükerrer kimlikli, geçersiz tarih/süreli veya gelecekteki kayıtlar hesaba katılmaz.
 - **Bugünün planı**: mevcut takvimdeki tamamlanan bloklar ve süreleri, sıradaki tamamlanmamış blok ve bugüne doğrudan geçiş. Takvimde yapılan değişiklikler ana ekrana yansır.
 - Yeni paneller açık/koyu temada, küçük ekranlarda ve İngilizce/Türkçe profillerde kullanılabilir. Hızlı erişim ve analiz aralığı Android'e özel yerel tercihlerdir.
+
+### 1.5.0 gerçek emülatör denetimine dayalı düzenleme
+
+- Android API 37 emülatöründen 1.4.0 için 58 ana görünüm × iki tema (116 gerçek ADB ekran tamponu görseli) teslim alındı; 411×914 CSS px, 1080×2400 panel, 420 dpi. Çekim hatası ve belge yatay taşması yok.
+- Koyu temada okunması zor olan native durum çubuğu simgeleri için FocusTools sistem çubuğu teması köprüsü; açık/koyu tema ve yaşam döngüsü değişiminde eşitleme.
+- Ana ekranda hızlı erişim için ek boşluk kazanımı, tek satırlı başlık, alt menüde ikincil ekran etkin durumu.
+- Ultra, APEX ve cihaz laboratuvarında dört erişilebilir bölüm seçimi; gerçek form ve kayıtlar korunur. Cihaz testini durdurma her bölümde erişilebilir.
+- Uygulama sağlığı, yönetim ve çevrimdışı AI planlayıcısı için kalan web/hesap ifadeleri temizlendi.
+- Emülatör çekim aracı artık alt bölümleri de tarar (1.5.0 hedef 134 PNG). Yeni APK'nın gerçek emülatörde yeniden çekilmesi ve native simge kontrastının görsel doğrulaması gereklidir.
 
 ### 1.4.0 mobil arayüz düzenlemesi
 - Odaklanma veya duraklatılmış seans yoksa mini sayaç diğer çalışma alanlarında görünmez.
@@ -44,7 +53,7 @@ Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uyg
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 1.4.0 / versionCode 5. Debug APK kimliği artık `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 1.5.0 / versionCode 6. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 
