@@ -193,7 +193,7 @@
   const app = globalThis.Capacitor?.Plugins?.App;
   if (app?.addListener && globalThis.Capacitor?.getPlatform?.() === 'android') {
     const persist = () => { tick(); persistTimer(); };
-    Promise.resolve(app.addListener('appStateChange', persist)).catch(console.error);
+    Promise.resolve(app.addListener('appStateChange', state => globalThis.BilvionFocusRuntime?.onAppStateChange(state))).catch(console.error);
     Promise.resolve(app.addListener('backButton', () => {
       if (sidebar.classList.contains('open')) {
         document.getElementById('navShade17').click();

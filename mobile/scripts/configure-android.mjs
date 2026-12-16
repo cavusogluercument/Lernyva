@@ -53,6 +53,11 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   }
   await writeFile(styles, theme);
 
+  await writeFile(resolve(res,'drawable','ic_stat_focus.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,2A10,10 0,1 0,12 22A10,10 0,1 0,12 2M12,4A8,8 0,1 1,12 20A8,8 0,1 1,12 4M11,6L13,6L13,11L17,14L15.8,15.6L11,12Z" android:fillType="evenOdd"/>
+</vector>
+`);
   const gradle = resolve(androidRoot, 'app', 'build.gradle');
   let build = await readFile(gradle, 'utf8');
   if (!/\btargetSdk(?:Version)?\s*[= ]/.test(build)) {
@@ -60,9 +65,10 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     if (!build.includes(anchor)) throw new Error('Review Android Gradle SDK template');
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
-  build = build.replace(/\bversionName "1\.0"/, 'versionName "1.0.0"');
+  if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 2').replace(/\bversionName "[^"]+"/, 'versionName "1.1.0"');
   await writeFile(gradle, build);
-  return { version: '1.0.0', logo: true, microphone: true, cleartext: false, automaticBackup: false };
+  return { version: '1.1.0', logo: true, microphone: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

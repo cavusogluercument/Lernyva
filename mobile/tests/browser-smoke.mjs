@@ -30,9 +30,20 @@ try {
   // Stub only the native transport; real native callbacks still require physical-device QA.
   await context.addInitScript(()=>{
     globalThis.androidCallbacks = {};
+    globalThis.focusNative = {permission:'denied',exact:'denied',pending:null,requests:0};
+    const mock = globalThis.focusNative;
     globalThis.Capacitor = {getPlatform:()=> 'android',Plugins:{App:{
       addListener:(name,cb)=>{globalThis.androidCallbacks[name]=cb;return {remove:async()=>{}};},
       minimizeApp:async()=>{globalThis.androidMinimized=true;}
+    },LocalNotifications:{
+      checkPermissions:async()=>({display:mock.permission}),
+      requestPermissions:async()=>{mock.requests++;mock.permission='granted';return {display:'granted'}},
+      checkExactNotificationSetting:async()=>({exact_alarm:mock.exact}),
+      changeExactNotificationSetting:async()=>{mock.exact='granted';return {exact_alarm:'granted'}},
+      createChannel:async()=>{},
+      cancel:async()=>{mock.pending=null;},
+      schedule:async args=>{mock.pending=args.notifications[0];return {notifications:[{id:mock.pending.id}]}},
+      addListener:(name,cb)=>{globalThis.androidCallbacks[name]=cb;return {remove:async()=>{}};}
     }}};
   });
   const page = await context.newPage();
@@ -63,6 +74,59 @@ try {
   await page.reload({waitUntil:'load'});
   await page.locator('.android-actions').waitFor();
   assert.match(await page.locator('#homeTasks').innerText(),/Android çalışma görevi/);
+
+  // Explicit opt-in and exact-access controls. The native bridge is mocked,
+  // while the actual packaged timer, storage and lifecycle code runs in Chromium.
+  assert.equal(await page.evaluate(()=>focusNative.requests),0);
+  await page.locator('#timerSettings').click();
+  await page.locator('#androidFocusToggle').click();
+  await page.waitForFunction(()=>document.querySelector('#androidFocusStatus').textContent.includes('gecikebilir'));
+  assert.equal(await page.evaluate(()=>focusNative.requests),1);
+  await page.locator('#androidFocusExact').click();
+  await page.waitForFunction(()=>document.querySelector('#androidFocusStatus').textContent.includes('izni açık'));
+  if(process.env.BILVION_SCREENSHOT_DIR){
+    const {mkdir}=await import('node:fs/promises');
+    await mkdir(process.env.BILVION_SCREENSHOT_DIR,{recursive:true});
+    await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'focus-notifications.png')});
+  }
+  await page.locator('#closeSettings').click();
+  await page.locator('#reset').click();
+  await page.locator('#start').click();
+  await page.waitForFunction(()=>focusNative.pending?.isExactNotification===true);
+  await page.locator('#start').click();
+  await page.waitForFunction(()=>focusNative.pending===null);
+  await page.locator('#start').click();
+  await page.waitForFunction(()=>focusNative.pending!==null);
+  const sessionCount=await page.evaluate(()=>data.sessions.length);
+  await page.evaluate(()=>{
+    data.settings.auto=true;
+    androidCallbacks.appStateChange({isActive:false});
+    end=Date.now()-1000;persistTimer();
+  });
+  await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(()=>data.sessions.length),sessionCount);
+  await page.evaluate(()=>androidCallbacks.appStateChange({isActive:true}));
+  await page.waitForFunction(count=>data.sessions.length===count+1,sessionCount);
+  assert.equal(await page.evaluate(()=>running),false,'Overdue phase must not start an unattended next phase');
+  await page.waitForFunction(()=>focusNative.pending===null);
+  // Simulated process death: restore an overdue phase from a previous calendar day.
+  const deadline=await page.evaluate(()=>{
+    const d=Date.now()-86400000;
+    androidCallbacks.appStateChange({isActive:false});
+    mode='focus';running=true;end=d;remaining=10;phaseStarted=d-1500000;
+    persistTimer();return d;
+  });
+  await page.reload({waitUntil:'load'});
+  await page.waitForFunction(count=>data.sessions.length===count+2,sessionCount);
+  assert.equal(await page.evaluate(()=>data.sessions.at(-1).date),new Date(deadline).toISOString());
+  assert.equal(await page.evaluate(()=>running),false);
+  await page.reload({waitUntil:'load'});
+  assert.equal(await page.evaluate(()=>data.sessions.length),sessionCount+2);
+  await page.evaluate(()=>{data.settings.auto=false;setMode('focus');});
+  await page.locator('#timerSettings').click();
+  await page.locator('#androidFocusToggle').click();
+  await page.waitForFunction(()=>document.querySelector('#androidFocusStatus').textContent.includes('Kapalı'));
+  await page.locator('#closeSettings').click();
 
   for (const view of ['planner','library','synapse','home']) {
     await page.locator(`[data-dock27="${view}"]`).click();
@@ -117,7 +181,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths and no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation and no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

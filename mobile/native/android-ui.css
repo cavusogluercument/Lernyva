@@ -168,3 +168,12 @@
   .bilvion-android body.light #home .timer-card .iconbtn {background:#e8eff5;color:var(--ink);border-color:var(--android-line)}
   .bilvion-android body.light #home .timer-card .start {background:#08786e;color:white;border-color:#08786e}
 }
+
+/* Native focus notification controls live in timer settings. */
+.bilvion-android .android-focus-alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--ink)}
+.bilvion-android .android-focus-alert strong{display:block;font-size:14px;margin-bottom:4px}
+.bilvion-android .android-focus-alert small{display:block;line-height:1.45;font-size:12px;color:var(--muted)}
+.bilvion-android .android-focus-alert button{min-height:44px;min-width:66px;padding:8px 14px;border-radius:12px;background:var(--accent);color:#10182b;font-weight:700;font-size:13px}
+.bilvion-android .android-focus-alert button[aria-pressed=true]{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.bilvion-android .android-focus-exact{grid-column:1/-1;width:100%}
+.bilvion-android .android-focus-alert [hidden]{display:none!important}

@@ -2,15 +2,25 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 1.0.0 önizlemesi
+## Android 1.1.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Alt gezinme: Bugün, Plan, Kaynaklar, Tekrar, Menü. Türkçe karakter ve günlük terimlerle menü araması.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 63 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 65 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
+
+
+### Odak sayacı ve yerel bildirimler
+
+- Sayaç, Android arka plandayken WebView zamanlayıcısına güvenmez: bitiş zamanı kalıcı olarak saklanır ve uygulama açıldığında mutlak zamandan hesaplanır.
+- Çalışma ayarları → **Seans bildirimleri** ile isteğe bağlı olarak aç. Android bildirim izni yalnızca kullanıcı açma düğmesine bastığında istenir. Tam zamanlı alarm izni ayrı ve isteğe bağlıdır (Android 12+); verilmezse yaklaşık zamanlı alarm planlanır.
+- Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
+- Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
+- Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
+- Android paket sürümü: 1.1.0 / versionCode 2. Önizleme APK'sı aynı debug imzasıyla önceki sürümün üstüne kurulabilir; güncellemeye başlamadan önce yedek al.
 
 ## Gereksinimler
 
@@ -60,7 +70,7 @@ npx playwright-core install chromium
 npm run test:browser
 ```
 
-Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini ve varlık doğrulamasını kontrol eder. Native App eklentisinin geri dönüşleri testte taklit edilir; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı, mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
+Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayıtlarını, gezinmeyi, aramayı, dört ekran genişliğini, tema değişimini ve varlık doğrulamasını kontrol eder. Native App ve Local Notifications eklentilerinin geri dönüşleri testte taklit edilir; izin, alarm iptali, arka plan ve soğuk açılış senaryoları doğrulanır; **bu test fiziksel Android cihaz çalıştırması değildir.** Fiziksel cihazda uçak modu, kilit ekranı ve gerçek alarm teslimi (izin reddi, Doze ve yeniden açılış dahil), mikrofon, dosya alma/verme, Android geri hareketi, erişilebilirlik ve uzun oturumlar ayrıca gözlenmelidir.
 
 ## Bulut sınırı
 

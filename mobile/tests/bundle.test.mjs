@@ -17,7 +17,7 @@ test('Android bundle preserves PWA sources, adapts local assets and verifies SHA
   const temp = await mkdtemp(resolve(tmpdir(), 'bilvion-android-test-'));
   t.after(() => rm(temp, {recursive:true, force:true}));
   const dest = resolve(temp, 'public');
-  const paths = ['index.html','v2.js','v7.js','v15.js','v21.js','v23.js','v27.js','v31.js','sw.js'];
+  const paths = ['index.html','app.js','v2.js','v7.js','v15.js','v21.js','v23.js','v27.js','v31.js','sw.js'];
   const before = await Promise.all(paths.map(async p => digest(await readFile(resolve(root,p)))));
   const result = await prepareWeb(root, dest);
   assert.ok(result.core >= 60);
@@ -61,13 +61,15 @@ test('generated Android configuration is deterministic and idempotent', async t 
   for (const name of ['drawable','mipmap-anydpi-v26','values']) await mkdir(resolve(res,name),{recursive:true});
   await writeFile(resolve(main,'AndroidManifest.xml'),'<manifest><application android:allowBackup="true"></application></manifest>');
   await writeFile(resolve(res,'values/styles.xml'),'<resources><style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen"><item name="android:background">@drawable/splash</item></style></resources>');
-  await writeFile(resolve(app,'build.gradle'),'android { defaultConfig {\n        minSdkVersion rootProject.ext.minSdkVersion\n        versionName "1.0"\n}}');
+  await writeFile(resolve(app,'build.gradle'),'android { defaultConfig {\n        minSdkVersion rootProject.ext.minSdkVersion\n        versionCode 1\n        versionName "1.0"\n}}');
   await configureAndroid(temp,resolve(root,'icon-512.png'));
   const manifest = await read(main,'AndroidManifest.xml'), gradle = await read(app,'build.gradle');
   assert.match(manifest,/android:allowBackup="false"/);
   assert.match(manifest,/android:usesCleartextTraffic="false"/);
   assert.match(manifest,/android.permission.RECORD_AUDIO/);
   assert.match(gradle,/targetSdkVersion rootProject.ext.targetSdkVersion/);
+  assert.match(gradle,/versionCode 2/);
+  assert.match(gradle,/versionName "1.1.0"/);
   assert.match(await read(res,'values/styles.xml'),/windowSplashScreenAnimatedIcon/);
   assert.equal(digest(await readFile(resolve(res,'drawable-nodpi/bilvion_logo.png'))),digest(await readFile(resolve(root,'icon-512.png'))));
   await configureAndroid(temp,resolve(root,'icon-512.png'));

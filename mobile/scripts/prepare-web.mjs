@@ -54,7 +54,15 @@ async function adaptScripts(root) {
     ['<html lang="tr">', '<html lang="tr" class="bilvion-android">'],
     ['</head>', '<link rel="stylesheet" href="/android-ui.css"></head>'],
     ['<script src="/pdf-compat.js">', '<script src="/android-shell.js"></script><script src="/pdf-compat.js">'],
-    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script>']
+    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script>']
+  ]);
+  await patch('app.js', [
+    ['function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};save()}', 'function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};const saved=save();globalThis.BilvionFocusRuntime?.sync(saved);return saved}'],
+    ['function tick(){if(!running)return;', 'function tick(){if(!running||!globalThis.BilvionFocusRuntime?.canTick())return;'],
+    ['function startTimer(){if(running){', 'function startTimer(){if(running&&end<=Date.now()){tick();return}if(running){'],
+    ['day:day(),date:new Date().toISOString(),minutes:data.settings.focus', 'day:day(new Date(end||Date.now())),date:new Date(end||Date.now()).toISOString(),minutes:data.settings.focus'],
+    ['if(data.settings.auto)startTimer()', 'if(data.settings.auto&&!globalThis.BilvionFocusRuntime?.suppressAuto())startTimer()'],
+    ["document.addEventListener('visibilitychange',()=>{tick();persistTimer()})", "document.addEventListener('visibilitychange',()=>globalThis.BilvionFocusRuntime?.onVisibilityChange())"]
   ]);
   await patch('v2.js', [
     ["fetch('/api/'+path,", "BilvionAndroid.cloudFetch('/api/'+path,"]
@@ -123,7 +131,7 @@ export async function prepareWeb(source, destination) {
     // Cloudflare response configuration must not be installed as an executable web asset.
     await rm(resolve(staging, '_headers'), { force: true });
     await adaptScripts(staging);
-    const extras = ['/android-ui.css', '/android-ui.js'];
+    const extras = ['/android-ui.css', '/android-ui.js', '/android-focus-core.js', '/android-focus.js'];
     for (const path of extras) await cp(resolve(mobileRoot, 'native', '.' + path), resolve(staging, '.' + path));
     const manifest = {};
     for (const path of [...core, ...extras]) {
