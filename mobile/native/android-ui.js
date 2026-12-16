@@ -145,8 +145,8 @@
       const nav = document.getElementById('nav15-' + group);
       let matches = 0;
       for (const item of nav.querySelectorAll('[data-view]')) {
-        const haystack = normalize(item.textContent + ' ' + (aliases[item.dataset.view] || ''));
-        const visible = !query || query.split(/\s+/).every(word => haystack.includes(word));
+        const haystack = normalize(item.textContent + ' ' + (aliases[item.dataset.view] || '') + ' ' + (item.dataset.androidKeywords || ''));
+        const visible = query ? query.split(/\s+/).every(word => haystack.includes(word)) : item.dataset.androidSearchOnly !== 'true';
         item.classList.toggle('nav-filtered6', !visible);
         if (visible) matches++;
       }

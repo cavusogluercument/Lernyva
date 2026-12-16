@@ -62,30 +62,131 @@
    const node=sectionNodes7[key];if(!node||node.tagName==='DETAILS')continue;
    const details=disclosure(id,tr,en,[]);node.before(details);details.querySelector('.android-workspace-content').append(node);sectionNodes7[key]=details;
  }
- // A compact launchpad makes frequent tools reachable before the full 58-item catalog.
+ // A task-oriented Android drawer. Preserve real navigation nodes (and their
+ // bound handlers); remove disconnected destinations from discovery, not records.
  const sidebar=$id('sidebar'),search=$id('navSearch6');
- const quickMenu=el('section','android-menu-launchpad');quickMenu.id='androidMenuLaunchpad';
- quickMenu.append(copy(el('h2'),'Çalışma masası','Study desk'));
- const menuGrid=el('div','android-menu-grid');
- for(const [id,symbol,tr,en] of [
-  ['home','⌂','Bugün','Today'],['tasks','✓','Görevler','Tasks'],['library','▤','Kaynaklar','Library'],
-  ['cards','◇','Kartlar','Cards'],['simulator','◎','Deneme','Exams'],['dashboardSettings','⚙','Ayarlar','Settings']
- ]){
-  const b=el('button','android-menu-tile');b.type='button';b.dataset.androidLaunch=id;b.onclick=go(id);
-  const icon=el('span','android-menu-symbol');icon.textContent=symbol;icon.setAttribute('aria-hidden','true');
-  b.append(icon,copy(el('span'),tr,en));menuGrid.append(b);
- }
- quickMenu.append(menuGrid);search.parentNode.insertBefore(quickMenu,$id('nav15-workspace').previousElementSibling);
- const nativeNavApply=navApply15;
- navApply15=function(){nativeNavApply();quickMenu.hidden=!!search.value.trim();};
- search.oninput=navApply15;
- // Preserve existing explicit preferences. Only the first Android opening starts with the main group unfolded.
- try{
-   if(!localStorage.getItem('bilvion-android-menu-v2')){
-     for(const key of ['learning','exams','community'])if(!(key in groupPrefs15))groupPrefs15[key]=false;
-     localStorage.setItem('bilvion-android-menu-v2','1');saveNav15();
+ const retiredNav=new Set(['rooms','social','groups','membership','nexus','install','about']);
+ const allNav=new Map([...sidebar.querySelectorAll('.nav-group15 [data-view]')].map(b=>[b.dataset.view,b]));
+ const searchOnly=new Set(['home','planner','library','synapse','apexEvidence','documents','bookletLab','bookletStudy','examJournal','libraryJournal','recovery','notes','coach','journey','momentum','career','universe','alerts','exams']);
+ const menuGroups=[
+   ['workspace','◷','Odak ve plan','Focus & planning','Görevler, hedefler, odak','Tasks, goals, focus',
+     ['tasks','voyager','immersiveLibrary','stats','home','planner','libraryJournal']],
+   ['learning','▤','Ders ve kaynaklar','Study & resources','PDF, kitapçık, notlar','PDF, booklets, notes',
+     ['atlas','booklet','documentStudio','notebook','cards','mindmap','library','documents','bookletLab','bookletStudy']],
+   ['exams','◎','Sınav ve tekrar','Exams & review','Deneme, sözlü, yanlışlar','Practice, oral, mistakes',
+     ['simulator','vivaVoice','immersiveExam','mistakes','review','synapse','examJournal','recovery']],
+   ['community','⚙︎','Ayarlar ve veriler','Settings & data','Profil, yedek, cihaz','Profile, backup, device',
+     ['profile','dashboardSettings','backup','portable','systemHealth']],
+   ['advanced','◇','Gelişmiş araçlar','Advanced tools','Ek analizler ve çalışma yöntemleri','Additional analysis and study methods',
+     ['adaptive','adaptiveExam','mastery','viva','tutor','notes','studio','reports','insights','coach','journey','momentum','ultra','apex','apexEvidence','career','universe','alerts','deviceLab','manage','exams']]
+ ];
+ const retired=el('div','android-retired-nav');retired.hidden=true;retired.setAttribute('aria-hidden','true');
+ sidebar.append(retired);
+ for(const id of retiredNav){const b=allNav.get(id);if(b)retired.append(b);}
+ // Repurpose existing groups, introducing one closed advanced group. Old
+ // per-group preferences remain stored but do not unexpectedly open this menu.
+ const navParent=search.parentElement;
+ const advButton=el('button','navtitle nav-toggle15');advButton.type='button';advButton.dataset.group15='advanced';
+ advButton.setAttribute('aria-controls','nav15-advanced');
+ const advNav=el('nav','nav nav-group15');advNav.id='nav15-advanced';
+ navParent.append(advButton,advNav);groupButtons15.push(advButton);
+ const groupCards=new Map();
+ for(const [key,glyph,tr,en,subTr,subEn,ids] of menuGroups){
+   const header=groupButtons15.find(b=>b.dataset.group15===key),nav=$id('nav15-'+key);
+   const icon=el('span','android-menu-group-icon');icon.textContent=glyph;icon.setAttribute('aria-hidden','true');
+   const words=el('span','android-menu-group-text');
+   words.append(copy(el('strong'),tr,en),copy(el('small'),subTr,subEn));
+   const arrow=el('span','nav-chevron15');arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');
+   header.replaceChildren(icon,words,arrow);header.classList.add('android-menu-group');
+   const card=el('section','android-menu-group-card');card.dataset.androidMenuGroup=key;
+   header.before(card);card.append(header,nav);groupCards.set(key,card);
+   nav.setAttribute('aria-label',t(tr,en));
+   for(const id of ids){
+     const b=allNav.get(id);if(!b)continue;
+     b.dataset.androidKeywords=b.textContent.trim();
+     if(searchOnly.has(id))b.dataset.androidSearchOnly='true';
+     nav.append(b);
    }
- }catch{}
+   groupPrefs15[key]=false;
+   header.onclick=()=>{
+     const wasSearching=!!search.value.trim(),open=wasSearching||groupPrefs15[key]===false;
+     search.value='';
+     for(const [k] of menuGroups)groupPrefs15[k]=k===key&&open;
+     navApply15();
+     if(open)header.scrollIntoView({block:'nearest',behavior:'auto'});
+   };
+ }
+ // Human names instead of lab/product jargon in primary paths.
+ for(const [id,tr,en] of [
+   ['tasks','Görevlerim','My tasks'],['voyager','Hedef ve müfredat','Goals & curriculum'],
+   ['immersiveLibrary','Odak kütüphanesi','Focus library'],['stats','Odak analizi','Focus analysis'],
+   ['atlas','PDF okuyucu','PDF reader'],['booklet','Çalışma kitapçığı','Study booklet'],
+   ['documentStudio','PDF atölyesi','PDF workspace'],['notebook','Ders notlarım','Study notes'],
+   ['simulator','Deneme ve soru bankası','Practice & question bank'],['vivaVoice','Sesli sözlü prova','Oral practice'],
+   ['immersiveExam','Sınav salonu','Exam room'],['review','Kart tekrarı','Review cards'],
+   ['dashboardSettings','Ana ekran ve Android','Dashboard & Android'],['backup','Yerel yedek','Local backup'],
+   ['portable','Tam veri aktarımı','Full data transfer'],['systemHealth','Uygulama ve cihaz','App & device'],
+   ['home','Bugün','Today'],['planner','Haftalık plan','Weekly plan'],['library','Ders kütüphanesi','Library'],['synapse','Akıllı tekrar','Smart review']
+ ]){
+   const node=allNav.get(id)?.querySelector('span');if(node)copy(node,tr,en);
+ }
+ const quickMenu=el('section','android-menu-launchpad');quickMenu.id='androidMenuLaunchpad';
+ quickMenu.append(copy(el('h2'),'Hızlı erişim','Quick access'));
+ const menuGrid=el('div','android-menu-grid');
+ for(const [id,symbol,tr,en,color] of [
+   ['tasks','✓','Görevler','Tasks','mint'],['atlas','PDF','PDF oku','Read PDF','blue'],
+   ['booklet','▤','Kitapçık','Booklet','gold'],['simulator','◎','Deneme','Practice','violet'],
+   ['vivaVoice','◉','Sözlü prova','Oral practice','violet'],['notebook','≡','Ders notları','Study notes','blue']
+ ]){
+   const b=el('button','android-menu-tile');b.type='button';b.dataset.androidLaunch=id;b.dataset.menuColor=color;b.onclick=go(id);
+   const icon=el('span','android-menu-symbol');icon.textContent=symbol;icon.setAttribute('aria-hidden','true');
+   b.append(icon,copy(el('span'),tr,en));menuGrid.append(b);
+ }
+ quickMenu.append(menuGrid);navParent.insertBefore(quickMenu,groupCards.get('workspace'));
+ const brand=sidebar.querySelector('.brand'),close=el('button','android-menu-close');close.type='button';close.textContent='×';
+ close.setAttribute('aria-label',t('Menüyü kapat','Close menu'));close.onclick=()=>$id('navShade17').click();
+ brand.append(close);copy(brand.querySelector('small'),'Çalışma alanın','Your workspace');
+ const footer=sidebar.querySelector('.side-bottom');footer.querySelector('.levelbox').classList.add('android-panel-hidden');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 1.7.0','BILVION Focus · 1.7.0');
+ copy($id('settingsSide'),'◷ Sayaç ayarları','◷ Timer settings');
+ const nativeNavApply=navApply15;
+ navApply15=function(){
+   nativeNavApply();
+   const querying=!!search.value.trim(),active=document.querySelector('.view.active')?.id;
+   quickMenu.hidden=querying;
+   footer.hidden=querying;
+   for(const [key,card] of groupCards){
+     const h=card.querySelector('[data-group15]');
+     card.hidden=h.classList.contains('nav-filtered6');
+     card.classList.toggle('android-menu-expanded',h.getAttribute('aria-expanded')==='true');
+   }
+   for(const b of menuGrid.children){
+     const selected=b.dataset.androidLaunch===active;
+     b.classList.toggle('android-menu-current',selected);
+     if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+   }
+ };
+ search.oninput=navApply15;
+ // Navigation within the app does not expand the drawer on the next opening.
+ revealGroup15=function(){navApply15()};
+ let drawerWasOpen=sidebar.classList.contains('open');
+ new MutationObserver(()=>{
+   const opened=sidebar.classList.contains('open');
+   if(opened===drawerWasOpen)return;
+   drawerWasOpen=opened;
+   for(const [key] of menuGroups)groupPrefs15[key]=false;
+   if(!opened)search.value='';
+   sidebar.scrollTop=0;
+   navApply15();
+ }).observe(sidebar,{attributes:true,attributeFilter:['class']});
+ // The global record search still indexes user data; only retired menu pages
+ // are excluded. Local destinations and contextual routes remain searchable.
+ const previousRecords=localRecords13;
+ localRecords13=function(){return previousRecords().filter(r=>r.type!=='view'||!retiredNav.has(r.id))};
+ for(const id of retiredNav)for(const b of document.querySelectorAll('#home [data-go="'+id+'"]'))b.classList.add('android-unavailable-content');
+ const bannerA=document.querySelector('#home .v2hero'),bannerB=document.querySelector('#home .v6hero');
+ if(bannerA?.querySelector('h2')&&bannerA.querySelector('p')){copy(bannerA.querySelector('h2'),'Ders çalışma araçları','Study tools');copy(bannerA.querySelector('p'),'Çalışma planını oluştur ve belgelerinden sorular çıkar.','Create a study plan and turn documents into questions.');}
+ if(bannerB?.querySelector('h2')&&bannerB.querySelector('p')){copy(bannerB.querySelector('h2'),'Kişisel çalışma programın','Your study plan');copy(bannerB.querySelector('p'),'Zayıf konularına göre haftalık program oluştur ve ilerlemeni izle.','Plan your study week around weaker subjects and track progress.');}
  navApply15();
  // Explain genuinely unavailable services; offer a usable on-device alternative.
  function notice(view,trTitle,enTitle,trText,enText,links){
@@ -110,7 +211,7 @@
  const backup=$id('backup'),localBackup=$id('backupDownload')?.closest('.card'),cloudBackup=$id('backupUpload')?.closest('.card');
  if(localBackup&&cloudBackup){cloudBackup.before(localBackup);cloudBackup.classList.add('android-unavailable-content');}
  const backupSubtitle=backup.querySelector('.pagehead p');if(backupSubtitle)copy(backupSubtitle,'Çalışma kayıtlarını cihazında yedekle ve aktar.','Back up and transfer your study records locally.');
- notice('backup','Yerel yedekleme hazır','Local backup is ready','Hesap yedeği bağlı değil. Verini güvenli biçimde bir dosyaya aktarabilir, PDF kaynaklarını ayrıca dahil edebilirsin.','Account backup is not connected. Export a local file and optionally include original PDF resources.',[['Tam çalışma alanı aktarımı','Transfer full workspace','portable']]);
+ notice('backup','Yerel yedekleme hazır','Local backup is ready','Hesap yedeği bağlı değil. Verini güvenli biçimde bir dosyaya aktarabilir, PDF kaynaklarını ayrıca dahil edebilirsin.','Account backup is not connected. Export a local file and optionally include original PDF resources.',[['Tam çalışma alanı aktarımı','Transfer full workspace','portable'],['Yerel geri dönüş kopyaları','Local recovery snapshots','nexus']]);
  notice('nexus','Hesap eşitlemesi bağlı değil','Account sync is not connected','Bu sürümde kayıtların yalnızca cihazında. Dosya ile aktarım ve yerel geri dönüş kopyalarını kullan.','This build keeps your records on device. Use file transfer and local rollback snapshots.',[['Yerel yedek','Local backup','backup'],['Dosya aktarımı','File transfer','portable']]);
  $id('nexusCompare20')?.closest('.nexus-hero20')?.classList.add('android-unavailable-content');
  $id('nexusHistoryRefresh20')?.closest('.card')?.classList.add('android-unavailable-content');
@@ -120,7 +221,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.6.0 · Yerel çalışma alanı','Version 1.6.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 1.7.0 · Yerel çalışma alanı','Version 1.7.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -161,7 +262,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 1.6.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.6.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 1.7.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 1.7.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');

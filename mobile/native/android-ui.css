@@ -388,3 +388,56 @@
 .bilvion-android body.android-reader-mode #atlas .android-atlas-reader-title{display:none!important}
 .bilvion-android #booklet #androidBookletPages .android-workspace-content{display:grid;gap:9px}
 .bilvion-android #voyager .android-voyager-next{display:block;width:100%;margin-top:12px}
+
+/* 1.7 — compact, task-oriented Android navigation. */
+.bilvion-android .sidebar .android-retired-nav,.bilvion-android .sidebar [hidden]{display:none!important}
+.bilvion-android .sidebar{gap:14px}
+.bilvion-android .sidebar .brand{display:flex;align-items:center;gap:10px;padding:0;min-height:48px}
+.bilvion-android .sidebar .brand>div:nth-child(2){flex:1;min-width:0}
+.bilvion-android .sidebar .brand small{font-size:12px;display:block}
+.bilvion-android .android-menu-close{flex:0 0 44px;min-width:44px;min-height:44px;font-size:26px;line-height:1;border:1px solid var(--android-line);border-radius:13px;color:var(--ink);background:var(--android-surface)}
+.bilvion-android .android-menu-launchpad{border:0;margin:0 0 14px;padding:3px 0 0}
+.bilvion-android .android-menu-launchpad h2{font-size:15px;margin:0 0 10px}
+.bilvion-android .android-menu-grid{gap:8px}
+.bilvion-android .android-menu-tile{min-height:86px;gap:7px;border-radius:16px;padding:8px 4px;font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.bilvion-android .android-menu-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#2c71552a;color:#83e7c9;font-size:22px}
+.bilvion-android .android-menu-tile[data-menu-color=blue] .android-menu-symbol{background:#579ce528;color:#82bff9;font-size:15px}
+.bilvion-android .android-menu-tile[data-menu-color=gold] .android-menu-symbol{background:#d8a94e25;color:#efc56e}
+.bilvion-android .android-menu-tile[data-menu-color=violet] .android-menu-symbol{background:#b092f329;color:#c5b0f8}
+.bilvion-android body.light .android-menu-symbol{color:#097b65;background:#d6f2e8}
+.bilvion-android body.light .android-menu-tile[data-menu-color=blue] .android-menu-symbol{color:#145ca2;background:#dcecff}
+.bilvion-android body.light .android-menu-tile[data-menu-color=gold] .android-menu-symbol{color:#805600;background:#f9ebca}
+.bilvion-android body.light .android-menu-tile[data-menu-color=violet] .android-menu-symbol{color:#6844b2;background:#ede5ff}
+.bilvion-android .android-menu-current{border-color:var(--android-primary);background:var(--android-surface-raised)}
+.bilvion-android .android-menu-group-card{border:1px solid var(--android-line);border-radius:15px;background:var(--android-surface);margin:0 0 7px;overflow:hidden}
+.bilvion-android .sidebar .android-menu-group.nav-toggle15{display:flex;width:100%;align-items:center;gap:10px;padding:9px 10px;margin:0;min-height:62px;letter-spacing:0;background:transparent;border:0;text-align:left;border-radius:14px;color:var(--ink)}
+.bilvion-android .android-menu-group-icon{flex:0 0 35px;width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:var(--android-surface-raised);font-weight:750;font-size:23px;color:var(--android-primary)}
+.bilvion-android .android-menu-group-text{display:grid;flex:1;min-width:0;gap:3px;line-height:1.2}
+.bilvion-android .android-menu-group-text strong{color:var(--ink);font-size:14px;font-weight:750;letter-spacing:-.01em}
+.bilvion-android .android-menu-group-text small{color:var(--muted);font-size:11px;font-weight:500;letter-spacing:0;white-space:normal}
+.bilvion-android .android-menu-group .nav-chevron15{color:var(--muted);font-size:16px;flex:0 0 14px}
+.bilvion-android .android-menu-expanded{border-color:var(--android-primary)}
+.bilvion-android .android-menu-expanded .nav{padding:4px 7px 8px;border-top:1px solid var(--android-line);gap:1px}
+.bilvion-android .sidebar .android-menu-group-card .nav button[data-view]{min-height:48px;padding:9px 10px;color:var(--ink);font-weight:600}
+.bilvion-android .sidebar .android-menu-group-card .nav button.active{border-color:var(--android-primary);color:var(--android-primary)}
+.bilvion-android .sidebar .android-menu-group-card .nav button[data-view] i{color:var(--android-primary)}
+.bilvion-android .sidebar .side-bottom{margin-top:0}
+.bilvion-android .sidebar .side-bottom > small{padding:0!important;text-align:center;color:var(--muted);font-size:11px}
+.bilvion-android .sidebar .side-bottom .nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bilvion-android .sidebar .side-bottom .nav button{justify-content:center;min-height:44px;font-size:12px;padding:7px 4px;border:1px solid var(--android-line);border-radius:12px;white-space:normal}
+@media(max-width:767px){
+ .bilvion-android .sidebar{width:min(94vw,390px);gap:13px;padding:calc(12px + env(safe-area-inset-top,0px)) 13px calc(14px + env(safe-area-inset-bottom,0px))}
+ .bilvion-android .sidebar .nav-search6{margin-bottom:10px}
+}
+.bilvion-android .sidebar .brand{position:sticky;top:0;z-index:4;background:var(--android-bg)}
+.bilvion-android .sidebar{scroll-padding-top:56px}
+@media(max-width:360px){
+ .bilvion-android .sidebar{gap:10px;padding-left:10px;padding-right:10px}
+ .bilvion-android .android-menu-launchpad{margin-bottom:10px}
+ .bilvion-android .android-menu-tile{min-height:72px;gap:5px;font-size:11px}
+ .bilvion-android .android-menu-symbol{width:31px;height:31px}
+ .bilvion-android .android-menu-group-card{margin-bottom:6px}
+ .bilvion-android .sidebar .android-menu-group.nav-toggle15{min-height:56px;padding:7px 8px;gap:8px}
+}
+/* Prevent list text from peeking through the sticky drawer header's top inset. */
+.bilvion-android .sidebar .brand::before{content:"";position:absolute;top:-18px;left:0;right:0;height:18px;background:var(--android-bg);pointer-events:none}

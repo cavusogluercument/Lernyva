@@ -55,8 +55,9 @@ try{
   if(p){clearTimeout(p.timeout);pending.delete(msg.id);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}
  });
  for(let n=0;n<20;n++){if(await evaluate("Boolean(document.querySelector('.android-actions') && typeof navigate==='function')"))break;await delay(500);}
- initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
+ initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
  if(!initial.views?.length||!initial.view)throw Error('BILVION workspace not ready');
+ const menuStates=initial.newMenu?['default','learning','advanced','search']:[];
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});
@@ -84,12 +85,26 @@ try{
     }catch(e){errors.push({view:v.id,tab:tab?.index,theme,error:e.message});console.error(theme+' '+name+' ERROR '+e.message);}
    }
   }
+  for(const state of menuStates){
+   const name='menu-'+state;
+   try{
+    await evaluate(`(state=>{const drawer=document.getElementById('sidebar'),field=document.getElementById('navSearch6');if(drawer.classList.contains('open'))document.getElementById('navShade17').click();navigate('home');document.getElementById('menuBtn').click();field.value='';navApply15();if(state==='search'){field.value='pdf';field.dispatchEvent(new Event('input',{bubbles:true}));}else if(state!=='default'){const header=drawer.querySelector('[data-group15="'+state+'"]');header.click();drawer.scrollTop=Math.max(0,header.getBoundingClientRect().top-drawer.getBoundingClientRect().top+drawer.scrollTop-12);}else drawer.scrollTop=0;return true})(${JSON.stringify(state)})`);
+    await delay(500);
+    const metrics=await evaluate("(()=>{const d=document.getElementById('sidebar');if(!d.classList.contains('open'))throw Error('Drawer not open');return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,drawerWidth:d.clientWidth,drawerScrollWidth:d.scrollWidth,drawerHeight:d.clientHeight,drawerScrollHeight:d.scrollHeight}})()");
+    const png=run(['-s',selected,'exec-out','screencap','-p'],true);
+    if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+    const file=name+'.png';await writeFile(resolve(out,theme,file),png);
+    captures.push({id:'menu',title:'Android navigation drawer',tab:state,theme,file:theme+'/'+file,...metrics});
+    console.log(theme+' '+name+' OK');
+   }catch(e){errors.push({view:'menu',tab:state,theme,error:e.message});console.error(theme+' '+name+' ERROR '+e.message);}
+  }
+  await evaluate("if(document.getElementById('sidebar').classList.contains('open'))document.getElementById('navShade17').click();true");
  }
- const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2;
+ const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2;
  await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
  console.log('Captured '+captures.length+'/'+expected+' native emulator screenshots in '+out);
  if(errors.length)process.exitCode=1;
 }finally{
- if(ws?.readyState===WebSocket.OPEN&&initial){try{for(const v of initial.views){if(v.selected!==undefined)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab=+v.selected+]')})?.click();true`);}await evaluate(`navigate(${JSON.stringify(initial.view)});if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
+ if(ws?.readyState===WebSocket.OPEN&&initial){try{for(const v of initial.views){if(v.selected!==undefined)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+v.selected+'"]')})?.click();true`);}await evaluate(`navigate(${JSON.stringify(initial.view)});if(${initial.drawer}&&!document.getElementById('sidebar').classList.contains('open'))document.getElementById('menuBtn').click();if(document.body.classList.contains('light')!==${initial.light})document.getElementById('themeBtn').click();true`);}catch{}}
  ws?.close();if(port)try{device('forward','--remove','tcp:'+port);}catch{}
 }

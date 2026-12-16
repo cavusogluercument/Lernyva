@@ -76,8 +76,8 @@ test('generated Android configuration is deterministic and idempotent', async t 
   assert.match(await read(res,'xml/bilvion_focus_widget_info.xml'),/android:updatePeriodMillis="1800000"/);
   assert.match(await read(res,'layout/bilvion_focus_widget.xml'),/widget_progress/);
   assert.match(gradle,/targetSdkVersion rootProject.ext.targetSdkVersion/);
-  assert.match(gradle,/versionCode 7/);
-  assert.match(gradle,/versionName "1.6.0"/);
+  assert.match(gradle,/versionCode 8/);
+  assert.match(gradle,/versionName "1.7.0"/);
   assert.match(gradle,/applicationIdSuffix "\.preview"/);
   assert.match(await read(app,"src/debug/res/values/preview_strings.xml"),/BILVION Focus Preview/);
   assert.match(await read(res,'values/styles.xml'),/windowSplashScreenAnimatedIcon/);

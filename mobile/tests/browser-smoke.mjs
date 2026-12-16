@@ -120,6 +120,22 @@ try {
   await page.locator('#androidExtraTools summary').click();
   await page.locator('#dockMore27').click();
   assert.equal(await page.locator('#androidMenuLaunchpad').isVisible(),true);
+  assert.equal(await page.locator('#sidebar .android-menu-group-card').count(),5);
+  assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'Menu opens compact');
+  assert.equal(await page.locator('#sidebar .android-menu-tile').count(),6);
+  const retired=['rooms','social','groups','membership','nexus','install','about'];
+  for(const id of retired)assert.equal(await page.locator('#sidebar [data-view="'+id+'"]').isVisible(),false,id+' removed from menu');
+  assert.equal(await page.evaluate(ids=>localRecords13().some(r=>r.type==='view'&&ids.includes(r.id)),retired),false,'Retired pages absent in global search');
+  await page.locator('#sidebar [data-group15="learning"]').click();
+  assert.equal(await page.locator('#nav15-learning button[data-view]:visible').count(),6);
+  assert.equal(await page.locator('#nav15-learning [data-view="bookletLab"]').isVisible(),false);
+  await page.locator('#sidebar [data-group15="advanced"]').click();
+  assert.equal(await page.locator('#nav15-learning').isVisible(),false);
+  assert.equal(await page.locator('#nav15-advanced [data-view="ultra"]').isVisible(),true);
+  assert.equal(await page.locator('#nav15-advanced button[data-view]:visible').count(),12);
+  assert.equal(await page.locator('#nav15-advanced [data-view="momentum"]').isVisible(),false);
+  await page.locator('#sidebar [data-group15="advanced"]').click();
+  assert.equal(await page.locator('#nav15-advanced').isVisible(),false);
   await page.locator('[data-android-launch="tasks"]').click();
   assert.equal(await active(),'tasks');
   await page.evaluate(()=>navigate('home'));
@@ -149,7 +165,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/1\.6\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/1\.7\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -392,6 +408,10 @@ try {
   assert.equal(await page.locator('#sidebar [data-view="home"]').isVisible(),true);
   await page.locator('#navSearch6').fill('sinav');
   assert.equal(await page.locator('#sidebar [data-view="simulator"]').isVisible(),true);
+  await page.locator('#navSearch6').fill('kitapcik stüdyosu');
+  assert.equal(await page.locator('#sidebar [data-view="bookletLab"]').isVisible(),true,'Contextual tool remains searchable');
+  await page.locator('#navSearch6').fill('üyelik planları');
+  assert.match(await page.locator('.android-search-result').innerText(),/Sonuç bulunamadı/);
   await page.locator('#navSearch6').fill('zxq-no-such-view');
   assert.match(await page.locator('.android-search-result').innerText(),/Sonuç bulunamadı/);
   await page.evaluate(()=>globalThis.androidCallbacks.backButton());
@@ -429,7 +449,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, compact menu, contextual search and retired menu filtering, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

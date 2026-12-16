@@ -5,7 +5,7 @@ import {stat,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
-const root=fileURLToPath(new URL('../public/',import.meta.url));
+const root=process.env.BILVION_AUDIT_WEB_ROOT?resolve(process.env.BILVION_AUDIT_WEB_ROOT):fileURLToPath(new URL('../public/',import.meta.url));
 const out=resolve(process.argv[2]||'audit-web');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{
 });
 await mkdir(out,{recursive:true});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-let browser;const errors=[],results=[];
+let browser;const errors=[],results=[],menuCaptures=[],menuChecks=[];
 try{
  browser=await chromium.launch({executablePath:process.env.BILVION_CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
  const context=await browser.newContext({viewport:{width:412,height:915},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
@@ -44,12 +44,46 @@ try{
   await show(v.id);
   if(v.tabIndex!==undefined){await page.locator('#'+v.id+' [data-workspace-tab="'+v.tabIndex+'"]').click();await page.evaluate(()=>window.scrollTo(0,0));}
  };
+ const menuStates=['default','learning','advanced','search'];
+ const setMenu=async state=>{
+   await page.evaluate(state=>{
+     const drawer=document.getElementById('sidebar'),field=document.getElementById('navSearch6');
+     if(drawer.classList.contains('open'))document.getElementById('navShade17').click();
+     navigate('home');document.getElementById('menuBtn').click();
+     field.value='';navApply15();
+     if(state==='search'){field.value='pdf';field.dispatchEvent(new Event('input',{bubbles:true}));}
+     else if(state!=='default'){
+       const header=drawer.querySelector('[data-group15="'+state+'"]');header.click();
+       drawer.scrollTop=Math.max(0,header.getBoundingClientRect().top-drawer.getBoundingClientRect().top+drawer.scrollTop-12);
+     }else drawer.scrollTop=0;
+   },state);
+   await page.waitForTimeout(180);
+ };
+ const measureMenu=()=>page.evaluate(()=>{
+   const d=document.getElementById('sidebar'),r=d.getBoundingClientRect();
+   const visible=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0};
+   const controls=[...d.querySelectorAll('button,input')].filter(visible);
+   return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,drawerWidth:d.clientWidth,drawerScrollWidth:d.scrollWidth,
+     drawerHeight:d.clientHeight,drawerScrollHeight:d.scrollHeight,
+     visibleDestinations:d.querySelectorAll('.nav-group15 button[data-view]:not(.nav-filtered6)').length,
+     shownDestinations:[...d.querySelectorAll('.nav-group15 button[data-view]')].filter(visible).length,
+     smallTargets:controls.filter(e=>e.getBoundingClientRect().height<44).length,
+     offscreenRight:controls.filter(e=>e.getBoundingClientRect().right>r.right+2).length};
+ });
+ const closeMenu=()=>page.evaluate(()=>{if(document.getElementById('sidebar').classList.contains('open'))document.getElementById('navShade17').click()});
+ const newMenu=await page.locator('.android-menu-group-card').count()===5;
  const full=process.env.BILVION_AUDIT_FULL==='1';
  if(full)await mkdir(resolve(out,'full-dark'),{recursive:true});
+ const menuOnly=process.env.BILVION_MENU_ONLY==='1';
  for(const theme of ['dark','light']){
   await setTheme(theme==='light');await mkdir(resolve(out,theme),{recursive:true});
-  for(const v of targets){await showTarget(v);const name=v.file.replace(/[^a-zA-Z0-9_-]/g,'_');const file=resolve(out,theme,name+'.png');await page.screenshot({path:file,animations:'disabled'});results.push({...v,theme,...await measure()});if(full&&theme==='dark')await page.screenshot({path:resolve(out,'full-dark',name+'.png'),fullPage:true,animations:'disabled'});}
-  console.log(theme+' '+targets.length+' viewport screenshots');
+  for(const v of menuOnly?[]:targets){await showTarget(v);const name=v.file.replace(/[^a-zA-Z0-9_-]/g,'_');const file=resolve(out,theme,name+'.png');await page.screenshot({path:file,animations:'disabled'});results.push({...v,theme,...await measure()});if(full&&theme==='dark')await page.screenshot({path:resolve(out,'full-dark',name+'.png'),fullPage:true,animations:'disabled'});}
+  if(menuOnly&&!newMenu){await show('home');await page.evaluate(()=>document.getElementById('menuBtn').click());await page.waitForTimeout(250);await page.screenshot({path:resolve(out,theme,'menu-default.png')});menuCaptures.push({theme,state:'default',file:theme+'/menu-default.png',...await measureMenu()});await closeMenu();}
+  if(newMenu){
+   for(const state of menuStates){await setMenu(state);const file=theme+'/menu-'+state+'.png';await page.screenshot({path:resolve(out,file),animations:'disabled'});menuCaptures.push({theme,state,file,...await measureMenu()});}
+   await closeMenu();
+  }
+  console.log(theme+' '+(menuOnly?0:targets.length)+' viewport screenshots + '+(newMenu?menuStates.length:0)+' drawer screenshots');
  }
  await setTheme(false);
  if(full){
@@ -66,10 +100,11 @@ try{
   await page.evaluate(()=>setMode('focus'));
  }
  for(const width of [360,320]){
-  await page.setViewportSize({width,height:800});for(const v of targets){await showTarget(v);results.push({...v,theme:'dark',...await measure()});}
-  console.log(width+'px '+targets.length+' layout measurements');
+  await page.setViewportSize({width,height:width===320?700:800});for(const v of menuOnly?[]:targets){await showTarget(v);results.push({...v,theme:'dark',...await measure()});}
+  if(newMenu){for(const state of menuStates){await setMenu(state);menuChecks.push({state,...await measureMenu()});}await closeMenu();}
+  console.log(width+'px '+(menuOnly?0:targets.length)+' layout measurements');
  }
- await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',views,errors,results},null,2));
- console.log('views='+views.length+' screenshots='+(targets.length*(full?3:2)+(full?3:0))+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
- if(views.length!==58||errors.length||results.some(r=>r.documentWidth>r.viewport+1))process.exitCode=1;
+ await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',views,errors,results,menuCaptures,menuChecks},null,2));
+ console.log('views='+views.length+' screenshots='+((menuOnly?0:targets.length)*(full?3:2)+(full?3:0)+menuCaptures.length)+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
+ if(views.length!==58||errors.length||results.some(r=>r.documentWidth>r.viewport+1)||[...menuCaptures,...menuChecks].some(r=>r.drawerScrollWidth>r.drawerWidth+1||r.smallTargets||r.offscreenRight||r.documentWidth>r.viewport+1))process.exitCode=1;
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
