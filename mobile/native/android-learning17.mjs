@@ -6,12 +6,15 @@ const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=c
 const button=(txt,action,cls='btn')=>{const b=el('button',cls,txt);b.type='button';b.onclick=action;return b;};
 const status=()=>{const p=el('p','muted workspace-status');p.setAttribute('role','status');return p;};
 const field=(title,input)=>{const l=el('label','workspace-field');l.append(el('span','',title),input);return l;};
-const resourceLabel={resource:['PDF / kaynak','PDF / resource'],note:['Ders notu','Study note'],lecture:['Ders kaydı metni','Lecture transcript']};
+const resourceLabel={resource:['PDF / kaynak','PDF / resource'],note:['Ders notu','Study note'],lecture:['Ders kaydı metni','Lecture transcript'],ocr:['Taranmış PDF sayfası','Scanned PDF page']};
 async function allSources(){
  const docs=[];
- for(const r of await libRequest('getAll'))if(typeof r.text==='string'&&r.text.trim())docs.push({id:String(r.id),kind:'resource',title:r.title,topic:r.topic,text:r.text,updated:r.created||0});
+ const resources=await libRequest('getAll');
+ for(const r of resources)if(typeof r.text==='string'&&r.text.trim())docs.push({id:String(r.id),kind:'resource',title:r.title,topic:r.topic,text:r.text,updated:r.created||0});
  for(const n of v6.notes||[])if(typeof n.body==='string'&&n.body.trim())docs.push({id:String(n.id),kind:'note',title:n.title,topic:n.subject,text:n.body,updated:n.updated||0});
  for(const l of await dbAll('lectures'))if(typeof l.transcript==='string'&&l.transcript.trim())docs.push({id:String(l.id),kind:'lecture',title:l.title,topic:l.title,text:l.transcript,updated:l.updated||0});
+ const ids=new Set(resources.map(r=>String(r.id)));
+ for(const r of await dbAll('ocr'))if(ids.has(r.resourceId)&&typeof r.text==='string'&&r.text.trim())docs.push({...r,kind:'ocr',title:r.title+' · '+tr('Sayfa ','Page ')+r.page});
  return docs.sort((a,b)=>(b.updated||0)-(a.updated||0));
 }
 function revealOral(qs,doc){
@@ -25,7 +28,7 @@ function revealOral(qs,doc){
 function quizSource(text,doc,count=5){try{revealOral(localQuiz({text:text.slice(0,12000),language:document.documentElement.lang,count}),doc)}catch(e){toast(String(e.message||e).slice(0,180))}}
 async function openSource(hit){
  try{
-  if(hit.kind==='resource'){const r=(await libRequest('getAll')).find(x=>String(x.id)===hit.id);if(!r)throw Error();await openReader18(r);return;}
+  if(hit.kind==='resource'||hit.kind==='ocr'){const r=(await libRequest('getAll')).find(x=>String(x.id)===(hit.resourceId||hit.id));if(!r)throw Error();await openReader18(r);if(hit.kind==='ocr'&&reading18?.resource.id===r.id&&reading18.kind==='pdf'&&Number.isInteger(hit.page))await goPage18(hit.page);return;}
   if(hit.kind==='note'&&globalThis.BilvionWorkspaceActions?.openNote(hit.id))return;
   if(hit.kind==='lecture'){await globalThis.BilvionWorkspaceActions?.openLecture(hit.id);return;}
   throw Error();

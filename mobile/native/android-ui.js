@@ -80,7 +80,7 @@
   const dockEntries = [
     ['home', 'home', 'Bugün', 'Today'],
     ['planner', 'calendar', 'Plan', 'Plan'],
-    ['library', 'library', 'Kaynaklar', 'Library'],
+    ['library', 'library', 'Çalışma', 'Study'],
     ['synapse', 'review', 'Tekrar', 'Review']
   ];
   const dockButtons = [...dock.querySelectorAll('[data-dock27]')];
@@ -101,8 +101,8 @@
   more.removeAttribute('aria-expanded');
   more.querySelector('i').textContent='';more.querySelector('i').dataset.uiIcon='spark';
   more.querySelector('i').setAttribute('aria-hidden','true');
-  language(more.querySelector('span'),'AI','AI');
-  more.setAttribute('aria-label','AI');
+  language(more.querySelector('span'),'Asistan','Assistant');
+  more.setAttribute('aria-label','Bilvion AI');
   dock.insertBefore(more,dockButtons[2]);
   more.onclick=()=>navigate('coach');
   dockButtons.splice(2,0,more);

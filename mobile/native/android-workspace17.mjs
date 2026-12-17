@@ -332,6 +332,10 @@ for(const [id,aa,bb] of [['text','Metin notları','Text notes'],['ink','El yazı
 noteHead.append(noteTypes);switchNoteMode('text');
 
 globalThis.BilvionWorkspaceActions=Object.freeze({
+ getInk(){const note=currentNote(),page=Number(notePage.value);if(!note||!noteEditor.canDraw||noteEditor.id!==inkKey('note',note.id,page))return null;return {id:note.id,title:note.title,page,record:noteEditor.snapshot}},
+ appendInkText(id,page,text){const n=currentNote();if(!n||n.id!==id||Number(notePage.value)!==page)return false;const body=(n.body+'\n\n'+text.trim()).trim();if(body.length>200000)return false;const previous={body:n.body,updated:n.updated};n.body=body;n.updated=Date.now();if(!save6()){Object.assign(n,previous);return false;}renderNotebook6();return true;},
+ openNotebook(mode='text'){navigate('notebook');switchNoteMode(['text','ink','lecture'].includes(mode)?mode:'text');},
+
  openNote(id){const n=v6.notes.find(x=>x.id===id);if(!n)return false;notebookSelected6=n.id;notePreview6=false;renderNotebook6();navigate('notebook');switchNoteMode('text');return true},
  async openLecture(id){if(session||lectureBusy){navigate('notebook');switchNoteMode('lecture');sayLecture('Önce açık kaydı veya yazıya çevirme işlemini tamamla.','Finish the active recording or transcription first.');return false;}
   if(activeLecture&&(transcript.value!==activeLecture.transcript||notes.value!==activeLecture.notes)&&!confirm(tr('Kaydedilmemiş düzenlemeleri bırakmak istiyor musun?','Discard unsaved changes?')))return false;

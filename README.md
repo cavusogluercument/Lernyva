@@ -1,7 +1,8 @@
 # BILVION Focus
 
-> **17.0.0-dev.3 development:** Annotated PDF copy export, pressure-aware handwriting, lecture recording and contextual work modes, Bilvi companion, adaptive coach, experimental Qwen3 and tablet layouts. This development snapshot is not tested or released; 16.0.0 remains the preview baseline. [Development notes and deferred QA gates](mobile/WORKSPACE_17_DEVELOPMENT.md).
+> **17.0.0-dev.4 development:** Annotated PDF copy export, pressure-aware handwriting, lecture recording and contextual work modes, Bilvi companion, adaptive coach, experimental Qwen3 and tablet layouts. This development snapshot is not tested or released; 16.0.0 remains the preview baseline. [Development notes and deferred QA gates](mobile/WORKSPACE_17_DEVELOPMENT.md).
 > Dev.3 adds local cross-source search, source-based oral practice, daily adaptive reviews and customizable Bilvi. Cloud oral service is implemented but disabled and not deployed.
+> Dev.4: Native on-device photo/PDF OCR, editable handwriting recognition drafts, five-destination Study hub and evidence-based learning summary. Android compilation and runtime verification are pending.
 
 
 

@@ -18,7 +18,7 @@ function chunks(text,max){
 }
 export function searchSources(documents,query,{scope='all',limit=SEARCH_LIMITS.results}={}){
  const q=[...new Set(tokens(query))].slice(0,16);if(!q.length)return {hits:[],searched:0,truncated:false};
- const selected=(Array.isArray(documents)?documents:[]).filter(d=>d&&['resource','note','lecture'].includes(d.kind)&&(scope==='all'||d.kind===scope)&&typeof d.id==='string'&&typeof d.text==='string'&&d.text.trim());
+ const selected=(Array.isArray(documents)?documents:[]).filter(d=>d&&['resource','note','lecture','ocr'].includes(d.kind)&&(scope==='all'||d.kind===scope)&&typeof d.id==='string'&&typeof d.text==='string'&&d.text.trim());
  let remaining=SEARCH_LIMITS.totalChars,searched=0,truncated=selected.length>SEARCH_LIMITS.docs,rows=[];
  for(const d of selected.slice(0,SEARCH_LIMITS.docs)){
   if(remaining<=0){truncated=true;break}const n=Math.min(d.text.length,SEARCH_LIMITS.perDoc,remaining);if(n<d.text.length)truncated=true;remaining-=n;searched++;
@@ -33,7 +33,7 @@ export function searchSources(documents,query,{scope='all',limit=SEARCH_LIMITS.r
  }
  rows.sort((a,b)=>b.score-a.score||b.matches.length-a.matches.length||a.c.offset-b.c.offset);
  const hits=[],perDoc=new Map(),seen=new Set(),max=clamp(Number(limit)||12,1,12);
- for(const r of rows){const id=r.doc.kind+':'+r.doc.id,key=fold(r.c.text);if(seen.has(key)||(perDoc.get(id)||0)>=3)continue;seen.add(key);perDoc.set(id,(perDoc.get(id)||0)+1);hits.push({id:r.doc.id,kind:r.doc.kind,title:String(r.doc.title||'').slice(0,120),topic:String(r.doc.topic||'').slice(0,120),text:r.c.text,offset:r.c.offset,matched:r.matches.length,terms:q.length});if(hits.length>=max)break;}
+ for(const r of rows){const id=r.doc.kind+':'+r.doc.id,key=fold(r.c.text);if(seen.has(key)||(perDoc.get(id)||0)>=3)continue;seen.add(key);perDoc.set(id,(perDoc.get(id)||0)+1);hits.push({id:r.doc.id,kind:r.doc.kind,resourceId:r.doc.resourceId,page:r.doc.page,title:String(r.doc.title||'').slice(0,120),topic:String(r.doc.topic||'').slice(0,120),text:r.c.text,offset:r.c.offset,matched:r.matches.length,terms:q.length});if(hits.length>=max)break;}
  return {hits,searched,truncated};
 }
 // Prioritize actual objective errors; preserve existing Synapse due/priority

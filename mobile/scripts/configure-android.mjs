@@ -89,7 +89,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 31').replace(/\bversionName "[^"]+"/, 'versionName "17.0.0-dev.3"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 32').replace(/\bversionName "[^"]+"/, 'versionName "17.0.0-dev.4"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -106,8 +106,14 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     <string name="custom_url_scheme">com.bilvion.focus.preview</string>
 </resources>
 `);
+  for (const dependency of ['com.google.mlkit:text-recognition:16.0.1','com.google.mlkit:digital-ink-recognition:19.0.0']) {
+    if (!build.includes(dependency)) {
+      if (!build.includes('dependencies {')) throw new Error('Review Android dependencies template');
+      build = build.replace('dependencies {', "dependencies {\n    implementation '" + dependency + "'");
+    }
+  }
   await writeFile(gradle, build);
-  return { version: '17.0.0-dev.3', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
+  return { version: '17.0.0-dev.4', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

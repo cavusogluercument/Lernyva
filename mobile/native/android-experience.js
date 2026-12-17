@@ -72,7 +72,7 @@
  const pageNames=[
   ['home','Bugün','Today','pomodoro sayaç timer odak'],
   ['planner','Plan','Plan','takvim haftalık program hedef'],
-  ['library','Kaynaklar','Resources','ders kitap dosya'],
+  ['library','Çalışma alanı','Study workspace','ders kitap dosya OCR fotoğraf tara defter kayıt'],
   ['synapse','Tekrar','Review','aralıklı öğrenme yanlış tekrar'],
   ['tasks','Görevler','Tasks','yapılacak ödev görev'],
   ['simulator','Denemeler','Practice exams','sınav test soru bankası'],
@@ -85,7 +85,7 @@
   ['notebook','Ders notları','Study notes','not defter'],
   ['cards','Hafıza kartları','Flashcards','kart ezber flashcard'],
   ['mistakes','Yanlışlar','Mistakes','hata yanlış soru'],
-  ['stats','Odak analizi','Focus analysis','istatistik süre ilerleme'],
+  ['stats','Öğrenme ilerlemesi','Learning progress','istatistik süre ilerleme'],
   ['backup','Yedekleme','Backup','veri aktar geri yükle']
  ];
  const publicPages=new Map(pageNames.map(([id,tr,en,keywords])=>[id,{tr,en,keywords}]));
@@ -104,8 +104,8 @@
   button.append(icon,words,arrow);return button;
  }
  for(const entry of [
-  ['simulator','◎','Denemeler','Practice exams','Sınav salonu, soru bankası ve sonuçlar','Exam hall, question bank and results'],
-  ['vivaVoice','◉','Sözlü prova','Oral practice','Sesli veya yazılı alıştırma','Voice or written practice'],
+  ['simulator','◎','Denemeler','Practice exams','Soru bankası ve sonuçlar','Question bank and results'],
+  ['stats','↗','İlerleme','Progress','Odak ve öğrenme özeti','Focus and learning summary'],
   ['profile','⚙','Ayarlar','Settings','Görünüm, bildirimler ve veriler','Appearance, alerts and data']
  ])menu.append(destinationRow(...entry));
  const footer=sidebar.querySelector('.side-bottom');
@@ -116,7 +116,7 @@
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'Bilvion Technology · 17.0.0-dev.3','Bilvion Technology · 17.0.0-dev.3');
+ copy(footer.querySelector(':scope > small'),'Bilvion Technology · 17.0.0-dev.4','Bilvion Technology · 17.0.0-dev.4');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -170,7 +170,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 17.0.0-dev.3 · Yerel çalışma alanı','Version 17.0.0-dev.3 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 17.0.0-dev.4 · Yerel çalışma alanı','Version 17.0.0-dev.4 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -211,7 +211,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 17.0.0-dev.3 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 17.0.0-dev.3 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 17.0.0-dev.4 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 17.0.0-dev.4 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');

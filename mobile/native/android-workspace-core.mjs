@@ -37,8 +37,8 @@ export function eraseNear(strokes,p,radius=.035){
 let dbPromise;
 function database(){
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
-  const r=indexedDB.open('bilvion-workspace-17',1);
-  r.onupgradeneeded=()=>{const d=r.result;for(const name of ['ink','lectures','audio'])if(!d.objectStoreNames.contains(name))d.createObjectStore(name,{keyPath:'id'});};
+  const r=indexedDB.open('bilvion-workspace-17',2);
+  r.onupgradeneeded=()=>{const d=r.result;for(const name of ['ink','lectures','audio','ocr'])if(!d.objectStoreNames.contains(name))d.createObjectStore(name,{keyPath:'id'});};
   r.onsuccess=()=>resolve(r.result);r.onerror=()=>{dbPromise=null;reject(r.error||Error('Workspace storage unavailable'));};
  });return dbPromise;
 }

@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FocusToolsPlugin.class);
         registerPlugin(AssistantVoicePlugin.class);
         registerPlugin(WorkspaceExportPlugin.class);
+        registerPlugin(StudyVisionPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         applySystemBarTheme(false);
