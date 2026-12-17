@@ -2,11 +2,11 @@
 
 [![BILVION Focus QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
 
-**32.0.0-rc.1 · Private release candidate** · [Türkçe kurulum rehberi](README_TR.md)
+**32.0.0-rc.1 · Release candidate** · [Türkçe kurulum rehberi](README_TR.md)
 
 BILVION Focus is a Turkish-first study environment that runs as a PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
 
-> **Status:** owner-only release candidate. The source, unit and synthetic workflow tests pass in CI. Cloudflare deployment, real email OTP and physical-device checks are still pending. See [Release status](#release-status).
+> **Status:** release candidate with owner-only sign-in. The source, unit and synthetic workflow tests pass in CI. Cloudflare deployment, real email OTP and physical-device checks are still pending. See [Release status](#release-status).
 
 ## Contents
 
@@ -176,4 +176,4 @@ No user data, credentials, model weights or production database exports are incl
 
 ## License
 
-Private proprietary project. Third-party assets keep their own licenses, included in `web/` (`pdf-license.txt`, `device-ai-licenses.txt`, `booklet-font-license.txt`).
+Released under the [MIT License](LICENSE). Third-party assets keep their own licenses, included in `web/` (`pdf-license.txt`, `device-ai-licenses.txt`, `booklet-font-license.txt`).
