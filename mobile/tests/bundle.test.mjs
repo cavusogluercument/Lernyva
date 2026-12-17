@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { prepareWeb } from '../scripts/prepare-web.mjs';
 import { configureAndroid } from '../scripts/configure-android.mjs';
+import {brandIcon192,brandIcon512} from '../native/android-brand.mjs';
 
 const root = fileURLToPath(new URL('../../web/', import.meta.url));
 const digest = b => createHash('sha256').update(b).digest('hex');
@@ -29,6 +30,8 @@ test('Android bundle preserves PWA sources, adapts local assets and verifies SHA
   assert.ok(index.indexOf('/android-ui.js') > index.indexOf('/v31.js'));
   assert.ok(index.indexOf('/android-experience.js') > index.indexOf('/android-tools.js'));
   assert.equal(result.core,72);
+  assert.equal(digest(await readFile(resolve(dest,'icon-192.png'))),digest(brandIcon192));
+  assert.equal(digest(await readFile(resolve(dest,'icon-512.png'))),digest(brandIcon512));
   assert.doesNotMatch(await read(dest,'v2.js'), /serviceWorker\.register/);
   assert.match(await read(dest,'v2.js'), /BilvionAndroid\.cloudFetch/);
   assert.match(await read(dest,'v23.js'), /BilvionAndroid\.cloudFetch/);
@@ -76,8 +79,8 @@ test('generated Android configuration is deterministic and idempotent', async t 
   assert.match(await read(res,'xml/bilvion_focus_widget_info.xml'),/android:updatePeriodMillis="1800000"/);
   assert.match(await read(res,'layout/bilvion_focus_widget.xml'),/widget_progress/);
   assert.match(gradle,/targetSdkVersion rootProject.ext.targetSdkVersion/);
-  assert.match(gradle,/versionCode 14/);
-  assert.match(gradle,/versionName "3.0.0"/);
+  assert.match(gradle,/versionCode 15/);
+  assert.match(gradle,/versionName "4.0.0"/);
   assert.match(gradle,/applicationIdSuffix "\.preview"/);
   assert.match(await read(app,"src/debug/res/values/preview_strings.xml"),/BILVION Focus Preview/);
   assert.match(await read(res,'values/styles.xml'),/windowSplashScreenAnimatedIcon/);
@@ -85,4 +88,6 @@ test('generated Android configuration is deterministic and idempotent', async t 
   await configureAndroid(temp,resolve(root,'icon-512.png'));
   assert.equal(await read(main,'AndroidManifest.xml'),manifest);
   assert.equal(await read(app,'build.gradle'),gradle);
+  await configureAndroid(temp);
+  assert.equal(digest(await readFile(resolve(res,'drawable-nodpi/bilvion_logo.png'))),digest(brandIcon512));
 });

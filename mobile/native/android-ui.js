@@ -17,6 +17,8 @@
     if (content) element.textContent = content;
     return element;
   };
+  const glyph = name => {const e=make('span');e.dataset.uiIcon=name;e.setAttribute('aria-hidden','true');return e;};
+  const markButton=(button,name)=>{if(!button)return;const badge=button.querySelector('.notify-count7');button.replaceChildren(glyph(name));if(badge)button.append(badge);};
   const language = (element, tr, en) => {
     element.dataset.langTr = tr;
     element.dataset.langEn = en;
@@ -76,17 +78,17 @@
 
   // Five primary destinations with AI in the center. Menu stays at the top left.
   const dockEntries = [
-    ['home', '⌂', 'Bugün', 'Today'],
-    ['planner', '▦', 'Plan', 'Plan'],
-    ['library', '▤', 'Kaynaklar', 'Library'],
-    ['synapse', '↻', 'Tekrar', 'Review']
+    ['home', 'home', 'Bugün', 'Today'],
+    ['planner', 'calendar', 'Plan', 'Plan'],
+    ['library', 'library', 'Kaynaklar', 'Library'],
+    ['synapse', 'review', 'Tekrar', 'Review']
   ];
   const dockButtons = [...dock.querySelectorAll('[data-dock27]')];
   dockButtons.forEach((button, i) => {
     const [view, symbol, tr, en] = dockEntries[i];
     button.dataset.dock27 = view;
     const icon = button.querySelector('i');
-    icon.textContent = symbol;
+    icon.textContent = '';icon.dataset.uiIcon=symbol;
     icon.setAttribute('aria-hidden', 'true');
     language(button.querySelector('span'), tr, en);
   });
@@ -97,7 +99,7 @@
   more.dataset.dock27='coach';
   more.removeAttribute('aria-controls');
   more.removeAttribute('aria-expanded');
-  more.querySelector('i').textContent='✦';
+  more.querySelector('i').textContent='';more.querySelector('i').dataset.uiIcon='spark';
   more.querySelector('i').setAttribute('aria-hidden','true');
   language(more.querySelector('span'),'AI','AI');
   more.setAttribute('aria-label','AI');
@@ -105,7 +107,19 @@
   more.onclick=()=>navigate('coach');
   dockButtons.splice(2,0,more);
 
-  document.getElementById('skip').textContent = '»';
+  // Original control glyphs, with the same handlers and accessible names.
+  for(const [id,name] of [['menuBtn','menu'],['globalSearch13','search'],['alertTop7','bell'],['timerSettings','settings'],['reset','reset'],['skip','skip']])markButton(document.getElementById(id),name);
+  const backButton=make('button','iconbtn android-back-btn');backButton.id='androidBack';backButton.type='button';backButton.hidden=true;
+  backButton.append(glyph('back'));backButton.onclick=()=>backAction(false);
+  menuButton.after(backButton);
+  const deep=document.getElementById('orbitDeep17'),timerHead=document.querySelector('#home .timer-card .cardhead'),timerSettings=document.getElementById('timerSettings');
+  if(deep&&timerHead&&timerSettings){
+    const old=deep.parentElement,toolGroup=make('div','android-timer-tools');
+    deep.className='iconbtn android-deep-btn';markButton(deep,'focus');toolGroup.append(deep,timerSettings);timerHead.append(toolGroup);
+    old.hidden=true;
+  }
+  dock.setAttribute('aria-label',L5('Ana gezinme','Main navigation'));
+
   const toolsMenu = sidebar.querySelector('nav:not(.nav-group15)');
   const theme = language(make('button', 'android-theme-button'), 'Temayı değiştir', 'Toggle theme');
   theme.type = 'button';
@@ -179,7 +193,7 @@
   });
   const dockOwner=id=>{const resolved=parentView[id]||id;return parentView[resolved]||resolved;};
   let lastView=document.querySelector('.view.active')?.id||'home';
-  let enteredFrom=null;
+  let enteredFrom=null,wasOpened=false;
   const syncShell = () => {
     const active = document.querySelector('.view.active')?.id || 'home';
     if(lastView!==active){enteredFrom=lastView;lastView=active;}
@@ -187,6 +201,17 @@
     const selectedOwner=dockOwner(active);
     const opened = sidebar.classList.contains('open');
     menuButton.setAttribute('aria-expanded',String(opened));
+    backButton.hidden=dockButtons.some(b=>b.dataset.dock27===active);
+    backButton.setAttribute('aria-label',L5('Önceki çalışma alanına dön','Return to previous workspace'));
+    backButton.title=L5('Geri','Back');
+    if(deep){deep.setAttribute('aria-label',L5('Tam ekran odak','Full-screen focus'));deep.title=L5('Tam ekran odak','Full-screen focus');}
+    sidebar.inert=!opened;sidebar.setAttribute('aria-hidden',String(!opened));
+    if(opened){sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label',L5('Uygulama menüsü','Application menu'));}
+    else{sidebar.removeAttribute('role');sidebar.removeAttribute('aria-modal');}
+    if(opened&&!wasOpened)requestAnimationFrame(()=>sidebar.querySelector('.android-menu-close')?.focus({preventScroll:true}));
+    if(!opened&&wasOpened&&sidebar.contains(document.activeElement))menuButton.focus({preventScroll:true});
+    wasOpened=opened;
+
     if (!opened && search.value) {
       search.value = '';
       navApply15();
@@ -204,16 +229,21 @@
   observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
   document.querySelectorAll('.view').forEach(view =>
     observer.observe(view, { attributes: true, attributeFilter: ['class'] }));
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  sidebar.addEventListener('keydown',event=>{
+    if(event.key!=='Tab'||!sidebar.classList.contains('open'))return;
+    const focusable=[...sidebar.querySelectorAll('button,input,select,textarea,a[href]')].filter(e=>!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+    if(!focusable.length)return;
+    if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
+    else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
+  });
   navApply15();
   syncShell();
 
   // The device Back action closes transient UI first, then returns to Today.
   // At the root, minimise rather than kill a running focus session.
   const app = globalThis.Capacitor?.Plugins?.App;
-  if (app?.addListener && globalThis.Capacitor?.getPlatform?.() === 'android') {
-    const persist = () => { tick(); persistTimer(); };
-    Promise.resolve(app.addListener('appStateChange', state => globalThis.BilvionFocusRuntime?.onAppStateChange(state))).catch(console.error);
-    Promise.resolve(app.addListener('backButton', () => {
+  function backAction(minimize){
       if (sidebar.classList.contains('open')) {
         document.getElementById('navShade17').click();
         return;
@@ -236,8 +266,10 @@
         const destination=view==='coach'&&['home','planner','library','atlas','synapse','vivaVoice'].includes(enteredFrom)?enteredFrom:enteredFrom==='home'?'home':parentView[view]||'home';
         navigate(destination);return;
       }
-      persist();
-      Promise.resolve(app.minimizeApp()).catch(console.error);
-    })).catch(console.error);
+      if(minimize&&app?.minimizeApp){tick();persistTimer();Promise.resolve(app.minimizeApp()).catch(console.error);}
+  }
+  if (app?.addListener && globalThis.Capacitor?.getPlatform?.() === 'android') {
+    Promise.resolve(app.addListener('appStateChange', state => globalThis.BilvionFocusRuntime?.onAppStateChange(state))).catch(console.error);
+    Promise.resolve(app.addListener('backButton',()=>backAction(true))).catch(console.error);
   }
 })();

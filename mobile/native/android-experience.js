@@ -97,7 +97,7 @@
  const menu=el('nav','android-menu-flat');menu.id='androidMenuFlat';menu.setAttribute('aria-label',t('Menü','Menu'));
  function destinationRow(id,symbol,tr,en,subTr,subEn,fn=go(id)){
   const button=el('button','android-destination-row');button.type='button';button.dataset.androidLaunch=id;button.onclick=fn;
-  const icon=el('span','android-destination-icon');icon.textContent=symbol;icon.setAttribute('aria-hidden','true');
+  const icon=el('span','android-destination-icon');icon.textContent='';icon.setAttribute('aria-hidden','true');const glyph=el('span');glyph.dataset.uiIcon=({simulator:'exam',vivaVoice:'mic',profile:'settings',dashboardSettings:'theme',alerts:'bell',backup:'swap'})[id]||'notes';icon.append(glyph);
   const words=el('span','android-destination-text');words.append(copy(el('strong'),tr,en),copy(el('small'),subTr,subEn));
   const arrow=el('span','android-destination-arrow');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
   button.append(icon,words,arrow);return button;
@@ -109,13 +109,13 @@
  ])menu.append(destinationRow(...entry));
  const footer=sidebar.querySelector('.side-bottom');
  sidebar.insertBefore(menu,footer);
- const brand=sidebar.querySelector('.brand'),close=el('button','android-menu-close');close.type='button';close.textContent='×';
+ const brand=sidebar.querySelector('.brand'),close=el('button','android-menu-close');close.type='button';close.textContent='';const closeIcon=el('span');closeIcon.dataset.uiIcon='close';close.append(closeIcon);
  close.setAttribute('aria-label',t('Menüyü kapat','Close menu'));close.onclick=()=>$id('navShade17').click();brand.append(close);
  copy(brand.querySelector('small'),'Menü','Menu');
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 3.0.0','BILVION Focus · 3.0.0');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 4.0.0','BILVION Focus · 4.0.0');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -169,7 +169,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 3.0.0 · Yerel çalışma alanı','Version 3.0.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 4.0.0 · Yerel çalışma alanı','Version 4.0.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -210,7 +210,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 3.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 3.0.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 4.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 4.0.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');

@@ -1,6 +1,6 @@
-# BILVION Focus Android 3.0.0 — yayın kapısı
+# BILVION Focus Android 4.0.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 14. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 15. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -53,3 +53,9 @@ Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın 
 - [ ] Sıradaki adım: plan, görev, tekrar ve boş durum; açık/duraklatılmış sayaç korunur.
 - [ ] Not kaydı, yeniden açma, aynı özetin tekrar kaydedilmemesi, depolama hatası.
 - [ ] Yeni açık/koyu renk sisteminin gerçek cihaz erişilebilirlik kontrolü.
+
+## 4.0 ek doğrulamalar
+- [ ] 768 CSS px ve üzerinde sol gezinme, 600 px ve altında alt gezinme; gerçek tablet ve katlanabilir cihazlar.
+- [ ] Bağlamsal geri eylemi ve cihaz geri hareketi; menü, Escape, TalkBack ve klavye odak düzeni.
+- [ ] Android sistem yazı büyütme, kontrast, dokunma hedefleri, gerçek safe-area ve launcher/splash kırpma.
+- [ ] 3.0 verileri ve önizleme imzası ile yükseltme; yerel LLM gerçek donanım doğrulaması.

@@ -1,10 +1,11 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {brandIcon512} from '../native/android-brand.mjs';
 
 const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function configureAndroid(androidRoot = resolve(mobileRoot, 'android'), logo = resolve(mobileRoot, '..', 'web', 'icon-512.png')) {
+export async function configureAndroid(androidRoot = resolve(mobileRoot, 'android'), logo = null) {
   const main = resolve(androidRoot, 'app', 'src', 'main');
   const res = resolve(main, 'res');
   const manifest = resolve(main, 'AndroidManifest.xml');
@@ -40,7 +41,8 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   await cp(resolve(mobileRoot,'native','android'),main,{recursive:true,force:true});
 
   await mkdir(resolve(res, 'drawable-nodpi'), { recursive: true });
-  await cp(logo, resolve(res, 'drawable-nodpi', 'bilvion_logo.png'));
+  if(logo)await cp(logo, resolve(res, 'drawable-nodpi', 'bilvion_logo.png'));
+  else await writeFile(resolve(res, 'drawable-nodpi', 'bilvion_logo.png'),brandIcon512);
   const adaptive = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
@@ -56,7 +58,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     await writeFile(resolve(res, 'mipmap-anydpi-v26', name), adaptive);
   }
   await writeFile(resolve(res, 'values', 'ic_launcher_background.xml'), `<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">#111629</color></resources>
+<resources><color name="ic_launcher_background">#172F25</color></resources>
 `);
   const styles = resolve(res, 'values', 'styles.xml');
   let theme = await readFile(styles, 'utf8');
@@ -64,11 +66,12 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   if (!theme.includes(launch)) throw new Error('Review Android splash theme template');
   if (!theme.includes('windowSplashScreenAnimatedIcon')) {
     theme = theme.replace(launch, launch + `
-        <item name="windowSplashScreenBackground">#111629</item>
+        <item name="windowSplashScreenBackground">#172F25</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/bilvion_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`);
-    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#111629</item>');
+    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#172F25</item>');
   }
+  theme=theme.replace(/#111629/g,'#172F25');
   await writeFile(styles, theme);
 
   await writeFile(resolve(res,'drawable','ic_stat_focus.xml'), `<?xml version="1.0" encoding="utf-8"?>
@@ -84,7 +87,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 14').replace(/\bversionName "[^"]+"/, 'versionName "3.0.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 15').replace(/\bversionName "[^"]+"/, 'versionName "4.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -102,7 +105,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
 </resources>
 `);
   await writeFile(gradle, build);
-  return { version: '3.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
+  return { version: '4.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

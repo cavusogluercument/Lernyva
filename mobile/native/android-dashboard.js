@@ -40,7 +40,7 @@
     grid.replaceChildren(...preference.shortcuts.map(id=>{
       const [view,symbol,tr,en,variant]=core.shortcuts.find(s=>s[0]===id);
       const b=button('android-action android-action-'+variant,()=>navigate(view));b.dataset.go=view;
-      const icon=make('span','android-action-icon',symbol);icon.setAttribute('aria-hidden','true');
+      const icon=make('span','android-action-icon');icon.setAttribute('aria-hidden','true');const glyph=make('span');glyph.dataset.uiIcon=({tasks:'check',atlas:'pdf',simulator:'exam',notebook:'notes',vivaVoice:'mic',planner:'calendar',library:'library',synapse:'review',cards:'notes',stats:'review',booklet:'pdf'})[id]||'notes';icon.append(glyph);
       b.append(icon,make('span','android-action-label',local(tr,en)));return b;
     }));
   }

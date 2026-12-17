@@ -2,16 +2,23 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 3.0.0 önizlemesi
+## Android 4.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
-- Alt gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte. Türkçe karakter ve günlük terimlerle menü araması.
+- Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
 - Yerel APK, 72 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 4.0.0 — Signature
+- Özgün B monogramı ve temaya uyan işlevsel ikonlar; Android başlatıcı, açılış ve çalışma alanında ortak kimlik.
+- Beş ana hedef, tabletlerde sol gezinme, bağlamsal geri düğmesi ve erişilebilir gizli/aktif menü durumları.
+- Ana ekranda kompakt hedef ve sayaç; tam ekran odak ve ayar ikonu sayaçta. Geniş ekranda günlük plan ve sayaç yan yana.
+- AI mod seçimleri dengeli, tek bir etkin gezinme durumu; önceki yerel analiz, isteğe bağlı cihaz modeli ve kayıtlar korunur.
+- [4.0 tasarım ve test denetimi](UI_AUDIT_4.0.md).
 
 ### 3.0.0 — Study Studio
 - Yeşil mürekkep/kâğıt renk sistemi, daha yalın başlık, iki temada yeni sayaç ve AI paneli, beş temel sekme.

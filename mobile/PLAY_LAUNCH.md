@@ -1,4 +1,4 @@
-# BILVION Focus 3.0.0 — Google Play yayın taslağı
+# BILVION Focus 4.0.0 — Google Play yayın taslağı
 
 Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. Reklam, üyelik, topluluk ve hesap eşitlemesi sunulmaz. Bulut AI, merkezi geçit doğrulanıp devreye alındıktan sonra sunulabilir.
 
@@ -45,11 +45,11 @@ EN: New study studio, suggested next step, save AI summaries into study notes, s
 
 ## Yayın varlıkları
 - 512 × 512 RGBA ikon; 1024 × 500 RGB tanıtım grafiği.
-- Gerçek 3.0 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
+- Gerçek 4.0 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
 - Test kullanıcılarına gerçek, tarafsız geri bildirim sorun. Puan/yorum karşılığında ödül, olumlu yorum şartı veya garanti edilen mağaza sıralaması yok.
 
 ## Yayın kapısı
-- Üretim kimliği: com.bilvion.focus; versionName 3.0.0; versionCode 14; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
+- Üretim kimliği: com.bilvion.focus; versionName 4.0.0; versionCode 15; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
 - Play Console'da hedef API şartını tekrar doğrula. 31.08.2026 itibarıyla yeni uygulama/güncellemeler için API 36 veya üzeri talep edilir.
 - Geliştirici adı ve yayın/destek e-postası sahibinden doğrulanacak. Gizlilik politikasının TR/EN metnini, iletişim adresini ve yürürlük tarihini kesinleştir; erişilebilir HTTPS sayfası yayınla; uygulama içinden ve mağazadan erişimi test et.
 - Veri güvenliği formunu tüm gerçek veri akışları (işletim sistemi ses sağlayıcısı, olası ağ istekleri, açık kullanıcı dışa aktarma, yerel veriler) doğrulanmadan kesinleştirme. Android izinlerini Play Console beyanıyla eşleştir.
@@ -65,7 +65,7 @@ https://support.google.com/googleplay/android-developer/answer/9866151
 
 ## 2.2 yerel AI farkı
 - İnternet veya API anahtarı istemeyen yerel kaynak özetleme, hafıza kartı, kaynak cümlesi eşleştirme ve plana öncelik verme. Üretken dil modeli değildir; opsiyonel cihaz içi Qwen ayrı seçilir ve ilk model indirmesi ister.
-- Gerçek Android 3.0 testi tamamlanmadan mağaza ekran görüntülerini cihaz görüntüsü olarak sunmayın.
+- Gerçek Android 4.0 testi tamamlanmadan mağaza ekran görüntülerini cihaz görüntüsü olarak sunmayın.
 
 - Üretken AI için cihaz üzerindeki gerçek üretim, uygunsuz çıktı önleme ve uygulama içinden işleyen bildirim/inceleme (yalnız rapor kopyalama yeterli değildir) yayın öncesi doğrulanmalıdır.
 - Android uygulama kalite esasları: https://developer.android.com/quality ; https://developer.android.com/docs/quality-guidelines/core-app-quality

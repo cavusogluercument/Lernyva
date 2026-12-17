@@ -1,6 +1,6 @@
 # BILVION Focus 4.0 — Signature Design
 
-Status: a design specification, not a released or tested Android build. This document preserves decisions for the next implementation and Android QA. Existing 3.0 data, functionality and hosted PWA must remain intact.
+Status: implemented in 4.0.0 preview, built and validated with Chromium and packaged asset checks; real Android 4.0 emulator and physical device verification remain pending. This document preserves the design intent. See UI_AUDIT_4.0.md for measured results. Existing 3.0 data, functionality and hosted PWA must remain intact.
 
 ## Navigation
 

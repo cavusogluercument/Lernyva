@@ -66,6 +66,14 @@ try {
   const firstQuick=await page.locator('.android-action').first().boundingBox();
   assert.ok(firstQuick && firstQuick.height>=44,'Quick actions remain reachable and touch-sized');
   const next=await page.locator('#androidTodayPlan').boundingBox();assert.ok(next&&next.y<915-65,'Next step should start within first phone viewport');
+  const nextAction=await page.locator('#androidNextAction').boundingBox(),dockRect=await page.locator('#mobileDock27').boundingBox();
+  assert.ok(nextAction&&dockRect&&nextAction.y+nextAction.height<=dockRect.y,'Next action must be fully visible before the dock');
+  assert.deepEqual(await page.locator('#mobileDock27 [data-ui-icon]').evaluateAll(nodes=>nodes.map(n=>n.dataset.uiIcon)),['home','calendar','spark','library','review']);
+  assert.equal(await page.locator('#androidBack').isVisible(),false);
+  await page.evaluate(()=>navigate('tasks'));
+  assert.equal(await page.locator('#androidBack').isVisible(),true);
+  await page.locator('#androidBack').click();
+  assert.equal(await active(),'home');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),412);
   assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);
   assert.deepEqual(await page.evaluate(()=>BilvionAndroid.checkAssets()),[]);
@@ -341,7 +349,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/3\.0\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/4\.0\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -595,10 +603,24 @@ try {
   await page.evaluate(()=>globalThis.androidCallbacks.backButton());
   assert.equal(await page.evaluate(()=>globalThis.androidMinimized),true);
 
-  for (const [width,height] of [[360,800],[320,700],[768,1024]]) {
+  for (const [width,height] of [[360,800],[320,700],[600,900],[768,1024],[1024,700]]) {
     await page.setViewportSize({width,height});
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(120);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,`Horizontal overflow at ${width}px`);
+    const nav=page.locator('#mobileDock27');
+    assert.equal(await nav.isVisible(),true,`Primary navigation visible at ${width}px`);
+    const boxes=await nav.locator('[data-dock27]').evaluateAll(nodes=>nodes.map(n=>({x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y,h:n.getBoundingClientRect().height,w:n.getBoundingClientRect().width})));
+    assert.ok(boxes.every(b=>b.h>=44&&b.w>=44),`Touch targets at ${width}px`);
+    assert.equal(width>=768?boxes.every(b=>b.x===boxes[0].x):boxes.every(b=>b.y===boxes[0].y),true,`Adaptive dock at ${width}px`);
+    await nav.locator('[data-dock27="planner"]').click();
+    assert.equal(await active(),'planner');
+    await nav.locator('[data-dock27="home"]').click();
+    assert.equal(await active(),'home');
+    await page.locator('#menuBtn').click();
+    await page.waitForFunction(()=>!document.getElementById('sidebar').inert);
+    assert.equal(await page.locator('#sidebar').getAttribute('aria-modal'),'true');
+    await page.locator('.android-menu-close').click();
+    await page.waitForFunction(()=>document.getElementById('sidebar').inert);
   }
   await page.setViewportSize({width:412,height:915});
   await page.locator('#menuBtn').click();
@@ -622,7 +644,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 4 viewport widths, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, compact menu, contextual search and retired menu filtering, no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, compact menu, contextual search and retired menu filtering, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

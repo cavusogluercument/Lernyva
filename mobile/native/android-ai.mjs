@@ -16,7 +16,7 @@ const tabs=el('div','android-ai-mode-grid');tabs.id='androidAiModes';tabs.setAtt
 for(const [value,symbol,a,b] of modes){
  const o=label(el('option'),a,b);o.value=value;mode.append(o);
  const n=button(a,b,()=>{mode.value=value;mode.onchange()},'android-ai-mode');delete n.dataset.langTr;delete n.dataset.langEn;
- const icon=el('span','android-ai-mode-icon',symbol);icon.setAttribute('aria-hidden','true');n.replaceChildren(icon,label(el('span'),a,b));n.dataset.aiMode=value;n.setAttribute('aria-pressed','false');tabs.append(n);
+ const icon=el('span','android-ai-mode-icon');icon.dataset.uiIcon=({source:'notes',question:'question',quiz:'check',plan:'calendar',tutor:'spark'})[value];icon.setAttribute('aria-hidden','true');n.replaceChildren(icon,label(el('span'),a,b));n.dataset.aiMode=value;n.setAttribute('aria-pressed','false');tabs.append(n);
 }
 const source=el('textarea','field');source.id='androidAiText';source.rows=4;source.maxLength=12000;source.placeholder=tr('Ders metnini buraya yapıştır…','Paste study text here…');
 const sourceCount=el('small','muted android-ai-count');
