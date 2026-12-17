@@ -1,4 +1,4 @@
-# BILVION Focus Android 5.0.0 — yayın kapısı
+# BILVION Focus Android 6.0.0 — yayın kapısı
 
 Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 15. İmzasız AAB doğrudan telefona kurulmaz.
 
@@ -65,3 +65,9 @@ Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın 
 - [ ] Android API 37 emülatör: WebView CPU/WASM, GGUF dosya seçici ve resmi indirme, üretim, yeniden başlatma ve uçak modu.
 - [ ] Fiziksel düşük/orta/yüksek RAM telefon ve tabletlerde hız, bellek, ısınma, depolama ve kesinti testleri.
 - [ ] Türkçe/İngilizce serbest yanıtların ve kaynak temelli yapılandırılmış çıktının kalite değerlendirmesi.
+
+## 6.0
+- [x] Gerçek 1.5B GPU kapalı Chromium üretimi ve önbellek tekrar yüklemesi.
+- [ ] Türkçe bilgi doğruluğu (mevcut serbest sohbet testi başarısız).
+- [ ] OPFS kota, geçici dosya, gerçek Android iki model, düşük RAM.
+- [ ] Kütüphane sahnesi, ses yaşam döngüsü ve sınav rotası fiziksel Android testleri.

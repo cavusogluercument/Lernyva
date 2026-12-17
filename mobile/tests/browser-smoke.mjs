@@ -34,7 +34,7 @@ try {
     const mock = globalThis.focusNative;
     globalThis.toolsNative = {snapshot:null,requests:0,feedback:0,bars:[]};
     globalThis.Capacitor = {getPlatform:()=> 'android',Plugins:{App:{
-      addListener:(name,cb)=>{globalThis.androidCallbacks[name]=cb;return {remove:async()=>{}};},
+      addListener:(name,cb)=>{const previous=globalThis.androidCallbacks[name];globalThis.androidCallbacks[name]=(...args)=>{previous?.(...args);return cb(...args)};return {remove:async()=>{}};},
       minimizeApp:async()=>{globalThis.androidMinimized=true;}
     },FocusTools:{
       syncWidget:async snapshot=>{toolsNative.snapshot=snapshot},
@@ -49,7 +49,7 @@ try {
       createChannel:async()=>{},
       cancel:async()=>{mock.pending=null;},
       schedule:async args=>{mock.pending=args.notifications[0];return {notifications:[{id:mock.pending.id}]}},
-      addListener:(name,cb)=>{globalThis.androidCallbacks[name]=cb;return {remove:async()=>{}};}
+      addListener:(name,cb)=>{const previous=globalThis.androidCallbacks[name];globalThis.androidCallbacks[name]=(...args)=>{previous?.(...args);return cb(...args)};return {remove:async()=>{}};}
     }}};
   });
   const page = await context.newPage();
@@ -67,7 +67,7 @@ try {
   assert.ok(firstQuick && firstQuick.height>=44,'Quick actions remain reachable and touch-sized');
   const next=await page.locator('#androidTodayPlan').boundingBox();assert.ok(next&&next.y<915-65,'Next step should start within first phone viewport');
   const nextAction=await page.locator('#androidNextAction').boundingBox(),dockRect=await page.locator('#mobileDock27').boundingBox();
-  assert.ok(nextAction&&dockRect&&nextAction.y+nextAction.height<=dockRect.y,'Next action must be fully visible before the dock');
+  assert.ok(nextAction&&dockRect&&nextAction.y+nextAction.height<=dockRect.y,'Next action must be fully visible before the dock '+JSON.stringify({nextAction,dockRect}));
   assert.deepEqual(await page.locator('#mobileDock27 [data-ui-icon]').evaluateAll(nodes=>nodes.map(n=>n.dataset.uiIcon)),['home','calendar','spark','library','review']);
   assert.equal(await page.locator('#androidBack').isVisible(),false);
   await page.evaluate(()=>navigate('tasks'));
@@ -349,7 +349,7 @@ try {
   assert.equal(await page.locator('#manageRefresh').isVisible(),false);
   await page.evaluate(()=>navigate('systemHealth'));
   assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/5\.0\.0/);
+  assert.match(await page.locator('#systemHealth').innerText(),/6\.0\.0/);
   await page.evaluate(()=>navigate('home'));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
@@ -629,6 +629,31 @@ try {
   await page.locator('.android-theme-button').click();
   await page.evaluate(()=>navigate('home'));
   assert.ok(await page.locator('body').evaluate(e=>e.classList.contains('light')));
+  // Study roadmap is a real goal, not a decorative dashboard.
+  await page.locator('#androidStudyRoadmap button').first().click();
+  await page.locator('#androidStudyGoalEditor input').nth(0).fill('Biyoloji sınavı');
+  const examDate=await page.evaluate(()=>BilvionStudyCore.addDays(day(),30));
+  await page.locator('#androidStudyGoalEditor input[type=date]').fill(examDate);
+  await page.locator('#androidStudyGoalEditor input[type=number]').fill('90');
+  await page.locator('#androidStudyGoalEditor textarea').fill('Fotosentez\nHücre\nGenetik');
+  await page.locator('#androidStudyGoalEditor .study-editor-fields .primary').click();
+  await page.locator('#androidStudyGoalEditor summary').click();
+  if(process.env.BILVION_SCREENSHOT_DIR){const {mkdir}=await import('node:fs/promises');await mkdir(process.env.BILVION_SCREENSHOT_DIR,{recursive:true});await page.locator('.study-today-list').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-roadmap.png')});}
+  await page.locator('#androidStudyTopicList .study-topic-item').first().getByRole('button',{name:'Zor',exact:true}).click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bilvion-study-roadmap-v1')).topics[0].score),'weak');
+  await page.evaluate(()=>navigate('home'));
+  assert.match(await page.locator('#androidStudyRoadmap').innerText(),/Biyoloji sınavı/);
+  await page.locator('#androidStudyAtmosphere select').selectOption('night');
+  assert.equal(await page.locator('#home .timer-card').getAttribute('data-study-scene'),'night');
+  await page.locator('#androidStudyAtmosphere button').click();
+  assert.equal(await page.locator('#androidStudyAtmosphere button').getAttribute('aria-pressed'),'true');
+  await page.locator('#androidStudyAtmosphere button').click();
+  assert.equal(await page.locator('#androidStudyAtmosphere button').getAttribute('aria-pressed'),'false');
+  await page.locator('#orbitDeep17').click();
+  assert.equal(await page.locator('#focusOverlay').getAttribute('data-study-scene'),'night');
+  assert.equal(await page.locator('#androidStudyOverlayAtmosphere').isVisible(),true);
+  if(process.env.BILVION_SCREENSHOT_DIR){const {mkdir}=await import('node:fs/promises');await mkdir(process.env.BILVION_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'library-night-focus.png')});}
+  await page.locator('#focusClose').click();
   assert.equal(apiRequests,0,'Cloud calls must not transmit in the local-only Android build');
   assert.deepEqual(errors,[],'Browser JavaScript errors');
   if(process.env.BILVION_SCREENSHOT_DIR){
@@ -644,7 +669,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, compact menu, contextual search and retired menu filtering, no cloud calls.');
+  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, compact menu, contextual search and retired menu filtering, exam roadmap, library atmosphere, audio toggle, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

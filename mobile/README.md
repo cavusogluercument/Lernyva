@@ -2,16 +2,22 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 5.0.0 önizlemesi
+## Android 6.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 84 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 86 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 6.0.0 — Library / sınav rotası
+- Klasik kütüphane, gün ışığı ve gece sahneleri; isteğe bağlı sentezlenmiş ortam sesleri, aynı sahneli derin odak.
+- Sınav tarihi, süre bütçesi ve konu listesiyle açıklanabilir çalışma rotası. Zor/orta/iyi değerlendirmesi sonraki tekrar tarihini belirler. Gerçek odak görevine bağlanır.
+- CPU/WASM ile 0.5B ve resmi 1.5B Q4_K_M seçenekleri, ayrı model önbelleği ve dosya doğrulaması. Model boyutları 409 MiB / 1.04 GiB. 1.5B gerçek üretim ve önbellek testi geçti, Türkçe bilgi doğruluğu geçmedi; deneysel sohbet, kaynak tabanlı çalışma öne çıkarılır.
+- [Gerçek denetim ve yayın kapıları](UI_AUDIT_6.0.md).
 
 ### 5.0.0 — Iris / CPU AI
 

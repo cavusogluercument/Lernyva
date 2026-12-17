@@ -1,15 +1,15 @@
 // Real Wllama CPU/OPFS test; model bytes supplied separately (not shipped in APK).
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
-import {stat,mkdir} from 'node:fs/promises';
+import {stat,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
-import {CPU_MODEL} from '../native/android-cpu-core.mjs';
+import {CPU_MODELS} from '../native/android-cpu-core.mjs';
 const model=process.env.BILVION_CPU_TEST_MODEL;
 if(!model)throw Error('BILVION_CPU_TEST_MODEL must point to exact official Qwen GGUF file');
-assert.equal((await stat(model)).size,CPU_MODEL.size);
+const bytes=(await stat(model)).size;const CPU_MODEL=CPU_MODELS.find(m=>m.size===bytes);assert.ok(CPU_MODEL);
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg'};
 const server=createServer(async(req,res)=>{
@@ -18,10 +18,11 @@ const server=createServer(async(req,res)=>{
  res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});createReadStream(p).pipe(res);
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-let browser;
+let browser,context,profile;
 try{
- browser=await chromium.launch({executablePath:process.env.BILVION_CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- const context=await browser.newContext({viewport:{width:412,height:915},isMobile:true,hasTouch:true});
+ const opts={executablePath:process.env.BILVION_CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],viewport:{width:412,height:915},isMobile:true,hasTouch:true};
+ profile=await mkdtemp(resolve(process.env.BILVION_CPU_PROFILE_ROOT||'../.local-build','cpu-profile-'));
+ context=await chromium.launchPersistentContext(profile,opts);
  await context.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true}));
  const page=await context.newPage(),errors=[],requests=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message)});
@@ -32,6 +33,7 @@ try{
  await page.locator('[data-ai-mode="tutor"]').click();
  await page.locator('#androidAiModelOpen').click();
  assert.equal(await page.evaluate(()=>!navigator.gpu&&deviceSupported26()),true,'CPU support must not depend on GPU');
+ await page.locator('#deviceModel26').selectOption(CPU_MODEL.id.includes('1.5B')?'balanced':'small');
  await page.locator('#androidCpuModelFile').setInputFiles(resolve(model));
  await page.locator('#deviceDownloadConsent26').check();
  await page.locator('#deviceLoad26').click();
@@ -59,7 +61,7 @@ try{
  assert.ok(requests.every(u=>u.startsWith('http://127.0.0.1:')||u.startsWith('blob:')||u.startsWith('data:')),requests.filter(u=>!u.startsWith('http://127.0.0.1:')).join(','));
  // Reload model directly from verified OPFS cache without a network dependency.
  await page.evaluate(()=>terminateDevice26('test release'));
- const offline=await page.evaluate(()=>rpcDevice26('load',{offlineOnly:true},240000));
+ const offline=await page.evaluate(id=>rpcDevice26('load',{offlineOnly:true,model:id},240000),CPU_MODEL.id);
  assert.equal(offline.model,CPU_MODEL.id);
  const second=await page.evaluate(payload=>rpcDevice26('chat',payload,180000),payload);
  console.log('OFFLINE CACHE GENERATED',JSON.stringify(second));
@@ -67,4 +69,4 @@ try{
  await page.evaluate(()=>terminateDevice26('test release'));
  assert.deepEqual(errors,[]);
  console.log('PASS real CPU Qwen GGUF, no GPU, imported SHA256, persistent OPFS reload, local generation.');
-}finally{await browser?.close();await new Promise(r=>server.close(r));}
+}finally{await context?.close();await browser?.close();if(profile)await rm(profile,{recursive:true,force:true});await new Promise(r=>server.close(r));}

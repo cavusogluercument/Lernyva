@@ -13,3 +13,9 @@ test('Qwen template requires roles in order and escapes injected delimiters',()=
  assert.throws(()=>qwenPrompt([{role:'user',content:'bad'}]));
  assert.throws(()=>qwenPrompt([{role:'system',content:'x'},{role:'user',content:'x'.repeat(9501)}]));
 });
+
+import {CPU_BALANCED,cpuModel,CPU_MODELS} from '../native/android-cpu-core.mjs';
+test('balanced model is official, pinned, exact, and unknown models fail closed',()=>{
+ assert.equal(CPU_BALANCED.size,1117320736);assert.match(CPU_BALANCED.sha256,/^[0-9a-f]{64}$/);
+ assert.equal(CPU_MODELS.length,2);assert.equal(cpuModel(CPU_BALANCED.id),CPU_BALANCED);assert.throws(()=>cpuModel('unknown'));
+});

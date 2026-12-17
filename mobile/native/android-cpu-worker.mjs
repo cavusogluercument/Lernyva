@@ -1,10 +1,10 @@
 // Android-only CPU runtime: no WebGPU, remote inference, API key, or remote JS.
 // Wllama 2.3.7 uses document.baseURI for resolving a packaged WASM path.
-import {CPU_MODEL,qwenPrompt} from './android-cpu-core.mjs';
+import {CPU_MODEL,cpuModel,qwenPrompt} from './android-cpu-core.mjs';
 import {sha256} from './cpu-vendor/hash/sha2.js';
 import {Wllama} from './cpu-vendor/wllama.js';
 if(typeof self.document==='undefined')self.document={baseURI:self.location.href};
-const model=CPU_MODEL;let runtime=null,busy=false;
+let model=CPU_MODEL,runtime=null,busy=false;
 const url=new URL('./cpu-vendor/wllama.wasm',self.location.href).href;
 const info=(rid,stage,progress)=>postMessage({rid,event:'progress',stage,progress:Math.max(0,Math.min(1,progress||0))});
 const success=(rid,value)=>postMessage({rid,ok:true,value});
@@ -38,9 +38,9 @@ async function writerFor(handle){
  throw Error('Bu WebView model dosyasını yazamıyor. Android System WebView güncellemesi gerekli.');
 }
 async function cacheModel(dir,rid,file){
- if(file&&file.size!==model.size)throw Error('Yanlış model dosyası. Qwen 0,5B Q4_0 GGUF (428.730.208 bayt) seç.');
+ if(file&&file.size!==model.size)throw Error('Yanlış model dosyası. Seçilen model: '+model.filename+' ('+model.size+' bayt).');
  const space=await navigator.storage.estimate?.();
- if(space?.quota&&space.quota-space.usage<model.size+32*1024*1024)throw Error('Model için depolama alanı yetersiz. En az 500 MB boş uygulama alanı aç.');
+ if(space?.quota&&space.quota-space.usage<model.size+32*1024*1024)throw Error('Model için depolama alanı yetersiz. Seçilen model için yeterli boş uygulama alanı aç.');
  await remove(dir);
  let response;
  if(!file){
@@ -53,22 +53,23 @@ async function cacheModel(dir,rid,file){
  catch(e){try{await writer.abort()}catch{}await remove(dir).catch(()=>{});throw e}
 }
 async function unload(){if(runtime){const old=runtime;runtime=null;await old.exit().catch(()=>{});}}
-async function load(rid,file,offlineOnly){
- await unload();const dir=await root();let cached=file?null:await existing(dir);
+async function load(rid,file,offlineOnly,requested){
+ await unload();model=cpuModel(requested||model.id);const dir=await root();let cached=file?null:await existing(dir),temporary=false;
  if(cached){
   try{if(cached.size!==model.size)throw Error('incomplete');await verify(cached.stream(),rid);}
   catch{await remove(dir);cached=null;}
  }
  if(!cached){
   if(offlineOnly)throw Error('Doğrulanmış model henüz cihazda yok. Bir kez indir veya GGUF dosyasını seç.');
-  cached=await cacheModel(dir,rid,file);
+  try{cached=await cacheModel(dir,rid,file)}
+  catch(e){if(!file||!(/space|quota|depolama alanı/i.test(String(e?.message))))throw e;await verify(file.stream(),rid);cached=file;temporary=true;}
  }
  info(rid,'load',.78);
  // Single thread works with Android WebView's non-isolated origin. No GPU probe.
  runtime=new Wllama({'single-thread/wllama.wasm':url},{allowOffline:true,logger:{debug(){},log(){},warn(){},error(){}}});
  try{await runtime.loadModel([cached],{n_threads:1,n_ctx:3072,n_batch:128,offload_kqv:false,seed:123});}
  catch(e){await unload();throw Error('CPU model belleğe yüklenemedi. Diğer uygulamaları kapatıp tekrar dene. '+String(e.message||e).slice(0,120))}
- info(rid,'ready',1);return {model:model.id,bytes:cached.size,backend:'cpu-wasm'};
+ info(rid,'ready',1);return {model:model.id,bytes:cached.size,backend:'cpu-wasm',temporary};
 }
 async function chat(rid,data){
  if(!runtime?.isModelLoaded())throw Error('Önce yerel modeli hazırla.');
@@ -93,7 +94,7 @@ async function chat(rid,data){
   }else messages[0].content+=' Answer normally in plain text. Do not output JSON. Keep it concise.';
  }
  else messages[0].content+=' Return ONLY a valid JSON object matching this schema; no markdown, no extra text. '+JSON.stringify(schema);
- const prompt=qwenPrompt(messages),n=selfTest?16:Math.min(tutor?220:512,Math.max(32,Math.floor(Number(data.maxTokens)||200)));
+ const prompt=qwenPrompt(messages),n=selfTest?16:Math.min(tutor?(model.id.includes('1.5B')?300:180):512,Math.max(32,Math.floor(Number(data.maxTokens)||200)));
  const start=performance.now();let tokens,first=null,count=0,last=0;
  tokens=await runtime.tokenize(prompt,true);
  if(tokens.length+n>3000)throw Error('Kaynak CPU modelinin bağlam sınırını aşıyor. Daha kısa bir bölüm seç.');
@@ -110,10 +111,10 @@ async function chat(rid,data){
 self.onmessage=async ({data})=>{
  const rid=data?.rid;if(typeof rid!=='string')return;if(busy){fail(rid,'Yerel model başka bir işlem yapıyor.');return}busy=true;
  try{
-  if(data.op==='load')success(rid,await load(rid,data.file,data.offlineOnly===true));
+  if(data.op==='load')success(rid,await load(rid,data.file,data.offlineOnly===true,data.model));
   else if(data.op==='chat')success(rid,await chat(rid,data));
-  else if(data.op==='cache'){const file=await existing(await root());success(rid,{cached:file?.size===model.size,bytes:file?.size||0});}
-  else if(data.op==='delete'){await unload();await remove(await root());success(rid,{removed:true});}
+  else if(data.op==='cache'){if(!runtime)model=cpuModel(data.model||model.id);else if(data.model&&data.model!==model.id)throw Error('Önce etkin modeli bellekten çıkar.');const file=await existing(await root());success(rid,{cached:file?.size===model.size,bytes:file?.size||0});}
+  else if(data.op==='delete'){await unload();model=cpuModel(data.model||model.id);await remove(await root());success(rid,{removed:true});}
   else if(data.op==='unload'){await unload();success(rid,{released:true});}
   else throw Error('Bilinmeyen CPU model işlemi.');
  }catch(e){fail(rid,e)}finally{busy=false}

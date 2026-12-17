@@ -911,3 +911,74 @@
  .bilvion-android #home .timer-card .clockwrap{width:min(195px,100%)}
  .bilvion-android #home .timer-card .clock{font-size:44px}
 }
+
+/* BILVION 6.0 · Library study experience. Existing project-owned photographs. */
+.bilvion-android #home .timer-card[data-study-scene=classic]{--study-wall:url('/library-atmosphere.jpg')}
+.bilvion-android #home .timer-card[data-study-scene=daylight]{--study-wall:url('/library-modern11.jpg')}
+.bilvion-android #home .timer-card[data-study-scene=night]{--study-wall:url('/library-night11.jpg')}
+.bilvion-android #home .timer-card[data-study-scene]:not([data-study-scene=plain]),
+.bilvion-android body.light #home .timer-card[data-study-scene]:not([data-study-scene=plain]){
+ background-image:linear-gradient(105deg,rgba(15,24,40,.94),rgba(18,24,37,.72)),var(--study-wall);
+ background-position:center;background-size:cover;border-color:#59616c;
+}
+.bilvion-android .study-scene-row{display:flex;align-items:center;gap:8px;grid-column:1/-1;min-width:0;padding-top:4px}
+.bilvion-android .study-scene-select,.bilvion-android .study-scene-audio{
+ min-height:44px;border-radius:12px;border:1px solid #ffffff45;color:#fff;background:#182132dc;padding:8px 10px;font-size:12px;font-weight:650;
+}
+.bilvion-android .study-scene-select{flex:1;min-width:0;max-width:100%;width:60%;text-overflow:ellipsis}
+.bilvion-android .study-scene-audio{cursor:pointer;white-space:nowrap}
+.bilvion-android .study-scene-audio[aria-pressed=true]{color:#222946;background:#ffc681;border-color:#ffc681}
+.bilvion-android .study-scene-audio:disabled{opacity:.5}
+.bilvion-android #focusOverlay[data-study-scene=classic]{--study-wall:url('/library-atmosphere.jpg')}
+.bilvion-android #focusOverlay[data-study-scene=daylight]{--study-wall:url('/library-modern11.jpg')}
+.bilvion-android #focusOverlay[data-study-scene=night]{--study-wall:url('/library-night11.jpg')}
+.bilvion-android #focusOverlay[data-study-scene]:not([data-study-scene=plain]){
+ background:linear-gradient(180deg,rgba(10,14,22,.78),rgba(10,14,22,.58) 48%,rgba(10,14,22,.9)),var(--study-wall) center/cover no-repeat;color:#fff;
+}
+.bilvion-android #focusOverlay .focus-content{padding:22px;max-width:600px;width:100%;color:#fff}
+.bilvion-android #focusOverlay #focusClock{font-size:clamp(62px,20vw,120px);font-weight:750;letter-spacing:-.065em;color:#fff;text-shadow:0 4px 25px #000}
+.bilvion-android #focusOverlay #focusPhase,.bilvion-android #focusOverlay .muted{color:#f3eee5}
+.bilvion-android #focusOverlay #androidStudyOverlayAtmosphere{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90%,480px);flex-wrap:wrap;z-index:3}
+.bilvion-android #focusOverlay .study-scene-volume{flex:1 0 100%;accent-color:#ffc681}
+.bilvion-android #focusOverlay .focus-content{margin-bottom:66px}
+.bilvion-android #focusOverlay #focusPlay{background:#ffc681;color:#262b40;border-color:#ffc681}
+.bilvion-android .study-roadmap-card,.bilvion-android .study-roadmap-editor{padding:16px;min-width:0}
+.bilvion-android .study-roadmap-card{margin:0 0 10px}
+.bilvion-android .study-roadmap-head,.bilvion-android .study-roadmap-progress{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bilvion-android .study-roadmap-head h2{margin:0;font-size:17px;font-weight:760}
+.bilvion-android .study-roadmap-note,.bilvion-android .study-editor-status{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin:8px 0 0}
+.bilvion-android .study-roadmap-progress{margin-top:12px}
+.bilvion-android .study-roadmap-progress>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bilvion-android .study-goal-title{font-size:18px;overflow-wrap:anywhere}
+.bilvion-android .study-roadmap-count{text-align:right;flex-shrink:0}
+.bilvion-android .study-roadmap-count strong{font-size:21px}
+.bilvion-android .study-roadmap-progress small{font-size:12px;color:var(--muted)}
+.bilvion-android .study-roadmap-bar{display:block;height:7px;width:100%;accent-color:var(--accent);margin:12px 0}
+.bilvion-android .study-topic-next{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--panel2);border-radius:12px;padding:10px}
+.bilvion-android .study-topic-copy{font-size:13px;font-weight:650;overflow-wrap:anywhere;min-width:0}
+.bilvion-android .study-topic-start{flex-shrink:0;min-height:44px}
+.bilvion-android .study-roadmap-editor{margin:0 0 12px}
+.bilvion-android .study-roadmap-editor>summary{cursor:pointer;font-weight:760;font-size:16px;min-height:44px;display:flex;align-items:center;gap:10px}
+.bilvion-android .study-roadmap-editor>summary::after{content:'+';margin-left:auto}
+.bilvion-android .study-roadmap-editor[open]>summary::after{content:'−'}
+.bilvion-android .study-editor-fields,.bilvion-android .study-topic-list{display:grid;gap:12px;margin-top:10px}
+.bilvion-android .study-field{display:grid;gap:5px;font-size:13px;font-weight:650;min-width:0}
+.bilvion-android .study-field .field{min-width:0;width:100%;min-height:44px}
+.bilvion-android .study-topic-item{padding:12px;background:var(--panel2);border-radius:12px;min-width:0;display:grid;gap:8px}
+.bilvion-android .study-topic-info{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.bilvion-android .study-topic-info small{color:var(--muted)}
+.bilvion-android .study-topic-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bilvion-android .study-topic-ratings .btn{min-height:44px;font-size:12px;padding:5px;min-width:0}
+.bilvion-android .study-topic-ratings .btn[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+@media(max-height:600px){.bilvion-android #focusOverlay #androidStudyOverlayAtmosphere{position:relative;bottom:auto;left:auto;transform:none;margin:0 auto 12px}.bilvion-android #focusOverlay .focus-content{margin-bottom:0}}
+@media(max-width:899px){.bilvion-android #home .dashboard .study-roadmap-card{order:2}}
+@media(min-width:900px){.bilvion-android #home .dashboard .study-roadmap-card{grid-column:1/-1;order:2}}
+@media(max-width:600px){
+ .bilvion-android #home .timer-card,.bilvion-android body.light #home .timer-card{row-gap:5px;padding-top:12px!important;padding-bottom:12px!important}
+ .bilvion-android #home .timer-card .clockwrap{width:min(144px,100%)}
+ .bilvion-android #home .welcome15{margin-bottom:5px}
+}
+.bilvion-android .study-source-action{width:100%;min-height:44px}
+.bilvion-android .study-today-list{display:grid;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--android-line)}
+.bilvion-android .study-today-list h3{margin:0}
+.bilvion-android #focusOverlay .eyebrow{color:#f7dba9}

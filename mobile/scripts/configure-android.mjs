@@ -87,7 +87,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 16').replace(/\bversionName "[^"]+"/, 'versionName "5.0.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 17').replace(/\bversionName "[^"]+"/, 'versionName "6.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';

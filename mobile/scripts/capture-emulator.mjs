@@ -55,11 +55,11 @@ try{
   if(p){clearTimeout(p.timeout);pending.delete(msg.id);if(msg.error)p.reject(Error(msg.error.message));else p.resolve(msg.result);}
  });
  for(let n=0;n<20;n++){if(await evaluate("Boolean(document.querySelector('.android-actions') && typeof navigate==='function')"))break;await delay(500);}
- initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),flatMenu:!!document.getElementById('androidMenuFlat'),settingsDetails:[...document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced')].map(n=>({id:n.id,open:n.open})),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
+ initial=await evaluate("({view:document.querySelector('.view.active')?.id,light:document.body.classList.contains('light'),drawer:document.getElementById('sidebar').classList.contains('open'),flatMenu:!!document.getElementById('androidMenuFlat'),settingsDetails:[...document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced,#androidStudyGoalEditor')].map(n=>({id:n.id,open:n.open})),newMenu:document.querySelectorAll('.android-menu-group-card').length===5,views:[...document.querySelectorAll('.view')].map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()})),selected:e.querySelector('[data-workspace-switch]')?.dataset.activeTab}))})");
  if(!initial.views?.length||!initial.view)throw Error('BILVION workspace not ready');
  const menuStates=initial.flatMenu?['default']:initial.newMenu?['default','learning','advanced','search']:[];
- const detailMeta={androidProfileDetails:['profile','profile-language'],androidPrivacyDetails:['profile','profile-privacy'],androidAiDevice:['coach','ai-model'],androidAiEngineDetails:['coach','ai-engine'],androidAiLibrary:['coach','ai-library'],androidVivaAdvanced:['vivaVoice','viva-options'],aiQuestion:['coach','ai-question'],aiPlan:['coach','ai-plan'],aiQuiz:['coach','ai-quiz'],aiTutor:['coach','ai-tutor']};
- const detailStates=initial.flatMenu?[...initial.settingsDetails.map(x=>x.id),'aiQuestion','aiPlan','aiQuiz','aiTutor']:[];
+ const detailMeta={androidStudyGoalEditor:['planner','study-goal'],studyFocus:['home','study-focus'],androidProfileDetails:['profile','profile-language'],androidPrivacyDetails:['profile','profile-privacy'],androidAiDevice:['coach','ai-model'],androidAiEngineDetails:['coach','ai-engine'],androidAiLibrary:['coach','ai-library'],androidVivaAdvanced:['vivaVoice','viva-options'],aiQuestion:['coach','ai-question'],aiPlan:['coach','ai-plan'],aiQuiz:['coach','ai-quiz'],aiTutor:['coach','ai-tutor']};
+ const detailStates=initial.flatMenu?[...initial.settingsDetails.map(x=>x.id),'aiQuestion','aiPlan','aiQuiz','aiTutor','studyFocus']:[];
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
  const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;
  properties.cpu=await evaluate("({webgpu:!!navigator.gpu,wasm:typeof WebAssembly==='object',opfs:!!navigator.storage?.getDirectory,cpuSupported:typeof deviceSupported26==='function'&&deviceSupported26()})");
@@ -72,7 +72,7 @@ try{
    for(const tab of targets){
     const name=v.id+(tab&&tab.index!=='0'?'-tab-'+tab.index:'');
     try{
-     await evaluate(`navigate(${JSON.stringify(v.id)});if(${v.id==='profile'})for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;true`);
+     await evaluate(`navigate(${JSON.stringify(v.id)});if(${v.id==='profile'})for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced,#androidStudyGoalEditor'))d.open=false;true`);
      if(tab)await evaluate(`document.querySelector(${JSON.stringify('#'+v.id+' [data-workspace-tab="'+tab.index+'"]')}).click();true`);
      await evaluate('window.scrollTo(0,0);true');await delay(450);
      const active=await evaluate("document.querySelector('.view.active')?.id");
@@ -107,7 +107,7 @@ try{
   for(const state of detailStates){
    const [view,name]=detailMeta[state],file=name+'.png';
    try{
-    await evaluate(`navigate(${JSON.stringify(view)});(state=>{const e=document.getElementById('androidAiEngine'),m=document.getElementById('androidAiMode');for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;if(state==='androidVivaAdvanced')document.querySelector('#vivaVoice [data-workspace-tab="0"]').click();if(['aiQuestion','aiPlan','aiQuiz','aiTutor'].includes(state)){m.value=({aiQuestion:'question',aiPlan:'plan',aiQuiz:'quiz',aiTutor:'tutor'})[state];m.dispatchEvent(new Event('change'));window.scrollTo(0,0);}else{if(state==='androidAiDevice'){e.value='device';e.dispatchEvent(new Event('change'));}const node=document.getElementById(state);node.open=true;node.scrollIntoView({block:'start',behavior:'instant'});}})(${JSON.stringify(state)});true`);
+    await evaluate(`navigate(${JSON.stringify(view)});(state=>{const e=document.getElementById('androidAiEngine'),m=document.getElementById('androidAiMode');for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced,#androidStudyGoalEditor'))d.open=false;if(state==='studyFocus'){document.getElementById('orbitDeep17').click();return;}if(state==='androidVivaAdvanced')document.querySelector('#vivaVoice [data-workspace-tab="0"]').click();if(['aiQuestion','aiPlan','aiQuiz','aiTutor'].includes(state)){m.value=({aiQuestion:'question',aiPlan:'plan',aiQuiz:'quiz',aiTutor:'tutor'})[state];m.dispatchEvent(new Event('change'));window.scrollTo(0,0);}else{if(state==='androidAiDevice'){e.value='device';e.dispatchEvent(new Event('change'));}const node=document.getElementById(state);node.open=true;node.scrollIntoView({block:'start',behavior:'instant'});}})(${JSON.stringify(state)});true`);
     await delay(450);
     const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
     const png=run(['-s',selected,'exec-out','screencap','-p'],true);
@@ -115,11 +115,11 @@ try{
     await writeFile(resolve(out,theme,file),png);
     captures.push({id:view,title:'Settings detail',tab:state,theme,file:theme+'/'+file,...metrics});
     console.log(theme+' '+file+' OK');
-   }catch(e){errors.push({view,tab:state,theme,error:e.message});}
+   }catch(e){errors.push({view,tab:state,theme,error:e.message});}finally{if(state==='studyFocus')await evaluate("if(document.getElementById('focusOverlay').classList.contains('open'))closeFocus();true");}
   }
   await checkpoint();
   try{
-   await evaluate("(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced'))d.open=false;const m=document.getElementById('androidAiMode');if(m){m.value='source';m.dispatchEvent(new Event('change'));}const e=document.getElementById('androidAiEngine');if(e){e.value='local';e.dispatchEvent(new Event('change'));}return true})()");
+   await evaluate("(()=>{for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced,#androidStudyGoalEditor'))d.open=false;const m=document.getElementById('androidAiMode');if(m){m.value='source';m.dispatchEvent(new Event('change'));}const e=document.getElementById('androidAiEngine');if(e){e.value='local';e.dispatchEvent(new Event('change'));}return true})()");
   }catch(e){errors.push({view:'cleanup',theme,error:e.message});await checkpoint();console.error(theme+' cleanup ERROR '+e.message);}
 
  }

@@ -57,6 +57,7 @@ modelInfo.append(modelLabel,modelHint);
 const modelOpen=button('Modeli hazırla','Set up model',()=>{if(busy)return;if(mode.value==='quiz'){mode.value='source';mode.onchange()}engine.value='device';refresh();deviceDetails.open=true;deviceDetails.scrollIntoView({block:'start',behavior:'smooth'});},'btn android-ai-model-btn');
 modelOpen.id='androidAiModelOpen';modelRow.append(modelInfo,modelOpen);
 const help=el('p','muted android-ai-help');
+const sourceFirst=button('Ders kaynağına sor','Ask your study source',()=>{mode.value='question';mode.onchange();pickLibrary.open=true;},'btn study-source-action');sourceFirst.hidden=true;
 const sourceTools=el('div','android-ai-input-tools');sourceTools.append(pickLibrary,pickPdf);
 const goalImport=button('Tamamlanmamış görevlerimi kullan','Use unfinished tasks',()=>{
  const tasks=[...data.tasks].filter(x=>!x.done&&typeof x.title==='string'&&x.title.trim()).sort((a,b)=>Number(/yüksek|high/i.test(b.priority))-Number(/yüksek|high/i.test(a.priority))).slice(0,8);
@@ -64,7 +65,7 @@ const goalImport=button('Tamamlanmamış görevlerimi kullan','Use unfinished ta
  source.value=tasks.map(x=>(/yüksek|high/i.test(x.priority)?tr('Öncelik: ','Priority: '):'')+x.title.replace(/[,;\n]+/g,' ')).join('\n');source.dispatchEvent(new Event('input'));status.textContent=tr('Görevler yerel olarak eklendi.','Tasks added on device.');
 });goalImport.id='androidAiGoalImport';
 const inputActions=el('div','android-ai-actions');inputActions.append(generate,cancel);
-panel.append(mode,tabs,modelRow,help,textWrap,sourceTools,goalImport,questionWrap,timeWrap,provider,inputActions,status,result,engineDetails);
+panel.append(mode,tabs,modelRow,help,sourceFirst,textWrap,sourceTools,goalImport,questionWrap,timeWrap,provider,inputActions,status,result,engineDetails);
 root.append(panel);
 // The existing verified Qwen/WebGPU loader is reused; model bytes are only fetched after consent.
 const devicePanel=$('devicePanel26'),oldDetails=devicePanel.closest('details'),deviceDetails=el('details','card android-ai-device');deviceDetails.id='androidAiDevice';
@@ -80,7 +81,7 @@ function countSource(){sourceCount.textContent=source.value.length.toLocaleStrin
 function updateModel(){
  const ready=deviceIsReady26(),supported=deviceSupported26(),loading=!!deviceOp26;
  modelLabel.textContent=ready?tr('● Qwen modeli hazır','● Qwen model ready'):loading?tr('◉ Model işlemi sürüyor','◉ Model operation in progress'):tr('Cihaz içi üretken AI','On-device generative AI');
- modelHint.textContent=ready?tr('Qwen 0,5B · GPU gerekmez','Qwen 0.5B · no GPU required'):supported?tr('409 MiB · Bir kez indir, çevrimdışı kullan.','409 MiB · download once, use offline.'):tr('WebView güncellemesi gerekli.','WebView update required.');
+ modelHint.textContent=ready?(deviceLoaded26.includes('1.5B')?'Qwen 1.5B':'Qwen 0.5B')+' · CPU':supported?tr('Hafif veya dengeli model · çevrimdışı','Light or balanced model · offline'):tr('WebView güncellemesi gerekli.','WebView update required.');
  modelOpen.textContent=ready?tr('Model ayarları','Model settings'):tr('Modeli hazırla','Set up model');
  modelOpen.disabled=busy;modelRow.classList.toggle('is-ready',ready);
 }
@@ -95,8 +96,8 @@ function refresh(){
  source.placeholder=plan?tr('Örn. Pediatri, zor: yenidoğan, aktif tekrar…','E.g. Pediatrics, hard: newborn care, recall…'):tr('Ders metnini yapıştır veya kütüphaneden seç…','Paste study text or choose from your library…');
  engine.querySelector('[value="device"]').disabled=quiz;engine.querySelector('[value="local"]').disabled=tutor;engine.querySelector('[value="cloud"]').disabled=ask||quiz||tutor||!gateway;
  engineDetails.hidden=quiz||tutor;consentLabel.hidden=!cloud;deviceDetails.hidden=engine.value!=='device';
- modelRow.hidden=quiz||plan; // CPU model is discoverable but never required for source analysis.
- const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Qwen CPU modeli ile cihazında sohbet et. Yanıtları doğrula.','Chat with Qwen on your device. Verify model answers.']};
+ sourceFirst.hidden=!tutor;modelRow.hidden=quiz||plan; // CPU model is discoverable but never required for source analysis.
+ const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Kişisel çalışma sohbeti (deneysel). Bilgiyi ders kaynağınla doğrula.','Personal study chat (experimental). Verify answers against your sources.']};
  help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('Çevrimdışı · Cihaz içi analiz','Offline · On-device analysis'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('CPU · Metin cihazda kalır; GPU gerekmez.','CPU · text stays on device; no GPU needed.');
  const names={source:['Özet ve kart oluştur','Create summary & cards'],question:['Yanıtı bul','Find answer'],quiz:['Provayı başlat','Start self-test'],plan:['Plan oluştur','Create plan'],tutor:['Gönder','Send']};
  generate.textContent=busy?tr('İşleniyor…','Working…'):tr(...names[selected]);

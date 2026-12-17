@@ -29,7 +29,7 @@ test('Android bundle preserves PWA sources, adapts local assets and verifies SHA
   assert.ok(index.indexOf('/android-shell.js') < index.indexOf('/app.js'));
   assert.ok(index.indexOf('/android-ui.js') > index.indexOf('/v31.js'));
   assert.ok(index.indexOf('/android-experience.js') > index.indexOf('/android-tools.js'));
-  assert.equal(result.core,84);
+  assert.equal(result.core,86);
   assert.equal(digest(await readFile(resolve(dest,'icon-192.png'))),digest(brandIcon192));
   assert.equal(digest(await readFile(resolve(dest,'icon-512.png'))),digest(brandIcon512));
   assert.doesNotMatch(await read(dest,'v2.js'), /serviceWorker\.register/);
@@ -79,8 +79,8 @@ test('generated Android configuration is deterministic and idempotent', async t 
   assert.match(await read(res,'xml/bilvion_focus_widget_info.xml'),/android:updatePeriodMillis="1800000"/);
   assert.match(await read(res,'layout/bilvion_focus_widget.xml'),/widget_progress/);
   assert.match(gradle,/targetSdkVersion rootProject.ext.targetSdkVersion/);
-  assert.match(gradle,/versionCode 16/);
-  assert.match(gradle,/versionName "5.0.0"/);
+  assert.match(gradle,/versionCode 17/);
+  assert.match(gradle,/versionName "6.0.0"/);
   assert.match(gradle,/applicationIdSuffix "\.preview"/);
   assert.match(await read(app,"src/debug/res/values/preview_strings.xml"),/BILVION Focus Preview/);
   assert.match(await read(res,'values/styles.xml'),/windowSplashScreenAnimatedIcon/);
