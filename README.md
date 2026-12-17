@@ -199,6 +199,9 @@ No user data, credentials, model weights or production database exports are incl
 | [mobile/README.md](mobile/README.md) | Android setup and feature guide |
 | [mobile/UI_AUDIT_15.0.1.md](mobile/UI_AUDIT_15.0.1.md) | Actual emulator QA and limitations |
 | [mobile/MOBILE_AI_DEPLOY.md](mobile/MOBILE_AI_DEPLOY.md) | Optional cloud AI deployment |
+| [CHANGELOG.md](CHANGELOG.md) | Notable changes per edition |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, checks and pull request rules |
+| [SECURITY.md](SECURITY.md) | Security model and reporting |
 | [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) | Release gates and their status |
 | [docs/PRODUCT_GAP_ANALYSIS_33.md](docs/PRODUCT_GAP_ANALYSIS_33.md) | Product gaps and the 33+ roadmap |
 | [docs/HYBRID_AI.md](docs/HYBRID_AI.md) | Device, cloud and rules provider contract |
