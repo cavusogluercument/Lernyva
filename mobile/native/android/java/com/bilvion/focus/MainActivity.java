@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(FocusToolsPlugin.class);
+        registerPlugin(AssistantVoicePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         applySystemBarTheme(false);

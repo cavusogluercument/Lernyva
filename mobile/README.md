@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 15.0.1 önizlemesi
+## Android 16.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
@@ -12,6 +12,13 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 16.0.0 — Bilvion Technology Asistan
+- Genel sohbet, adım adım açıklama, rehberli öğrenme, sözlü prova, yazı/kod/çeviri tarzları; kaynak temelli araçlar ayrı kalır.
+- Android konuşma tanıma hizmetiyle açıkça başlatılan dikte; otomatik gönderim yok. Android TTS, yanıtı oku/durdur; cihazın ses hizmeti ağ kullanabilir. Fiziksel test gereklidir.
+- Yerel CPU modeli veya açık onaylı merkezi bulut sohbeti, sınırlandırılmış konuşma bağlamı; fotoğraf çözümü için ayrıca AI_VISION_ENABLED gerekir. Yerel kullanım küçük GGUF modelini kurmayı gerektirir; Türkçe doğruluk sınırlıdır.
+- Yanıtı yerel not veya karta dönüştür, kopyala, yanlış yanıtı bildir; kullanıcı verileri kendiliğinden buluta aktarılmaz.
+- [Rakip özellik haritası](COMPETITIVE_ROADMAP_16.md), [QA](UI_AUDIT_16.0.md).
 
 ### 15.0.1 — Android bakım
 - Koyu tema sınav salonu düğmesi kontrastı, ilk ekran salon bağlantısı, ADB ekran görüntüsü tekrar denemeleri. [Gerçek Android denetimi](UI_AUDIT_15.0.1.md).

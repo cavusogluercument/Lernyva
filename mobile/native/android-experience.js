@@ -112,11 +112,11 @@
  sidebar.insertBefore(menu,footer);
  const brand=sidebar.querySelector('.brand'),close=el('button','android-menu-close');close.type='button';close.textContent='';const closeIcon=el('span');closeIcon.dataset.uiIcon='close';close.append(closeIcon);
  close.setAttribute('aria-label',t('Menüyü kapat','Close menu'));close.onclick=()=>$id('navShade17').click();brand.append(close);
- copy(brand.querySelector('small'),'Menü','Menu');
+ copy(brand.querySelector('small'),'Bilvion Technology','Bilvion Technology');
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 15.0.1','BILVION Focus · 15.0.1');
+ copy(footer.querySelector(':scope > small'),'Bilvion Technology · 16.0.0','Bilvion Technology · 16.0.0');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -170,7 +170,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 15.0.1 · Yerel çalışma alanı','Version 15.0.1 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 16.0.0 · Yerel çalışma alanı','Version 16.0.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -211,7 +211,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 15.0.1 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 15.0.1 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 16.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 16.0.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');

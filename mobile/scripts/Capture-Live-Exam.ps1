@@ -8,11 +8,11 @@ $serials=@(& $adb devices | ForEach-Object {if($_ -match '^(emulator-\d+)\s+devi
 if($serials.Count -ne 1){throw "Open exactly one ready Android Studio emulator."}
 $serial=$serials[0]
 $version=(& $adb -s $serial shell dumpsys package com.bilvion.focus.preview) -join "`n"
-if($version -notmatch '(?m)^\s*versionName=15\.0\.1\s*$'){throw "Install BILVION Focus 15.0.1 first."}
+if($version -notmatch '(?m)^\s*versionName=16\.0\.0\s*$'){throw "Install BILVION Focus 16.0.0 first."}
 $node=Get-Command node.exe -ErrorAction SilentlyContinue
 if(-not $node){throw "Node.js not found."}
 $desktop=[Environment]::GetFolderPath('Desktop')
-$folder=Join-Path $desktop ("BILVION_15.0.1_Canli_Salon_"+(Get-Date -Format 'yyyyMMdd_HHmmss'))
+$folder=Join-Path $desktop ("BILVION_16.0.0_Canli_Salon_"+(Get-Date -Format 'yyyyMMdd_HHmmss'))
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 $code=@'
 const {spawnSync}=require('node:child_process'),fs=require('node:fs');

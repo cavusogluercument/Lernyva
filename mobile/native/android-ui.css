@@ -1090,3 +1090,44 @@
 .bilvion-android #androidTodayPlan .android-exam-home-link{border:1px solid var(--android-line);padding:5px 7px;border-radius:8px;min-height:32px;color:var(--android-primary);font-weight:750}
 .bilvion-android #androidTodayPlan .android-exam-home-links{flex-shrink:0;gap:6px}
 @media(max-width:360px){.bilvion-android #androidTodayPlan .android-dash-head h2{font-size:14px}.bilvion-android #androidTodayPlan .android-exam-home-links{gap:3px}.bilvion-android #androidTodayPlan .android-exam-home-link{padding:5px}}
+
+/* Bilvion Technology assistant: warm, calm surfaces, voice controls and readable chat. */
+.bilvion-android .android-brand>span{display:flex;flex-direction:column;gap:1px;line-height:1.1}
+.bilvion-android .android-brand-company{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:.025em}
+.bilvion-android #coach .pagehead h1{letter-spacing:-.045em}
+.bilvion-android .android-assistant-voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px;border:1px solid var(--android-line);border-radius:16px;background:var(--android-bg)}
+.bilvion-android .android-assistant-voice[hidden],.bilvion-android .android-assistant-starters[hidden]{display:none!important}
+.bilvion-android .android-assistant-mic{background:var(--android-primary);color:var(--android-on-primary);font-weight:700;min-height:44px}
+.bilvion-android .android-assistant-voice .android-ai-consent{flex:1 1 100%;margin:0;font-size:12px}
+.bilvion-android .android-assistant-starters{display:flex;flex-wrap:wrap;gap:6px}
+.bilvion-android .android-assistant-starters .btn{font-size:12px;min-height:44px}
+.bilvion-android .android-assistant-read{min-height:44px}
+.bilvion-android .android-ai-message p{white-space:pre-wrap;word-break:break-word}
+.bilvion-android .android-ai-mode[data-ai-mode="tutor"]{order:-1}
+.bilvion-android .android-ai-result:empty{display:none}
+
+.bilvion-android .android-assistant-answer{display:grid;gap:8px;min-width:0;line-height:1.6}
+.bilvion-android .android-assistant-answer h4{font-size:15px;margin:0;color:var(--ink)}
+.bilvion-android .android-assistant-answer ul{margin:0;padding-inline-start:21px}
+.bilvion-android .android-assistant-answer pre{max-width:100%;overflow:auto;white-space:pre-wrap;background:var(--android-surface-raised);padding:12px;border-radius:10px;margin:0;font-size:12px}
+
+.bilvion-android .android-assistant-attachment{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bilvion-android .android-assistant-attachment[hidden],.bilvion-android .android-assistant-attachment [hidden]{display:none!important}
+.bilvion-android .android-assistant-photo{width:100%;max-height:190px;object-fit:contain;border:1px solid var(--android-line);border-radius:12px;background:var(--android-bg)}
+
+/* Fit the conversation composer, model status, and action on the first screen. */
+.bilvion-android .android-ai-mode-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bilvion-android .android-ai-mode,.bilvion-android .android-ai-mode:last-child{grid-column:span 1;flex-direction:column;min-height:58px;gap:3px;padding:6px 3px;font-size:11px}
+.bilvion-android .android-ai-mode-icon{font-size:17px}
+.bilvion-android .android-assistant-starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.bilvion-android .android-assistant-starters .btn{font-size:11px;line-height:1.2;padding:5px;white-space:normal}
+.bilvion-android .android-ai-panel[data-ai-view=tutor]{gap:8px}
+.bilvion-android .android-ai-panel[data-ai-view=tutor] #androidAiQuestion{min-height:76px}
+.bilvion-android .android-ai-panel[data-ai-view=tutor] .android-ai-model-row{padding:8px}
+.bilvion-android .android-ai-panel[data-ai-view=tutor] .android-ai-help{font-size:12px}
+.bilvion-android .android-ai-panel[data-ai-view=tutor] .android-assistant-voice{padding:5px;gap:5px}
+.bilvion-android .android-ai-panel[data-ai-view=tutor] .android-assistant-voice .android-ai-consent{flex:1 1 auto}
+.bilvion-android .android-ai-mode-grid .android-ai-mode:nth-last-child(-n+2){grid-column:span 1;flex-direction:column;gap:3px}
+.bilvion-android .android-ai-panel .android-assistant-voice .btn{width:auto;flex:1 1 92px;font-size:13px}
+.bilvion-android .android-ai-panel .android-assistant-voice .android-ai-consent{flex:1 1 100%;font-size:12px}
+.bilvion-android .android-ai-panel .android-assistant-attachment .btn{width:auto;flex:1 1 auto}

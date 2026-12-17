@@ -36,7 +36,7 @@ try {
     globalThis.Capacitor = {getPlatform:()=> 'android',Plugins:{App:{
       addListener:(name,cb)=>{const previous=globalThis.androidCallbacks[name];globalThis.androidCallbacks[name]=(...args)=>{previous?.(...args);return cb(...args)};return {remove:async()=>{}};},
       minimizeApp:async()=>{globalThis.androidMinimized=true;}
-    },FocusTools:{
+    },AssistantVoice:{dictate:async()=>({text:"Bir Python fonksiyonu anlat"}),speak:async x=>{globalThis.lastSpoken=x.text},stop:async()=>{globalThis.voiceStopped=true}},FocusTools:{
       syncWidget:async snapshot=>{toolsNative.snapshot=snapshot},
       requestWidgetPin:async()=>{toolsNative.requests++;return {supported:true,requested:true}},
       touchFeedback:async()=>{toolsNative.feedback++},
@@ -242,10 +242,17 @@ try {
   await page.locator('#androidAiResult').getByRole('button',{name:'Kartı kaydet'}).click();
   assert.equal(await page.evaluate(()=>data.cards.some(c=>c.question==='Klorofil ne yapar?')),true);
   await page.locator('[data-ai-mode="tutor"]').click();
+  await page.locator('#androidAssistantMic').click();
+  await page.waitForFunction(()=>document.getElementById('androidAiQuestion').value.includes('Python fonksiyonu'));
+  await page.locator('#androidAssistantStyle').selectOption('write');
   await page.locator('#androidAiQuestion').fill('Fotosentezi açıkla');
   await page.evaluate(()=>{rpcDevice26=async(_,payload)=>{window.__lastTutorPayload=payload;return {text:JSON.stringify({answer:'Bitkiler ışık enerjisini kimyasal enerjiye dönüştürür.',followups:['Klorofil nedir?']})}}});
   await page.locator('#androidAiGenerate').click();
   await page.locator('#androidAiResult').getByText('Bitkiler ışık enerjisini kimyasal enerjiye dönüştürür.').waitFor();
+  await page.locator('#androidAiResult').getByRole('button',{name:'Sesli oku'}).click();
+  await page.waitForFunction(()=>globalThis.lastSpoken?.includes('Bitkiler'));
+  await page.locator('#androidAssistantStop').click();
+  assert.equal(await page.evaluate(()=>globalThis.voiceStopped),true);
   await page.locator('#androidAiResult').getByRole('button',{name:'Klorofil nedir?'}).click();
   await page.locator('#androidAiGenerate').click();
   await page.waitForFunction(()=>JSON.parse(window.__lastTutorPayload.messages[1].content).previous.length===1);
@@ -254,6 +261,7 @@ try {
   await page.locator('[data-ai-mode="question"]').click();
   await page.locator('#androidAiText').fill(studyText);
   await page.locator('#androidAiQuestion').fill('Fotosentez enerji dönüşümü nedir?');
+  if(!await page.locator('#androidAiEngineDetails').evaluate(e=>e.open))await page.locator('#androidAiEngineDetails summary').click();
   await page.locator('#androidAiEngine').selectOption('device');
   await page.evaluate(()=>{rpcDevice26=async()=>({text:JSON.stringify({summary:[{text:'Kaynağa göre ışık enerjisi dönüşür.',evidence:'Fotosentez ışık enerjisini kimyasal enerjiye dönüştürür.'}],cards:[]})});});
   await page.locator('#androidAiGenerate').click();

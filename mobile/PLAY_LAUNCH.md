@@ -1,4 +1,6 @@
-# BILVION Focus 15.0.1 — Google Play yayın taslağı
+# BILVION Focus 16.0.0 — Google Play yayın taslağı
+
+Marka: Bilvion Technology · Ürün: Bilvion Focus.
 
 Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. Reklam, üyelik, topluluk ve hesap eşitlemesi sunulmaz. Bulut AI, merkezi geçit doğrulanıp devreye alındıktan sonra sunulabilir.
 
@@ -52,7 +54,7 @@ EN: New study studio, suggested next step, save AI summaries into study notes, s
 - Test kullanıcılarına gerçek, tarafsız geri bildirim sorun. Puan/yorum karşılığında ödül, olumlu yorum şartı veya garanti edilen mağaza sıralaması yok.
 
 ## Yayın kapısı
-- Üretim kimliği: com.bilvion.focus; versionName 15.0.1; versionCode 27; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
+- Üretim kimliği: com.bilvion.focus; versionName 16.0.0; versionCode 28; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
 - Play Console'da hedef API şartını tekrar doğrula. 31.08.2026 itibarıyla yeni uygulama/güncellemeler için API 36 veya üzeri talep edilir.
 - Geliştirici adı ve yayın/destek e-postası sahibinden doğrulanacak. Gizlilik politikasının TR/EN metnini, iletişim adresini ve yürürlük tarihini kesinleştir; erişilebilir HTTPS sayfası yayınla; uygulama içinden ve mağazadan erişimi test et.
 - Veri güvenliği formunu tüm gerçek veri akışları (işletim sistemi ses sağlayıcısı, olası ağ istekleri, açık kullanıcı dışa aktarma, yerel veriler) doğrulanmadan kesinleştirme. Android izinlerini Play Console beyanıyla eşleştir.

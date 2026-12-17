@@ -1,17 +1,17 @@
-import {prepare,validate,schema,localStudy,localQuiz,prepareGroundedQuestion,validateGroundedQuestion,prepareTutor,validateTutor,tutorSchema} from './android-ai-core.mjs';
+import {prepare,validate,schema,localStudy,localQuiz,prepareGroundedQuestion,validateGroundedQuestion,prepareTutor,validateTutor,tutorSchema,validateAssistantImage} from './android-ai-core.mjs';
 const $=id=>document.getElementById(id), tr=(a,b)=>document.documentElement.lang==='en'?b:a;
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const label=(node,a,b)=>{node.textContent=tr(a,b);node.dataset.langTr=a;node.dataset.langEn=b;return node};
 const button=(a,b,fn,cls='btn')=>{const n=label(el('button',cls),a,b);n.type='button';n.onclick=fn;return n};
 const wrap=(a,b,node)=>{const n=el('label','android-ai-field');n.append(label(el('span'),a,b),node);return n};
 const root=$('coach'),head=root.querySelector('.pagehead');
-label(head.querySelector('h1'),'BILVION AI','BILVION AI');
-label(head.querySelector('p'),'Ders kaynağını seç veya bir hedefle başla.','Choose study material or start with a goal.');
+label(head.querySelector('h1'),'Bilvion Asistan','Bilvion Assistant');
+label(head.querySelector('p'),'Bilvion Technology · Öğren, üret, konuş.','Bilvion Technology · Learn, create, talk.');
 head.querySelector('.eyebrow')?.remove();
 for(const c of root.children)if(c!==head)c.classList.add('android-panel-hidden');
 const panel=el('section','card android-ai-panel');panel.id='androidAiPanel';
 const mode=el('select','field');mode.id='androidAiMode';mode.hidden=true;mode.setAttribute('aria-label',tr('Yapay zeka işlevi','AI task'));
-const modes=[['source','▤','Özet & kart','Summary & cards'],['question','?','Kaynağa sor','Ask source'],['quiz','✓','Kendini sına','Self-test'],['plan','▦','Planla','Plan'],['tutor','✦','AI ile sohbet','AI tutor']];
+const modes=[['source','▤','Özet & kart','Summary & cards'],['question','?','Kaynağa sor','Ask source'],['quiz','✓','Kendini sına','Self-test'],['plan','▦','Planla','Plan'],['tutor','✦','Sohbet','Chat']];
 const tabs=el('div','android-ai-mode-grid');tabs.id='androidAiModes';tabs.setAttribute('role','group');tabs.setAttribute('aria-label',tr('Yapay zeka işlevi','AI task'));
 for(const [value,symbol,a,b] of modes){
  const o=label(el('option'),a,b);o.value=value;mode.append(o);
@@ -27,7 +27,7 @@ const engine=el('select','field');engine.id='androidAiEngine';
 for(const [value,a,b] of [['local','Cihaz içi kaynak analizi','On-device source analysis'],['device','Qwen · CPU dil modeli','Qwen · CPU language model'],['cloud','Bulut AI (isteğe bağlı)','Cloud AI (optional)']]){const o=label(el('option'),a,b);o.value=value;engine.append(o)}
 const gateway=globalThis.BilvionAndroid.aiGateway;engine.value='local';
 const consent=el('input');consent.type='checkbox';consent.id='androidAiConsent';
-const consentLabel=el('label','android-ai-consent');consentLabel.append(consent,label(el('span'),'Seçili metni AI sunucusuna göndermeyi onaylıyorum. Hassas bilgi paylaşma.','I agree to send the selected text to the AI server. Do not include sensitive data.'));
+const consentLabel=el('label','android-ai-consent');const consentCopy=label(el('span'),'Bu isteği, varsa fotoğrafı ve sınırlı sohbet bağlamını AI sunucusuna göndermeyi onaylıyorum. Hassas bilgi paylaşma.','I agree to send this request, any photo and limited conversation context to the AI server. Do not share sensitive information.');consentLabel.append(consent,consentCopy);
 const provider=el('p','muted android-ai-provider');provider.id='androidAiProvider';
 const status=el('p','android-ai-status');status.id='androidAiStatus';status.setAttribute('role','status');
 const result=el('div','android-ai-result');result.id='androidAiResult';
@@ -64,8 +64,59 @@ const goalImport=button('Tamamlanmamış görevlerimi kullan','Use unfinished ta
  if(!tasks.length){status.textContent=tr('Henüz tamamlanmamış görev yok. Hedeflerini yaz.','No unfinished tasks yet. Enter your goals.');return;}
  source.value=tasks.map(x=>(/yüksek|high/i.test(x.priority)?tr('Öncelik: ','Priority: '):'')+x.title.replace(/[,;\n]+/g,' ')).join('\n');source.dispatchEvent(new Event('input'));status.textContent=tr('Görevler yerel olarak eklendi.','Tasks added on device.');
 });goalImport.id='androidAiGoalImport';
+const assistantStyle=el('select','field');assistantStyle.id='androidAssistantStyle';
+for(const [value,a,b] of [['general','Genel asistan','General assistant'],['explain','Adım adım anlat','Step-by-step'],['socratic','İpucu ile öğren','Learn with hints'],['oral','Sözlü prova','Oral practice'],['write','Yazı, kod ve çeviri','Writing, code & translation']]){const o=label(el('option'),a,b);o.value=value;assistantStyle.append(o);}
+const styleWrap=wrap('Asistan tarzı','Assistant style',assistantStyle);
+const voiceBar=el('div','android-assistant-voice');voiceBar.id='androidAssistantVoice';
+const autoRead=el('input');autoRead.type='checkbox';autoRead.id='androidAssistantAutoRead';
+const readLabel=el('label','android-ai-consent');readLabel.append(autoRead,label(el('span'),'Yanıtı sesli oku','Read answers aloud'));
+let voiceBusy=false,recognition=null,voiceRevision=0;
+const speechPlugin=()=>globalThis.Capacitor?.Plugins?.AssistantVoice;
+function stopSpeaking(){voiceRevision++;try{speechPlugin()?.stop().catch(()=>{});globalThis.speechSynthesis?.cancel()}catch{}}
+async function speakAnswer(value){
+ const revision=++voiceRevision;try{
+  const text=String(value).slice(0,6000);const native=speechPlugin();
+  if(native?.speak)await native.speak({text,language:document.documentElement.lang});
+  else if(globalThis.SpeechSynthesisUtterance&&globalThis.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=tr('tr-TR','en-US');u.onerror=()=>{if(revision===voiceRevision)status.textContent=tr('Seslendirme tamamlanamadı.','Could not play voice.')};speechSynthesis.speak(u);}
+  else throw Error();
+ }catch{if(revision===voiceRevision)status.textContent=tr('Seslendirme bu cihazda kullanılamıyor.','Voice playback is unavailable on this device.')}
+}
+async function dictate(){
+ if(voiceBusy||busy||mode.value!=='tutor')return;stopSpeaking();voiceBusy=true;refresh();
+ const baseline=question.value;const apply=text=>{if(mode.value!=='tutor'||!text?.trim())return;question.value=(baseline+' '+text).trim().slice(0,question.maxLength);question.dispatchEvent(new Event('input'));status.textContent=tr('Ses metne çevrildi. Göndermeden önce kontrol et.','Speech transcribed. Review before sending.');};
+ status.textContent=tr('Cihazın ses hizmeti açılıyor; internet kullanabilir.','Opening device speech service; it may use the internet.');
+ try{const native=speechPlugin();if(native?.dictate){const r=await native.dictate({language:document.documentElement.lang});apply(r.text)}
+ else{const Speech=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;if(!Speech)throw Error();await new Promise((resolve,reject)=>{recognition=new Speech();recognition.lang=tr('tr-TR','en-US');recognition.interimResults=false;recognition.onresult=e=>{apply(e.results[0][0].transcript);resolve()};recognition.onerror=reject;recognition.onend=resolve;recognition.start()})}
+ }catch{status.textContent=tr('Ses tanıma iptal edildi veya desteklenmiyor. Yazarak devam edebilirsin.','Speech recognition cancelled or unavailable. You can type instead.')}
+ finally{recognition=null;voiceBusy=false;refresh()}
+}
+const mic=button('Mikrofon','Microphone',dictate,'btn android-assistant-mic');mic.id='androidAssistantMic';mic.setAttribute('aria-label',tr('Mikrofonla soru yaz','Dictate a question'));
+const stopVoice=button('Sesi durdur','Stop voice',stopSpeaking,'btn');stopVoice.id='androidAssistantStop';
+voiceBar.append(mic,stopVoice,readLabel);
+const starters=el('div','android-assistant-starters');
+for(const [a,b,q1,q2] of [['Bir konuyu anlamak','Understand a topic','Bir konuyu örneklerle öğrenmek istiyorum. Bana nasıl yardımcı olabilirsin?','I want to understand a topic with examples. How can you help?'],['Sözlüye hazırlan','Oral exam warm-up','Bir sözlü sınav provası yapalım. Önce hangi konuyu çalıştığımı sor.','Let’s practice for an oral exam. Ask me what topic I am studying.'],['Bir soru çöz','Solve a question','Bir soruyu adım adım çözmek istiyorum. Önce sorumu paylaşacağım.','I want to solve a question step by step. I will share the question first.']])starters.append(button(a,b,()=>{question.value=tr(q1,q2);question.focus();question.dispatchEvent(new Event('input'));},'btn'));
+let attachedImage=null,attachmentRevision=0,attaching=false;
+const photoBar=el('div','android-assistant-attachment');const photo=el('input');photo.type='file';photo.accept='image/jpeg,image/png,image/webp';photo.id='androidAssistantPhoto';photo.hidden=true;
+const photoLabel=button('Soru fotoğrafı ekle','Attach question photo',()=>{if(!gateway){status.textContent=tr('Fotoğraf çözümü bulut AI yapılandırıldığında kullanılabilir.','Photo questions require the configured cloud AI service.');return;}photo.click()},'btn');
+function resetPhoto(){attachmentRevision++;attaching=false;attachedImage=null;photo.value='';preview.removeAttribute('src');preview.hidden=true;removePhoto.hidden=true;consent.checked=false;}
+const removePhoto=button('Fotoğrafı kaldır','Remove photo',()=>{resetPhoto();refresh()},'btn');
+const preview=el('img','android-assistant-photo');preview.alt=tr('Seçilen soru fotoğrafı','Selected question photo');preview.hidden=true;removePhoto.hidden=true;
+photoBar.append(photo,photoLabel,preview,removePhoto);
+photo.onchange=async()=>{
+ const id=++attachmentRevision;const f=photo.files?.[0];if(!f||!gateway)return;attaching=true;consent.checked=false;refresh();
+ try{if(f.size>12*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error();
+ const bitmap=await createImageBitmap(f);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ let image=canvas.toDataURL('image/jpeg',0.82);for(const quality of [0.68,0.5,0.35]){if(image.length<=425000)break;image=canvas.toDataURL('image/jpeg',quality);}
+ if(id!==attachmentRevision||mode.value!=='tutor')return;attachedImage=validateAssistantImage(image);preview.src=attachedImage;preview.hidden=false;removePhoto.hidden=false;engine.value='cloud';engineDetails.open=true;
+ if(!question.value.trim())question.value=tr('Bu soruyu adım adım çöz ve mantığını açıkla.','Solve this question step by step and explain why.');assistantStyle.value='explain';
+ status.textContent=tr('Fotoğraf cihazda hazır. Yalnız onaylarsan gönderilir.','Image ready on device. Sent only after consent.');
+ }catch{if(id===attachmentRevision)status.textContent=tr('Fotoğraf hazırlanamadı. Daha küçük ve net bir JPG/PNG seç.','Could not prepare photo. Choose a smaller clear JPG/PNG.')}
+ finally{if(id===attachmentRevision){attaching=false;refresh()}}
+};
 const inputActions=el('div','android-ai-actions');inputActions.append(generate,cancel);
-panel.append(mode,tabs,modelRow,help,sourceFirst,textWrap,sourceTools,goalImport,questionWrap,timeWrap,provider,inputActions,status,result,engineDetails);
+panel.append(mode,tabs,modelRow,help,sourceFirst,textWrap,sourceTools,goalImport,styleWrap,starters,result,questionWrap,photoBar,voiceBar,timeWrap,provider,engineDetails,inputActions,status);
 root.append(panel);
 // The existing verified Qwen/WebGPU loader is reused; model bytes are only fetched after consent.
 const devicePanel=$('devicePanel26'),oldDetails=devicePanel.closest('details'),deviceDetails=el('details','card android-ai-device');deviceDetails.id='androidAiDevice';
@@ -80,30 +131,31 @@ function clear(){result.replaceChildren()}
 function countSource(){sourceCount.textContent=source.value.length.toLocaleString()+' / '+source.maxLength.toLocaleString();sourceCount.classList.toggle('android-ai-over',source.value.length>source.maxLength);}
 function updateModel(){
  const ready=deviceIsReady26(),supported=deviceSupported26(),loading=!!deviceOp26;
- modelLabel.textContent=ready?tr('● Qwen modeli hazır','● Qwen model ready'):loading?tr('◉ Model işlemi sürüyor','◉ Model operation in progress'):tr('Cihaz içi üretken AI','On-device generative AI');
+ modelLabel.textContent=ready?tr('● Qwen modeli hazır','● Qwen model ready'):loading?tr('◉ Model işlemi sürüyor','◉ Model operation in progress'):tr('Yerel AI · temel seviye','Local AI · basic level');
  modelHint.textContent=ready?(deviceLoaded26.includes('1.5B')?'Qwen 1.5B':'Qwen 0.5B')+' · CPU':supported?tr('Hafif veya dengeli model · çevrimdışı','Light or balanced model · offline'):tr('WebView güncellemesi gerekli.','WebView update required.');
  modelOpen.textContent=ready?tr('Model ayarları','Model settings'):tr('Modeli hazırla','Set up model');
  modelOpen.disabled=busy;modelRow.classList.toggle('is-ready',ready);
 }
 function refresh(){
  const selected=mode.value,ask=selected==='question',tutor=selected==='tutor',quiz=selected==='quiz',plan=selected==='plan';
- if(quiz)engine.value='local';else if(tutor)engine.value='device';else if(ask&&engine.value==='cloud')engine.value='local';
+ if(quiz)engine.value='local';else if(tutor&&engine.value==='local')engine.value=gateway?'cloud':'device';else if(ask&&engine.value==='cloud')engine.value='local';
  const cloud=engine.value==='cloud',local=engine.value==='local';
  textWrap.hidden=tutor;sourceTools.hidden=plan||tutor;goalImport.hidden=!plan;timeWrap.hidden=!plan;questionWrap.hidden=!(ask||tutor);
- source.maxLength=(local&&!plan||ask)?12000:2800;question.maxLength=tutor?800:300;
- question.rows=tutor?3:2;question.placeholder=tutor?tr('Örn. Oksidatif fosforilasyonu basitçe açıkla.','E.g. Explain oxidative phosphorylation simply.'):tr('Örn. Fotosentezin amacı nedir?','E.g. What is the purpose of photosynthesis?');
+ source.maxLength=(local&&!plan||ask)?12000:2800;question.maxLength=tutor?(cloud?2400:800):300;
+ question.rows=tutor?3:2;question.placeholder=tutor?tr('Bilvion’a bir şey sor…','Ask Bilvion anything…'):tr('Örn. Fotosentezin amacı nedir?','E.g. What is the purpose of photosynthesis?');
  label(textWrap.querySelector('span'),plan?'Çalışma hedeflerin':'Kaynak metni',plan?'Study goals':'Source text');
  source.placeholder=plan?tr('Örn. Pediatri, zor: yenidoğan, aktif tekrar…','E.g. Pediatrics, hard: newborn care, recall…'):tr('Ders metnini yapıştır veya kütüphaneden seç…','Paste study text or choose from your library…');
- engine.querySelector('[value="device"]').disabled=quiz;engine.querySelector('[value="local"]').disabled=tutor;engine.querySelector('[value="cloud"]').disabled=ask||quiz||tutor||!gateway;
- engineDetails.hidden=quiz||tutor;consentLabel.hidden=!cloud;deviceDetails.hidden=engine.value!=='device';
- sourceFirst.hidden=!tutor;modelRow.hidden=quiz||plan; // CPU model is discoverable but never required for source analysis.
- const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Kişisel çalışma sohbeti (deneysel). Bilgiyi ders kaynağınla doğrula.','Personal study chat (experimental). Verify answers against your sources.']};
+ engine.querySelector('[value="device"]').disabled=quiz;engine.querySelector('[value="local"]').disabled=tutor;engine.querySelector('[value="cloud"]').disabled=ask||quiz||!gateway;
+ engineDetails.hidden=quiz;consentLabel.hidden=!cloud;
+ if(tutor){panel.insertBefore(result,questionWrap);panel.insertBefore(styleWrap,questionWrap);panel.insertBefore(starters,questionWrap);if(cloud)panel.insertBefore(engineDetails,inputActions);else panel.append(engineDetails);}else{panel.append(result);panel.insertBefore(engineDetails,inputActions);}deviceDetails.hidden=engine.value!=='device';
+ sourceFirst.hidden=true;panel.dataset.aiView=selected;styleWrap.hidden=!tutor;voiceBar.hidden=!tutor;photoBar.hidden=!tutor;photoLabel.disabled=busy||attaching;removePhoto.disabled=busy;starters.hidden=!tutor||!!tutorHistory.length;modelRow.hidden=quiz||plan||(tutor&&cloud);mic.disabled=busy||voiceBusy;assistantStyle.disabled=busy; // CPU model is discoverable but never required for source analysis.
+ const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Genel sohbet, öğrenme ve soru çözümü. Yanıtlar hata içerebilir.','General chat, learning and problem solving. Answers can be wrong.']};
  help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('Çevrimdışı · Cihaz içi analiz','Offline · On-device analysis'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('CPU · Metin cihazda kalır; GPU gerekmez.','CPU · text stays on device; no GPU needed.');
  const names={source:['Özet ve kart oluştur','Create summary & cards'],question:['Yanıtı bul','Find answer'],quiz:['Provayı başlat','Start self-test'],plan:['Plan oluştur','Create plan'],tutor:['Gönder','Send']};
  generate.textContent=busy?tr('İşleniyor…','Working…'):tr(...names[selected]);
  for(const n of [mode,source,question,minutes,engine,consent,pickPdf,picker,loadSource,goalImport,generate])n.disabled=busy;
  chunk.disabled=busy||!chunks.length;for(const tab of tabs.children){tab.disabled=busy;tab.setAttribute('aria-pressed',String(tab.dataset.aiMode===selected));}
- cancel.hidden=!busy;countSource();updateModel();
+ generate.disabled=busy||attaching;cancel.hidden=!busy;countSource();updateModel();
 }
 function open(m='source',pdf=false){navigate('coach');if(!busy){mode.value=m;mode.onchange();if(pdf)pickPdf.click();}}
 const dataCards=()=>data.cards;
@@ -187,24 +239,38 @@ function showQuiz(items){
   },'btn primary');reveal.id='androidAiReveal';box.append(reveal);result.append(box);
  };paint();
 }
+function assistantText(value){
+ const host=el('div','android-assistant-answer');let code=null,list=null;
+ for(const line of String(value).split(/\r?\n/)){
+  if(line.startsWith('```')){if(code){code=null}else{code=el('code');const pre=el('pre');pre.append(code);host.append(pre)}list=null;continue;}
+  if(code){code.textContent+=line+'\n';continue;}
+  if(!line.trim()){list=null;continue;}
+  const h=line.match(/^#{1,4}\s+(.+)$/),bullet=line.match(/^[-*]\s+(.+)$/);
+  if(h){list=null;host.append(el('h4','',h[1]));continue;}
+  if(bullet){if(!list){list=el('ul');host.append(list)}list.append(el('li','',bullet[1]));continue;}
+  list=null;host.append(el('p','',line));
+ }return host;
+}
 function showTutor(){
  clear();if(!tutorHistory.length)return;
- result.append(label(el('h3'),'Sohbet','Conversation'),label(el('p','muted'),'Yanıtlar model tarafından oluşturulur; doğruluğu garanti edilmez. Sohbet bu oturumda kalır.','Model-generated answers can be wrong. Chat stays in this session.'));
+ result.append(label(el('h3'),'Sohbet','Conversation'),label(el('p','muted'),'Küçük yerel modeller basit sorularda işe yarayabilir ancak yanlış bilgi üretebilir; önemli bilgileri doğrula. Sohbet oturum belleğinde kalır; bulutta yalnızca onaylanan bağlam gönderilir.','Small local models can help with simple prompts but may be wrong; verify important information. Chat stays in session memory; approved context is sent only in cloud mode.'));
  for(const [i,turn] of tutorHistory.entries()){
-  const q=el('div','android-ai-message android-ai-message-user');q.append(label(el('small'),'Sen','You'),el('p','',turn.question));const a=el('div','android-ai-message android-ai-message-model');a.append(label(el('small'),'BILVION · Qwen','BILVION · Qwen'),el('p','',turn.answer));
-  if(i===tutorHistory.length-1){for(const followup of turn.followups){const suggestion=button(followup,followup,()=>{question.value=followup;question.focus()});a.append(suggestion);}a.append(button('Yanıtı kopyala','Copy answer',()=>copyText(turn.answer,a)));addReport(a,turn.answer);}
+  const q=el('div','android-ai-message android-ai-message-user');q.append(label(el('small'),'Sen','You'),el('p','',turn.question));const a=el('div','android-ai-message android-ai-message-model');a.append(el('small','',turn.provider==='cloud'?'Bilvion · Cloud':'Bilvion · Qwen'),assistantText(turn.answer));a.append(button('Sesli oku','Read aloud',()=>speakAnswer(turn.answer),'btn android-assistant-read'));
+  if(i===tutorHistory.length-1){for(const followup of turn.followups){const suggestion=button(followup,followup,()=>{question.value=followup;question.focus()});a.append(suggestion);}a.append(button('Kart olarak kaydet','Save as flashcard',()=>{try{saveCards([{question:turn.question,answer:turn.answer}]);status.textContent=tr('AI kartı kaydedildi. Bilgiyi doğrula.','AI card saved. Verify its content.')}catch(e){status.textContent=e.message}}));a.append(button('Yanıtı kopyala','Copy answer',()=>copyText(turn.answer,a)));saveStudyNote([{text:turn.answer}],turn.provider||'device',a);addReport(a,turn.answer);}
   result.append(q,a);
  }
- result.append(button('Sohbeti temizle','Clear conversation',()=>{if(busy)return;tutorHistory=[];tutorDraft='';question.value='';clear();status.textContent=tr('Sohbet temizlendi.','Conversation cleared.');}));
+ result.append(button('Sohbeti temizle','Clear conversation',()=>{if(busy)return;stopSpeaking();resetPhoto();tutorHistory=[];tutorDraft='';question.value='';clear();refresh();status.textContent=tr('Sohbet temizlendi.','Conversation cleared.');}));
 }
-const errors={content_restricted:['Bu içerik güvenlik kontrolünden geçemedi.','This content did not pass the safety check.'],daily_limit:['Bugünkü AI kotası doldu.','Today’s AI quota is exhausted.'],rate_limit:['Biraz bekleyip tekrar dene.','Wait a moment and try again.'],unavailable:['AI sunucusu şu an kullanılamıyor.','AI service is unavailable.'],provider_limit:['AI sağlayıcı kotası doldu.','AI provider quota reached.']};
+const errors={vision_unavailable:['Fotoğraf çözümü bu sunucuda henüz etkin değil.','Photo solving is not enabled on this service yet.'],content_restricted:['Bu içerik güvenlik kontrolünden geçemedi.','This content did not pass the safety check.'],daily_limit:['Bugünkü AI kotası doldu.','Today’s AI quota is exhausted.'],rate_limit:['Biraz bekleyip tekrar dene.','Wait a moment and try again.'],unavailable:['AI sunucusu şu an kullanılamıyor.','AI service is unavailable.'],provider_limit:['AI sağlayıcı kotası doldu.','AI provider quota reached.']};
+function acceptTutor(p,v,which){tutorHistory.push({question:p.question,...v,provider:which});tutorHistory=tutorHistory.slice(-8);question.value='';tutorDraft='';consent.checked=false;if(attachedImage)resetPhoto();showTutor();if(autoRead.checked)speakAnswer(v.answer);}
 async function run(){
- if(busy)return;const which=engine.value,m=mode.value,language=document.documentElement.lang;let p;
+ if(busy||attaching)return;const which=engine.value,m=mode.value,language=document.documentElement.lang;let p;
  try{
-  if(m==='tutor')p=prepareTutor({question:question.value,history:tutorHistory,language});
+  if(m==='tutor')p=prepareTutor({question:question.value,history:tutorHistory,language,style:assistantStyle.value,provider:which});
   else if(which==='device'&&m==='question'){p=prepareGroundedQuestion({text:source.value,question:question.value,language});if(!p){show({noMatch:true,summary:[],cards:[]},'local');status.textContent=tr('Kaynak tarandı.','Source checked.');return;}}
   else if(which!=='local')p=prepare({mode:m,text:source.value,minutes:minutes.value,language});
  }catch(e){status.textContent=e.message;return}
+ if(m==='tutor'&&attachedImage&&which!=='cloud'){status.textContent=tr('Fotoğraf için bulut seç veya fotoğrafı kaldır.','Choose cloud for the photo or remove it.');return;}
  if(which==='cloud'&&(!gateway||!consent.checked)){status.textContent=tr('Bulut işleme için bağlantı ve açık onay gerekir.','Cloud processing requires connection and consent.');return;}
  if(which==='device'&&(!deviceIsReady26()||deviceOp26||deviceBusyVoice26()||devicePending26)){deviceDetails.open=true;status.textContent=tr('Önce uyumlu yerel modeli hazırla veya süren işlemi bitir.','Set up the local model or finish the current operation first.');deviceDetails.scrollIntoView({block:'start',behavior:'smooth'});return}
  busy=true;activeEngine=which;const id=++job;if(m!=='tutor')clear();status.textContent=tr('AI çalışıyor…','AI is working…');refresh();
@@ -214,13 +280,13 @@ async function run(){
   else if(which==='local'){parsed=localStudy({mode:m,text:source.value,question:question.value,minutes:minutes.value,language});if(id===job)show(parsed,which);}
   else if(which==='cloud'){
    controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),65000);
-   try{const r=await fetch(gateway+'/study',{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:p.mode,text:p.source,minutes:p.minutes,language:p.language,consent:true})});const v=await r.json();if(!r.ok){const message=errors[v.error]||['AI isteği başarısız.','AI request failed.'];throw Error(tr(...message))}parsed=validate(v.result,p)}finally{clearTimeout(timeout)}
-   if(id===job)show(parsed,which);
+   try{const r=await fetch(gateway+(m==='tutor'?'/chat':'/study'),{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(m==='tutor'?{question:p.question,history:p.history,style:p.style,language:p.language,consent:true,image:attachedImage}:{mode:p.mode,text:p.source,minutes:p.minutes,language:p.language,consent:true})});const v=await r.json();if(!r.ok){const message=errors[v.error]||['AI isteği başarısız.','AI request failed.'];throw Error(tr(...message))}parsed=m==='tutor'?validateTutor(v.result,'cloud'):validate(v.result,p)}finally{clearTimeout(timeout)}
+   if(id===job){if(m==='tutor')acceptTutor(p,parsed,which);else show(parsed,which);}
   }else{
    deviceOp26='assistant';paintDevice26();
    const response=await rpcDevice26('chat',{messages:[{role:'system',content:p.instructions},{role:'user',content:p.input}],schema:m==='tutor'?tutorSchema:schema,maxTokens:m==='tutor'?700:m==='question'?700:1300},180000);
    if(id!==job)return;const raw=JSON.parse(response.text);
-   if(m==='tutor'){const v=validateTutor(raw);tutorHistory.push({question:p.question,...v});tutorHistory=tutorHistory.slice(-8);question.value='';tutorDraft='';showTutor();}
+   if(m==='tutor'){acceptTutor(p,validateTutor(raw),which);}
    else show(m==='question'?validateGroundedQuestion(raw,p):validate(raw,p),which);
   }
   if(id===job)status.textContent=tr(m==='quiz'?'Prova hazır.':'Taslak hazır.',m==='quiz'?'Self-test ready.':'Draft ready.');
@@ -235,23 +301,26 @@ async function run(){
  finally{if(id===job){if(which==='device'&&deviceOp26==='assistant'){deviceOp26='';paintDevice26()}busy=false;activeEngine='';controller=null;refresh()}}
 }
 mode.onchange=()=>{
+ stopSpeaking();recognition?.abort();if(mode.value!=='tutor')resetPhoto();
  if(busy){mode.value=activeMode;return;}
  if(activeMode==='plan')goalDraft=source.value;else if(activeMode!=='tutor')sourceDraft=source.value;
  if(activeMode==='tutor')tutorDraft=question.value;else if(activeMode==='question')questionDraft=question.value;
  if(mode.value==='plan')source.value=goalDraft;else if(mode.value!=='tutor')source.value=sourceDraft;
  question.value=mode.value==='tutor'?tutorDraft:questionDraft;
  if(activeMode==='tutor'&&mode.value!=='tutor')engine.value='local';
- activeMode=mode.value;clear();consent.checked=false;status.textContent='';refresh();if(mode.value==='tutor')showTutor();
+ activeMode=mode.value;clear();consent.checked=false;status.textContent='';engineDetails.open=mode.value==='tutor'&&!!gateway;refresh();if(mode.value==='tutor')showTutor();
 };
-engine.onchange=()=>{consent.checked=false;clear();refresh();if(engine.value==='device')deviceDetails.open=true;if(pickLibrary.open)fillChunks();};
-source.oninput=()=>{consent.checked=false;clear();countSource()};minutes.oninput=clear;question.oninput=()=>{if(mode.value!=='tutor')clear()};
+engine.onchange=()=>{consent.checked=false;if(mode.value!=='tutor')clear();refresh();if(engine.value==='device')deviceDetails.open=true;if(pickLibrary.open)fillChunks();};
+source.oninput=()=>{consent.checked=false;clear();countSource()};minutes.oninput=clear;question.oninput=()=>{consent.checked=false;if(mode.value!=='tutor')clear()};assistantStyle.onchange=()=>{consent.checked=false};
 const action=(selector,a,b,m,pdf=false)=>{const target=document.querySelector(selector);if(!target)return;target.append(button(a,b,()=>open(m,pdf),'btn android-ai-open'))};
 action('#androidPlanTools','AI ile planla','Plan with AI','plan');action('#androidResourceTools','AI ile çalış','Study with AI','source');action('#androidPdfTools','Bu sayfayı AI ile çalış','Study this page with AI','source',true);
 // AI is also available in context, right beside the existing timer workspace.
 const homeAction=button('AI ile öğren','Learn with AI',()=>open('source'),'btn android-ai-home');homeAction.id='androidAiHome';
 document.querySelector('#home .android-actions')?.append(homeAction);
-const privacy=$('androidPrivacy');privacy?.append(label(el('p','muted'),'AI: Varsayılan kaynak analizi çevrimdışıdır; Qwen isteğe bağlı ilk model indirmesi gerektirir. Yerel sohbet oturum belleğindedir. Bulut modu yalnızca açık onayla seçili metni BILVION geçidine ve OpenAI hizmetine gönderir. Kayıtlar otomatik gönderilmez.','AI: default source analysis is offline; Qwen requires an optional initial model download. Local chat is held in session memory. Cloud mode sends selected text only with consent to BILVION gateway and OpenAI. Records are not uploaded automatically.'));
-refresh();
+const voiceHome=button('Bilvion Asistan','Bilvion Assistant',()=>open('tutor'),'btn android-ai-home');voiceHome.id='androidAssistantHome';document.querySelector('#home .android-actions')?.append(voiceHome);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeaking()});
+const privacy=$('androidPrivacy');privacy?.append(label(el('p','muted'),'AI: Varsayılan kaynak analizi çevrimdışıdır; Qwen isteğe bağlı ilk model indirmesi gerektirir. Yerel sohbet oturum belleğindedir. Bulut modu yalnızca açık onayla seçili metni, sınırlı sohbet bağlamını ve varsa soru fotoğrafını Bilvion Technology geçidine ve OpenAI hizmetine gönderir. Kayıtlar otomatik gönderilmez.','AI: default source analysis is offline; Qwen requires an optional initial model download. Local chat is held in session memory. Cloud mode sends selected text, bounded context and optional question photo only with consent to the Bilvion Technology gateway and OpenAI. Records are not uploaded automatically.'));
+mode.value='tutor';activeMode='tutor';engineDetails.open=!!gateway;refresh();
 new MutationObserver(()=>refresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 new MutationObserver(updateModel).observe($('deviceBadge26'),{childList:true,subtree:true,characterData:true});
 

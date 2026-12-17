@@ -1,4 +1,4 @@
-# BILVION Focus — ortak AI geçidi (15.0.1)
+# BILVION Focus — ortak AI geçidi (16.0.0)
 Kullanıcıdan OpenAI anahtarı alınmaz. API anahtarı yalnızca Cloudflare Worker secret olarak tutulur. Android APK içine yalnız geçidin herkese açık HTTPS origin'i girer. Mevcut özel PWA erişim kuralları değişmez.
 
 ## Önkoşullar
@@ -9,7 +9,7 @@ Kullanıcıdan OpenAI anahtarı alınmaz. API anahtarı yalnızca Cloudflare Wor
 ## Cloudflare hazırlığı (repo kökünde PowerShell)
 1. `npx wrangler login` (tarayıcıda hesabını onayla).
 2. `npx wrangler d1 create bilvion-ai-quota` komutunun verdiği database_id'yi al.
-3. `Copy-Item wrangler.mobile-ai.example.jsonc wrangler.mobile-ai.local.jsonc` ve **yalnız** yerel kopyada database_id'yi değiştir. Rate limit namespace hesabında benzersiz olmalı. DAILY_LIMIT ilk aşamada 100 toplam istek/gün; UTC günü, her IP için üç istek/dakika yaklaşık sınır. Bu değer bir para bütçesi değildir; hata/filtrelenen istek de kota tüketebilir. AI_ENABLED ilk aşamada false.
+3. `Copy-Item wrangler.mobile-ai.example.jsonc wrangler.mobile-ai.local.jsonc` ve **yalnız** yerel kopyada database_id'yi değiştir. Rate limit namespace hesabında benzersiz olmalı. DAILY_LIMIT ilk aşamada 100 toplam istek/gün; UTC günü, her IP için üç istek/dakika yaklaşık sınır. Bu değer bir para bütçesi değildir; hata/filtrelenen istek de kota tüketebilir. AI_ENABLED ve AI_VISION_ENABLED ilk aşamada false.
 4. `npx wrangler d1 migrations apply AI_QUOTA --remote --config wrangler.mobile-ai.local.jsonc`
 5. `npx wrangler deploy --config wrangler.mobile-ai.local.jsonc`
 6. `npx wrangler secret put OPENAI_API_KEY --config wrangler.mobile-ai.local.jsonc` (gizli etkileşimli girişe geliştiricinin anahtarını yapıştır; sohbete, koda, git'e yazma).
@@ -22,6 +22,11 @@ Kullanıcıdan OpenAI anahtarı alınmaz. API anahtarı yalnızca Cloudflare Wor
    npm run android:both
    ```
    Sadece URL pakete yazılır. Gerçek Android'de kaynak onayı, plan/kart, ağ yok, kota, filtre, rapor ve eski kayıtların korunmasını dene. Bu yapı uç nokta ve model hazır olduğunda kullanıcı için anahtarsız çalışır.
+
+## 16.0 sohbet ve görsel soru
+- /chat genel sohbeti, seçili asistan tarzını ve en çok dört sınırlandırılmış önceki mesaj çiftini işler. Model cevabı metin ve en çok iki takip sorusudur.
+- Fotoğraf cihazda JPEG olarak yeniden örneklenir, en çok 1600 px ve yaklaşık 318 KB. Uzak URL kabul edilmez. Yalnız kullanıcı onayından sonra iletilir. AI_VISION_ENABLED varsayılan false; gerçek sağlayıcı, görsel güvenliği, maliyet, gizlilik ve hata testleri geçmeden etkinleştirme.
+- /chat aynı IP sınırlaması, global günlük kota, giriş/çıkış moderasyonu ve store:false kullanır. Genel ve görsel sohbet için canlı sağlayıcı testleri henüz yapılmadı. Hesap, bot koruması ve gerçek maliyet takibi olmadan herkese sınırsız servis sunulmaz.
 
 ## Sunucu sınırları
 - /study: açık onay, maksimum 2800 karakter, yaklaşık 3/IP/dk, D1 atomik global günlük çağrı sınırı, sabit model ve 1300 çıktı token sınırı, giriş/çıkış moderasyonu, kaynak alıntısı doğrulaması. PWA API'si açılmaz.

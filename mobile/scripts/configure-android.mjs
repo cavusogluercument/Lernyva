@@ -20,6 +20,8 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     const entry = `<uses-permission android:name="android.permission.${permission}" />`;
     if (!xml.includes('android.permission.' + permission)) xml = xml.replace('</manifest>', `    ${entry}\n</manifest>`);
   }
+  // Android package visibility for user-triggered speech and TTS services.
+  if (!xml.includes('android.intent.action.TTS_SERVICE')) xml = xml.replace('</manifest>', '    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries>\n</manifest>');
   // The receiver is private to the application/system app-widget service.
   if (!xml.includes('android:name=".FocusWidgetProvider"')) {
     const anchor = '</application>';
@@ -87,7 +89,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 27').replace(/\bversionName "[^"]+"/, 'versionName "15.0.1"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 28').replace(/\bversionName "[^"]+"/, 'versionName "16.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -105,7 +107,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
 </resources>
 `);
   await writeFile(gradle, build);
-  return { version: '4.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
+  return { version: '16.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

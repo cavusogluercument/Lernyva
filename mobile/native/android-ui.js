@@ -133,7 +133,7 @@
   logo.width = 30;
   logo.height = 30;
   const wordmark = make('span');
-  wordmark.append(make('strong', '', 'BILVION'), make('span', '', ' Focus'));
+  wordmark.append(make('strong', '', 'Bilvion Focus'), make('small', 'android-brand-company', 'Bilvion Technology'));
   brand.append(logo, wordmark);
   document.querySelector('.topbar .rowflex').append(brand);
 
