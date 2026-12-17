@@ -145,3 +145,6 @@ cloudState();
 // between source selection and pressing Start.
 const originalStartVoice=startVoice23;
 startVoice23=function(){if(v4.active||paper10||v19.active||v27.active){toast(tr('Önce açık sınav veya tekrar oturumunu tamamla.','Finish the active exam or review first.'));return;}return originalStartVoice.apply(this,arguments)};
+
+// Shared source catalog, physical-page links and source handling for guided study.
+export {allSources,openSource,revealOral};

@@ -1,8 +1,9 @@
 # BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
 
-> **17.0.0-dev.4 — geliştirme dalı:** PDF kalem katmanı ve PDF çıktısı, basınca duyarlı el yazısı defteri, ders kayıtları ve çalışma modları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](mobile/WORKSPACE_17_DEVELOPMENT.md).
+> **17.0.0-dev.5 — geliştirme dalı:** PDF kalem katmanı ve PDF çıktısı, basınca duyarlı el yazısı defteri, ders kayıtları ve çalışma modları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](mobile/WORKSPACE_17_DEVELOPMENT.md).
 > Dev.3: Cihaz içi kaynak araması, kaynağa dayalı sözlü prova, akıllı günlük tekrar ve özelleştirilebilir Bilvi. Bulut sözlü prova sunucusu kaynak kodda mevcut, ancak kapalı ve dağıtılmadı.
 > Dev.4: Cihaz içi fotoğraf/PDF OCR, düzenlenebilir el yazısı tanıma, beş ana hedefli Çalışma alanı ve gerçek kayıtlardan öğrenme özeti. Android derleme ve çalışma zamanı doğrulaması bekliyor.
+> Dev.5: Kaynağa dayalı akıllı çalışma seansı; cevabı gizli hatırlama, pekiştirme turu, kavram haritası, kendi anlatımından defter notu, devam edilebilir seans ve SHA-256 eşleştirmeli OCR yedekleme. Test senaryoları yazıldı; henüz çalıştırılmadı, bulut dağıtılmadı.
 
 
 

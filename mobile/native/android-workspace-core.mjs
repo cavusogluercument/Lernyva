@@ -59,3 +59,17 @@ export function buildCoach({goal,evidence=[],today,minutes=0,dueCards=0,focus=25
  const needsTest=best.e?.total>=5&&best.e.status==='needs-review';
  return {state:needsTest?'weak':'study',remaining,topic:best.t.name,accuracy:best.e?.accuracy??null,questions:best.e?.total??0,minutes:Math.min(remaining,Math.max(5,focus)),days:plan.days,dueCards};
 }
+
+// Atomic non-destructive import. Existing records win; no partial write on quota failure.
+export async function dbInsertMissing(store,items){
+ if(!Array.isArray(items)||items.some(x=>!x||typeof x.id!=='string'))throw Error('Invalid import records');
+ const unique=[...new Map(items.map(x=>[x.id,x])).values()],d=await database();
+ return new Promise((resolve,reject)=>{
+  const t=d.transaction(store,'readwrite'),target=t.objectStore(store);let pos=0,added=0,skipped=0;
+  function next(){if(pos>=unique.length)return;const item=unique[pos++],r=target.get(item.id);
+   r.onsuccess=()=>{if(r.result!==undefined){skipped++;next();return}const a=target.add(item);a.onsuccess=()=>{added++;next()};};
+  }
+  t.oncomplete=()=>resolve({added,skipped:skipped+items.length-unique.length});
+  t.onerror=()=>reject(t.error||Error('Import failed'));t.onabort=()=>reject(t.error||Error('Import cancelled'));next();
+ });
+}
