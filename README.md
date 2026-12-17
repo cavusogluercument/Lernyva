@@ -5,15 +5,13 @@
 > Dev.4: Native on-device photo/PDF OCR, editable handwriting recognition drafts, five-destination Study hub and evidence-based learning summary. Android compilation and runtime verification are pending.
 > Dev.5: Guided source-based learning with hidden-answer recall, a reinforcement round, concept map, teach-back notes, resumable session and SHA-256 matched OCR backup/restore. Tests are written but deferred; cloud not deployed.
 
-
-
 [![BILVION Focus QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
 
 [![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
 
-**Android 16.0.0 preview · Web 32.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
+**Development branch: Android 17.0.0-dev.5 · Reference preview: Android 16.0.0 · Web 32.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md) · [Product roadmap](docs/PRODUCT_ROADMAP.md)
 
-BILVION Focus is a Turkish-first study environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
+**BILVION Focus by Bilvion Technology** is a Turkish-first, local-first study workspace for Android and web. It combines focus sessions, PDF-based learning, exam simulation, flashcards, spaced repetition and voice practice. On Android, deterministic study tools work without a model download; optional language-model inference uses CPU/WASM GGUF. The separate web/PWA edition uses WebLLM on supported devices. Cloud AI is optional, requires a configured service and explicit consent.
 
 > **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds Bilvion Technology branding, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
 
@@ -166,7 +164,8 @@ Never commit real account settings, API keys, tokens or user backups.
 
 | Provider | Where it runs | Data leaves the device? |
 | --- | --- | --- |
-| Device | WebLLM in a dedicated Web Worker (Qwen 2.5 0.5B / 1.5B, quantized) | No. The first model download requires a user action. |
+| Android device | Optional CPU/WASM GGUF (0.5B / 1.5B, experimental Qwen3 1.7B in development) | Prompts stay on-device. Model download requires explicit action; device compatibility and quality must be verified. |
+| Web device | WebLLM in a dedicated Web Worker (Qwen 2.5 0.5B / 1.5B, quantized) | Prompts stay on-device. The first model download requires a user action and compatible WebGPU. |
 | Cloud | Same-origin Worker to the OpenAI route | Yes, only after explicit source/answer sharing consent |
 | Rules | Deterministic, source-grounded review | No. No AI score is given. |
 | Auto | Ready device, then approved cloud, then rules | The provider is locked per round. A failure never moves data to the cloud without consent. |
@@ -192,6 +191,7 @@ This RC has had no third-party security audit and no live Cloudflare validation.
 | Samsung A56 | Mic, Turkish TTS and camera passed earlier. No standard WebGPU adapter and an STT warning in the prior report. Retest pending. |
 | RTX 4060 physical model benchmark | Pending |
 | iOS physical device | Not verified |
+| Android 17.0.0-dev.5 | Development only; integrates main's CI/lockfile/repository maintenance. The new workspace has not passed final build, emulator or hardware QA. |
 | Android 16.0.0 | Assistant and vision protocol and UI tested with simulated provider; real Android voice, cloud deployment and production signing are pending. |
 | Android 15.0.1 | 39/39 mobile unit tests, successful preview build, 100/100 emulator captures; production signing, physical-device AI and live exam pending. |
 | Native iOS | Not implemented in this release. |
@@ -206,6 +206,11 @@ No user data, credentials, model weights or production database exports are incl
 | [mobile/README.md](mobile/README.md) | Android setup and feature guide |
 | [mobile/UI_AUDIT_15.0.1.md](mobile/UI_AUDIT_15.0.1.md) | Actual emulator QA and limitations |
 | [mobile/MOBILE_AI_DEPLOY.md](mobile/MOBILE_AI_DEPLOY.md) | Optional cloud AI deployment |
+| [docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md) | Android roadmap, release gates and priorities |
+| [mobile/WORKSPACE_17_DEVELOPMENT.md](mobile/WORKSPACE_17_DEVELOPMENT.md) | Development implementation and deferred acceptance gates |
+| [CHANGELOG.md](CHANGELOG.md) | Notable changes per edition |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, checks and pull request rules |
+| [SECURITY.md](SECURITY.md) | Security model and reporting |
 | [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) | Release gates and their status |
 | [docs/PRODUCT_GAP_ANALYSIS_33.md](docs/PRODUCT_GAP_ANALYSIS_33.md) | Product gaps and the 33+ roadmap |
 | [docs/HYBRID_AI.md](docs/HYBRID_AI.md) | Device, cloud and rules provider contract |

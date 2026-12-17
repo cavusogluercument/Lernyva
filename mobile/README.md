@@ -5,9 +5,9 @@
 > Dev.4: Cihaz içi fotoğraf/PDF OCR, düzenlenebilir el yazısı tanıma, beş ana hedefli Çalışma alanı ve gerçek kayıtlardan öğrenme özeti. Android derleme ve çalışma zamanı doğrulaması bekliyor.
 > Dev.5: Kaynağa dayalı akıllı çalışma seansı; cevabı gizli hatırlama, pekiştirme turu, kavram haritası, kendi anlatımından defter notu, devam edilebilir seans ve SHA-256 eşleştirmeli OCR yedekleme. Test senaryoları yazıldı; henüz çalıştırılmadı, bulut dağıtılmadı.
 
+[Ürün yol haritası ve yayın kapıları](../docs/PRODUCT_ROADMAP.md).
 
-
-Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
+16.0.0 referans önizlemesi Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketidir. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
 ## Android 16.0.0 önizlemesi
 
@@ -39,13 +39,13 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 ### 7.0.0 — Sınav kanıtı / sade gezinme
 - 5 ana sekme ve 19 bağlamsal ekran. 34 eski sayfa Android'de açılmaz; uyumluluk için eski PWA kodu ve veriler saklanır. QA yalnız güncel rotaları çeker.
 - Hedef doğruluk oranı, konu bazlı gerçek soru kanıtı (son deneme / benzersiz soru), doğru-yanlış-boş ayrımı, yetersiz veri uyarısı ve gerçek sorularla mini prova.
-- Ölçüm bir başarı tahmini veya sınav garantisi değildir. [7.0 denetimi](UI_AUDIT_7.0.md).
+- Ölçüm bir başarı tahmini veya sınav garantisi değildir. [7.0 denetimi](archive/UI_AUDIT_7.0.md).
 
 ### 6.0.0 — Library / sınav rotası
 - Klasik kütüphane, gün ışığı ve gece sahneleri; isteğe bağlı sentezlenmiş ortam sesleri, aynı sahneli derin odak.
 - Sınav tarihi, süre bütçesi ve konu listesiyle açıklanabilir çalışma rotası. Zor/orta/iyi değerlendirmesi sonraki tekrar tarihini belirler. Gerçek odak görevine bağlanır.
 - CPU/WASM ile 0.5B ve resmi 1.5B Q4_K_M seçenekleri, ayrı model önbelleği ve dosya doğrulaması. Model boyutları 409 MiB / 1.04 GiB. 1.5B gerçek üretim ve önbellek testi geçti, Türkçe bilgi doğruluğu geçmedi; deneysel sohbet, kaynak tabanlı çalışma öne çıkarılır.
-- [Gerçek denetim ve yayın kapıları](UI_AUDIT_6.0.md).
+- [Gerçek denetim ve yayın kapıları](archive/UI_AUDIT_6.0.md).
 
 ### 5.0.0 — Iris / CPU AI
 
@@ -53,14 +53,14 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Android WebGPU yerine paketlenmiş Wllama 2.3.7 / WebAssembly CPU motorunu kullanır. GPU bağdaştırıcısı, WebGPU testi veya API anahtarı gerekmez. Web/PWA motoru değişmedi.
 - Sabitlenmiş resmi Qwen2.5-0.5B-Instruct Q4_0 GGUF modeli (428730208 bayt / 409 MiB) kullanıcının onayıyla bir kez indirilir veya dosyadan alınır. SHA-256 doğrulanır; OPFS önbelleğine kaydedilir. Model APK'ya dahil değildir.
 - Gerçek yerel üretim testi sonrası model hazır kabul edilir. Küçük modelin bilgi doğruluğu, dil yeteneği ve hız sınırlıdır; düşük RAM ve WebView uyumsuzluğu cihaz testi gerektirir. Kaynak analizi indirmesiz kalır ve dil modeli gibi sunulmaz.
-- CPU motoru için [denetim ve testler](UI_AUDIT_5.0.md). Qwen modelini içeren gerçek, GPU kapalı Chromium testini tekrarlamak için BILVION_CPU_TEST_MODEL ve BILVION_CHROMIUM_PATH değişkenlerini ayarlayıp `node tests/cpu-browser.mjs` çalıştırın.
+- CPU motoru için [denetim ve testler](archive/UI_AUDIT_5.0.md). Qwen modelini içeren gerçek, GPU kapalı Chromium testini tekrarlamak için BILVION_CPU_TEST_MODEL ve BILVION_CHROMIUM_PATH değişkenlerini ayarlayıp `node tests/cpu-browser.mjs` çalıştırın.
 
 ### 4.0.0 — Signature (önceki sürüm)
 - Özgün B monogramı ve temaya uyan işlevsel ikonlar; Android başlatıcı, açılış ve çalışma alanında ortak kimlik.
 - Beş ana hedef, tabletlerde sol gezinme, bağlamsal geri düğmesi ve erişilebilir gizli/aktif menü durumları.
 - Ana ekranda kompakt hedef ve sayaç; tam ekran odak ve ayar ikonu sayaçta. Geniş ekranda günlük plan ve sayaç yan yana.
 - AI mod seçimleri dengeli, tek bir etkin gezinme durumu; önceki yerel analiz, isteğe bağlı cihaz modeli ve kayıtlar korunur.
-- [4.0 tasarım ve test denetimi](UI_AUDIT_4.0.md).
+- [4.0 tasarım ve test denetimi](archive/UI_AUDIT_4.0.md).
 
 ### 3.0.0 — Study Studio
 - Yeşil mürekkep/kâğıt renk sistemi, daha yalın başlık, iki temada yeni sayaç ve AI paneli, beş temel sekme.
@@ -68,7 +68,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Tek dokunuşla görev seçip normal odak seansını başlat; plan bloğu ve sayaç süresi ayrı gösterilir. Mevcut aktif/duraklatılmış seans değiştirilmez.
 - Üç canlı sayaç: kalan plan blokları, açık görevler, tekrar zamanı gelen kartlar.
 - AI sonucu kaynak kanıtıyla düzenlenebilir ders notuna kaydedilebilir; aynı sonuç ikinci kez eklenmez. Model ayarları yalnız üretken cihaz motoru seçildiğinde öne çıkar.
-- [3.0 gerçek emülatör girdisi ve tasarım denetimi](UI_AUDIT_3.0.md).
+- [3.0 gerçek emülatör girdisi ve tasarım denetimi](archive/UI_AUDIT_3.0.md).
 
 ### 2.2.0 — AI merkezi
 - Sabit alt gezinmenin merkezindeki AI: Özet ve kart, Kaynağa sor, Prova, Plan, Sohbet.
@@ -78,7 +78,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Tamamlanmamış görevlerden çalışma planı oluştur; planı onayla, çakışmasız biçimde takvime aktar.
 - Sohbet geçmişi oturum içi, sınırlı ve silinebilir. Yapılandırılmış geçit olursa bildirim açık kullanıcı eylemiyle gönderilir; çevrimdışı önizlemede rapor kopyalanabilir ama sunucuya ulaşmaz.
 - Menü yalnız Denemeler, Sözlü prova ve Ayarlar; mevcut çalışma kayıtları korunur.
-- [2.2 denetim ve doğrulama notları](UI_AUDIT_2.2.md).
+- [2.2 denetim ve doğrulama notları](archive/UI_AUDIT_2.2.md).
 
 ### 2.1.0 — çevrimdışı yerel AI ve tek amaçlı çalışma bölümleri
 - Menü: Yerel AI asistanı, Denemeler, Sözlü prova, Ayarlar. Görevler Plan bölümünde erişilebilir.
@@ -89,7 +89,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Önizlenen yerel çalışma planını kullanıcının seçtiği gün ve saatten takvime ekle. Mevcut planla çakışma varsa hiç kayıt oluşturulmaz. Kart kayıtları açık onayla eklenir.
 - Bulut kapalı önizleme; hiçbir kullanıcı API anahtarı almaz. Yerel model indirmesi yalnız açık onayla.
 - 2.1 cihaz testi hedefi: 186 ekran (84 ana/alt bölüm, 1 menü, 8 açılır/AI durum × 2 tema).
-- [2.1 cihaz QA ve ürün denetimi](UI_AUDIT_2.1.md).
+- [2.1 cihaz QA ve ürün denetimi](archive/UI_AUDIT_2.1.md).
 
 ### Kişiselleştirilebilir ana ekran ve analiz
 
@@ -106,7 +106,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Ayarlar görünüm/kısayollar, sayaç/bildirim, yedek ve aktarım satırları, açılır profil/dil ve gizlilik bölümlerini bir araya getirir.
 - Tek arama 15 sade sayfa hedefi ve gerçek kullanıcı kayıtlarını arar. Eski kısayolların kimlikleri taşınır; eski hızlı notlar silinmez.
 - Çekim aracı (79 ana/alt bölüm + 1 menü + 2 Ayarlar ayrıntısı) × iki tema = 164 hedef görüntü alır.
-- Diğer Android özellikleri ve yerel veri kontrolleri korunur. [Ürün denetimi](UI_AUDIT_1.9.md).
+- Diğer Android özellikleri ve yerel veri kontrolleri korunur. [Ürün denetimi](archive/UI_AUDIT_1.9.md).
 
 ### 1.6.0 çalışma akışları
 

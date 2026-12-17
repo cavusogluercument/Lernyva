@@ -1,4 +1,4 @@
-# BILVION Focus 17.0.0-dev.1 — Bilvion Technology
+# BILVION Focus 17.0.0-dev.1–dev.5 — Bilvion Technology
 **Development snapshot — no new-version QA, Android build, emulator test or production release performed.**
 Stable 16.0.0 remains the reference release. Feature work is isolated until the requested final test phase.
 
@@ -56,3 +56,8 @@ The gateway accepts consented bounded audio via POST /transcribe; returns text f
 - Reflect in one's own words; explicitly save the reflection as a notebook note, or add weak/all source cloze cards to the existing spaced review queue without duplicates. Open the excerpt as an editable source-mode AI draft or use the existing source-bound voice oral practice; no automatic network transfer or new API key. This is not a new generative model or an automated grade; full semantic tutor quality remains a deployment/hardware validation gate.
 - OCR backup under existing Backup route. Explicitly export all or one document's saved page text (JSON up to 16 MiB, maximum 2,000 pages/64 documents, only PDF files up to 64 MiB each and 256 MiB combined hash budget). Original PDFs are not included. Restore checks SHA-256 and exact physical page count using the packaged PDF reader; if duplicate identical PDFs exist choose the original matching resource ID or skip ambiguity. No overwrite of existing OCR; conflicting duplicates are skipped, and all new entries are inserted atomically. Missing/unverifiable/invalid pages are reported. The backup is plain local JSON; it must be protected by the user. Normal source PDFs must be restored/imported separately. OCR privacy deletion remains.
 - Prepared focused deferred unit cases in mobile/tests/guided-study.test.mjs for real-source cloze provenance, reveal-before-grade, retry state, persistence validation, truncation and malformed OCR metadata. **Tests were not executed.** Additional final QA: session reopen/rotation/foreground background, storage errors, active study and exam interactions, source deleted after session creation, exact OCR restore to changed IDs and duplicate same-file IDs, corrupted backup, wrong PDF and page bounds, atomic rollback and native save cancellation. Android APK, emulator captures, cloud deployment and all final tests remain pending; stable main is unchanged.
+
+## Repository integration — 18 December 2026
+- Integrated the two main-only commits into this development branch; retained CI SDK setup, corrected `wrap-ansi` 7.0.0 lockfile dependency, documentation/archive changes and all dev.1–dev.5 source changes.
+- Android version remains 17.0.0-dev.5; this is integration maintenance, not a new feature release. `main` is not modified. No new test, build or deployment is implied.
+- Track remaining work and release acceptance in [the product roadmap](../docs/PRODUCT_ROADMAP.md).

@@ -1,4 +1,4 @@
-# BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
+# BILVION Focus — Bilvion Technology | Türkçe rehber
 
 > **17.0.0-dev.5 — geliştirme dalı:** PDF kalem katmanı ve PDF çıktısı, basınca duyarlı el yazısı defteri, ders kayıtları ve çalışma modları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](mobile/WORKSPACE_17_DEVELOPMENT.md).
 > Dev.3: Cihaz içi kaynak araması, kaynağa dayalı sözlü prova, akıllı günlük tekrar ve özelleştirilebilir Bilvi. Bulut sözlü prova sunucusu kaynak kodda mevcut, ancak kapalı ve dağıtılmadı.
@@ -7,7 +7,7 @@
 
 
 
-[English overview](README.md) · [Android 16.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.
+[Ürün yol haritası](docs/PRODUCT_ROADMAP.md) · [English overview](README.md) · [Android 16.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.
 
 ## Android 16.0.0
 Mobil sürüm hesabı veya kişisel API anahtarı olmadan yerel çalışma araçlarını sunar. Android kaynakları, CPU/WASM yerel AI, sınav salonu, derleme ve QA araçları `mobile/` altında bulunur. 15.0.1 emülatör görsel denetimi 100/100; 16.0.0 Bilvion Technology markası, genel asistan, mikrofonla soru yazma, sesli yanıt ve isteğe bağlı bulut fotoğraf çözümünü ekler. Küçük yerel model ChatGPT kalitesinde değildir; fiziksel cihaz ve canlı sınav doğrulaması, üretim imzası bekliyor. [Kurulum](mobile/README.md) · [Yayın kapısı](mobile/RELEASE_CHECKLIST.md).
