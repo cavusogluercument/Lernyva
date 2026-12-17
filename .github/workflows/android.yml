@@ -1,0 +1,105 @@
+name: BILVION Focus Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'mobile/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'worker/mobile-ai.mjs'
+      - 'mobile-ai-migrations/**'
+      - '.github/workflows/android.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'mobile/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/android.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bilvion-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install the SDK requested by Capacitor 9.2.0 / AGP 9.4.1
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+
+      - name: Build and verify unchanged web app
+        run: |
+          npm ci
+          npm run build-device
+          npm test
+          npm run preflight
+
+      - name: Install pinned native dependencies and verify bundle
+        working-directory: mobile
+        run: |
+          npm ci
+          npm test
+          mkdir -p "$RUNNER_TEMP/bilvion-widget-test"
+          javac -d "$RUNNER_TEMP/bilvion-widget-test" native/android/java/com/bilvion/focus/FocusWidgetState.java tests/FocusWidgetStateTest.java
+          java -ea -cp "$RUNNER_TEMP/bilvion-widget-test" com.bilvion.focus.FocusWidgetStateTest
+
+      - name: Mobile browser regression
+        working-directory: mobile
+        run: |
+          npx playwright-core install --with-deps chromium
+          npm run test:browser
+
+      - name: Produce APK and AAB
+        working-directory: mobile
+        run: npm run android:both
+
+      - name: Inspect artifacts
+        working-directory: mobile
+        run: |
+          set -euxo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$APK"
+          unzip -tq "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/bilvion-apk-badging.txt"
+          head -15 "$RUNNER_TEMP/bilvion-apk-badging.txt"
+          sha256sum "$APK" "$AAB"
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilvion-focus-android-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/outputs/bundle/release/*.aab

@@ -2,14 +2,17 @@
 
 [![BILVION Focus QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
 
-**32.0.0-rc.1 · Release candidate** · [Türkçe kurulum rehberi](README_TR.md)
+[![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
 
-BILVION Focus is a Turkish-first study environment that runs as a PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
+**Android 15.0.1 preview · Web 32.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
 
-> **Status:** release candidate with owner-only sign-in. The source, unit and synthetic workflow tests pass in CI. Cloudflare deployment, real email OTP and physical-device checks are still pending. See [Release status](#release-status).
+BILVION Focus is a Turkish-first study environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
+
+> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
 
 ## Contents
 
+- [Android 15.0.1](#android-1501)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
@@ -22,7 +25,27 @@ BILVION Focus is a Turkish-first study environment that runs as a PWA on Cloudfl
 - [Documentation index](#documentation-index)
 - [License](#license)
 
+## Android 15.0.1
+
+- Five primary destinations: Today, Plan, AI, Resources and Review; 24 active routes, 34 legacy routes retired in the mobile interface.
+- Focus timer, library ambience, offline PDF and notes, spaced repetition, exam preparation and a timed exam hall with optical answer sheet.
+- Source-grounded offline study tools and an optional CPU/WASM GGUF language model; compatible devices can use it without WebGPU after model setup. Model quality and actual Android inference are not yet fully validated.
+- Optional cloud AI gateway source is included, disabled by default; deployment requires the owner's infrastructure and consent controls.
+
+```sh
+npm ci
+npm run build-device
+cd mobile
+npm ci
+npm test
+npm run android:both
+```
+
+Use Node.js 24, Java 21 and the Android SDK configured for the pinned Capacitor version. The build generates the Android project from source. The debug APK and unsigned AAB are build outputs, not committed files. See [Android setup](mobile/README.md), [release checklist](mobile/RELEASE_CHECKLIST.md), [emulator QA](mobile/UI_AUDIT_15.0.1.md) and [Play launch draft](mobile/PLAY_LAUNCH.md).
+
 ## Features
+
+The following describes the separate web/PWA edition; the Android interface intentionally exposes fewer destinations.
 
 58 study menus, grouped by module:
 
@@ -66,6 +89,9 @@ Only `/api/*` runs the Worker first. Everything else is served as static assets 
 
 | Path | Purpose |
 | --- | --- |
+| `mobile/` | Capacitor Android source overlays, build scripts, tests and release docs |
+| `mobile-ai-migrations/` | Optional AI gateway quota schema |
+| `.github/workflows/android.yml` | Android CI and build artifacts |
 | `web/` | PWA front end and bundled third-party assets with their licenses |
 | `worker/` | Cloudflare Worker: Access JWT verification and API |
 | `migrations/` | D1 schema migrations (`0000`–`0003`) |
@@ -157,7 +183,8 @@ This RC has had no third-party security audit and no live Cloudflare validation.
 | Samsung A56 | Mic, Turkish TTS and camera passed earlier. No standard WebGPU adapter and an STT warning in the prior report. Retest pending. |
 | RTX 4060 physical model benchmark | Pending |
 | iOS physical device | Not verified |
-| Native Android/iOS binaries | Not included. This is a PWA. |
+| Android 15.0.1 | 39/39 mobile unit tests, successful preview build, 100/100 emulator captures; production signing, physical-device AI and live exam pending. |
+| Native iOS | Not implemented in this release. |
 | Public multi-user registration | Out of scope for this RC |
 
 No user data, credentials, model weights or production database exports are included. Full gate list: [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md). Roadmap: [docs/PRODUCT_GAP_ANALYSIS_33.md](docs/PRODUCT_GAP_ANALYSIS_33.md).
@@ -166,6 +193,9 @@ No user data, credentials, model weights or production database exports are incl
 
 | Document | Topic |
 | --- | --- |
+| [mobile/README.md](mobile/README.md) | Android setup and feature guide |
+| [mobile/UI_AUDIT_15.0.1.md](mobile/UI_AUDIT_15.0.1.md) | Actual emulator QA and limitations |
+| [mobile/MOBILE_AI_DEPLOY.md](mobile/MOBILE_AI_DEPLOY.md) | Optional cloud AI deployment |
 | [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) | Release gates and their status |
 | [docs/PRODUCT_GAP_ANALYSIS_33.md](docs/PRODUCT_GAP_ANALYSIS_33.md) | Product gaps and the 33+ roadmap |
 | [docs/HYBRID_AI.md](docs/HYBRID_AI.md) | Device, cloud and rules provider contract |
