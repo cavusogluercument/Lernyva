@@ -1,0 +1,12 @@
+{
+  "appId": "com.bilvion.focus",
+  "appName": "BILVION Focus",
+  "webDir": "public",
+  "backgroundColor": "#0d1020",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

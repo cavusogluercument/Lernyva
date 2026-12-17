@@ -1,0 +1,6 @@
+node_modules/
+public/
+.public-*/
+android/
+*.jks
+*.keystore

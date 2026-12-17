@@ -1,0 +1,11 @@
+# BILVION Focus 2.0.0 — AI ve erişilebilir gezinme (17.12.2026)
+- Menü en solda, ardından Bugün / Plan / Kaynaklar / Tekrar. Sol açılır panelin dört satırı değişmedi. İkinci arama veya yeni alt sekme yok.
+- AI çalışma asistanı mevcut coach görünümünü kullanır. Bugün, Plan, Kaynaklar ve PDF okuyucudan bağlamsal erişim. Kaynak özeti, kanıt alıntılı hafıza kartları, süre ve hedef ile kişisel plan taslağı. Kart kaydetme yalnız açık eylemle, çift kayıt önleme.
+- Kullanıcı API anahtarı istemeyen ayrı Cloudflare geçidi; gerçek API anahtarı yalnız sunucuda. İstek sınırı, D1 atomik günlük kota, yapılandırılmış yanıt, kaynak alıntısı, bulut giriş/çıkış moderasyonu, açık onayla çıktı bildirimi. PWA'nın özel uçları değiştirilmez.
+- Yerel model mevcut çalışma zamanı üzerinden; indirme ve GPU desteği kullanıcı onaylıdır. Cihaz içi model gerçek üretim testi olmadan hazır gösterilmez. Bu önizleme APK'sında merkezi geçit henüz yapılandırılmadı.
+- 27 kök test, 43 preflight, 18 mobil test, saf widget JVM testi. Gradle testDebugUnitTest offline ortamda JUnit 4.13.2 önbelleği olmadığı için çalışmadı; saf JVM widget testi ayrı çalıştırıldı.
+- Chromium 58 görünüm, 79 ana/alt bölüm × iki tema, 316 görünüm ölçümü, 248 ekran görüntüsü, 6 açılır durum, 4 menü ölçümü. Sıfır JS hata, belge yatay taşması ve 44 px altı ölçülen kontrol. 14 önceden var olan iç çizim/tablo alanı gerçek cihazda kaydırma kontrolü gerektiriyor.
+- AI tarayıcı testi gerçek UI ve kontrollü yerel model yanıtı; ayrıca merkezi geçit yapılandırılmış test APK web paketi ile bulut onayı, plan ve çıktı raporu sahte HTTP üzerinden doğrulandı. Canlı model veya Cloudflare yayın testi değildir.
+- APK/AAB derlemesi başarılı; 79 dosya hash eşleşmesi ve ZIP CRC doğrulandı; 1.9 ile aynı debug sertifikası, versionCode 11. AAB imzasız.
+- Yeni gerçek Android çekim hedefi (79 + 1 + 3) × 2 = 166 görüntü. Model yüklemesi veya gerçek AI isteği otomatik başlatılmaz.
+- Açık kalanlar: Cloudflare hesabı/gerçek geçit yayını, kullanıcıya açık gerçek model testleri, ağ/güvenlik/doğrulanmış veri politikası, bütçe takibi, gerçek GPU/Android testleri, üretim imzası, mağaza değerlendirmesi.
