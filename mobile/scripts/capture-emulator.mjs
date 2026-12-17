@@ -62,6 +62,7 @@ try{
  const detailStates=initial.flatMenu?[...initial.settingsDetails.map(x=>x.id),'aiQuestion','aiPlan','aiQuiz','aiTutor']:[];
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName};
  const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;
+ properties.cpu=await evaluate("({webgpu:!!navigator.gpu,wasm:typeof WebAssembly==='object',opfs:!!navigator.storage?.getDirectory,cpuSupported:typeof deviceSupported26==='function'&&deviceSupported26()})");
  const checkpoint=()=>writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});

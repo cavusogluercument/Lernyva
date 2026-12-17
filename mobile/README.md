@@ -2,18 +2,26 @@
 
 Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 4.0.0 önizlemesi
+## Android 5.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 72 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 84 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
 
-### 4.0.0 — Signature
+### 5.0.0 — Iris / CPU AI
+
+- Gece mavisi, krem ve amber odak renkleri; özgün B ikonu, yatay sayaç, yeni yüzer alt gezinme ve sade sol menü.
+- Android WebGPU yerine paketlenmiş Wllama 2.3.7 / WebAssembly CPU motorunu kullanır. GPU bağdaştırıcısı, WebGPU testi veya API anahtarı gerekmez. Web/PWA motoru değişmedi.
+- Sabitlenmiş resmi Qwen2.5-0.5B-Instruct Q4_0 GGUF modeli (428730208 bayt / 409 MiB) kullanıcının onayıyla bir kez indirilir veya dosyadan alınır. SHA-256 doğrulanır; OPFS önbelleğine kaydedilir. Model APK'ya dahil değildir.
+- Gerçek yerel üretim testi sonrası model hazır kabul edilir. Küçük modelin bilgi doğruluğu, dil yeteneği ve hız sınırlıdır; düşük RAM ve WebView uyumsuzluğu cihaz testi gerektirir. Kaynak analizi indirmesiz kalır ve dil modeli gibi sunulmaz.
+- CPU motoru için [denetim ve testler](UI_AUDIT_5.0.md). Qwen modelini içeren gerçek, GPU kapalı Chromium testini tekrarlamak için BILVION_CPU_TEST_MODEL ve BILVION_CHROMIUM_PATH değişkenlerini ayarlayıp `node tests/cpu-browser.mjs` çalıştırın.
+
+### 4.0.0 — Signature (önceki sürüm)
 - Özgün B monogramı ve temaya uyan işlevsel ikonlar; Android başlatıcı, açılış ve çalışma alanında ortak kimlik.
 - Beş ana hedef, tabletlerde sol gezinme, bağlamsal geri düğmesi ve erişilebilir gizli/aktif menü durumları.
 - Ana ekranda kompakt hedef ve sayaç; tam ekran odak ve ayar ikonu sayaçta. Geniş ekranda günlük plan ve sayaç yan yana.
@@ -162,7 +170,7 @@ Tarayıcı regresyonu, gerçek paketlenmiş HTML üzerinde sayacı, görev kayı
 
 ## 2.0 — AI çalışma asistanı ve sol menü
 - AI asistanı Bugün, Plan ve Kaynaklar'da bağlamsal giriş sunar. Kaynak özeti, kaynak alıntılı kartlar, hedef/süreye göre çalışma planı.
-- Cihaz içi model, WebGPU uyumu, açık indirme onayı ve gerçek yerel üretim testi ister. Başarısız veya desteklenmeyen cihazlarda klasik araçlar kalır.
+- Android 5.0 cihaz içi model, CPU/WASM ve OPFS uyumu, açık indirme onayı ve gerçek yerel üretim testi ister. Başarısız veya desteklenmeyen cihazlarda klasik araçlar kalır.
 - Ayrı, merkezi bulut geçidi, kullanıcı API anahtarı istemez. Yapılandırılmamış APK'da bulut devre dışıdır. PWA'nın özel hesap, sesli bulut, sosyal ve eşitleme uçları hâlâ kapalı. [Sunucu yayını ve maliyet/gizlilik kapıları](MOBILE_AI_DEPLOY.md).
 - Her kaynak alıntısı doğrulanır; üretilen kartlar sadece kullanıcı onayıyla kaydedilir.
 

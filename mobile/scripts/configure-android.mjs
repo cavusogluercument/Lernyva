@@ -58,7 +58,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     await writeFile(resolve(res, 'mipmap-anydpi-v26', name), adaptive);
   }
   await writeFile(resolve(res, 'values', 'ic_launcher_background.xml'), `<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">#172F25</color></resources>
+<resources><color name="ic_launcher_background">#222946</color></resources>
 `);
   const styles = resolve(res, 'values', 'styles.xml');
   let theme = await readFile(styles, 'utf8');
@@ -66,12 +66,12 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   if (!theme.includes(launch)) throw new Error('Review Android splash theme template');
   if (!theme.includes('windowSplashScreenAnimatedIcon')) {
     theme = theme.replace(launch, launch + `
-        <item name="windowSplashScreenBackground">#172F25</item>
+        <item name="windowSplashScreenBackground">#222946</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/bilvion_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`);
-    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#172F25</item>');
+    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#222946</item>');
   }
-  theme=theme.replace(/#111629/g,'#172F25');
+  theme=theme.replace(/#111629/g,'#222946');
   await writeFile(styles, theme);
 
   await writeFile(resolve(res,'drawable','ic_stat_focus.xml'), `<?xml version="1.0" encoding="utf-8"?>
@@ -87,7 +87,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 15').replace(/\bversionName "[^"]+"/, 'versionName "4.0.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 16').replace(/\bversionName "[^"]+"/, 'versionName "5.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';

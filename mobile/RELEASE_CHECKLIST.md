@@ -1,4 +1,4 @@
-# BILVION Focus Android 4.0.0 — yayın kapısı
+# BILVION Focus Android 5.0.0 — yayın kapısı
 
 Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 15. İmzasız AAB doğrudan telefona kurulmaz.
 
@@ -25,7 +25,7 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 
 - [ ] Bulut modunu yayınlayacaksan merkezi geçit, gerçek cihaz ve gerçek sağlayıcı hesabı; kota, maliyet, kötüye kullanım ve ağa erişim testi. Bulut kapalı kalabilir.
 - [ ] Uygunsuz çıktı denetimi, gerçekten iletilen uygulama içi bildirim ve düzenli güvenlik inceleme süreci; gizlilik/saklama sürelerini doğrula.
-- [ ] Gerçek WebGPU model indirme, yerel üretim, düşük RAM ve uyumsuz telefon testleri.
+- [ ] Gerçek CPU model indirme, yerel üretim, düşük RAM ve uyumsuz telefon testleri.
 
 ## Üretim yayınlama
 
@@ -59,3 +59,9 @@ Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın 
 - [ ] Bağlamsal geri eylemi ve cihaz geri hareketi; menü, Escape, TalkBack ve klavye odak düzeni.
 - [ ] Android sistem yazı büyütme, kontrast, dokunma hedefleri, gerçek safe-area ve launcher/splash kırpma.
 - [ ] 3.0 verileri ve önizleme imzası ile yükseltme; yerel LLM gerçek donanım doğrulaması.
+
+## 5.0 ek doğrulamalar
+- [x] GPU kapalı Chromium: resmi GGUF dosyasının SHA-256 doğrulaması, gerçek model üretimi, önbellekten tekrar yükleme.
+- [ ] Android API 37 emülatör: WebView CPU/WASM, GGUF dosya seçici ve resmi indirme, üretim, yeniden başlatma ve uçak modu.
+- [ ] Fiziksel düşük/orta/yüksek RAM telefon ve tabletlerde hız, bellek, ısınma, depolama ve kesinti testleri.
+- [ ] Türkçe/İngilizce serbest yanıtların ve kaynak temelli yapılandırılmış çıktının kalite değerlendirmesi.

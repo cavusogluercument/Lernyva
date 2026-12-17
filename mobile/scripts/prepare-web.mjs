@@ -56,7 +56,7 @@ async function adaptScripts(root) {
     ['<html lang="tr">', '<html lang="tr" class="bilvion-android">'],
     ['</head>', '<link rel="stylesheet" href="/android-ui.css"></head>'],
     ['<script src="/pdf-compat.js">', '<script src="/android-shell.js"></script><script src="/pdf-compat.js">'],
-    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script><script src="/android-dashboard-core.js"></script><script src="/android-dashboard.js"></script><script src="/android-tools-core.js"></script><script src="/android-tools.js"></script><script src="/android-experience.js"></script><script type="module" src="/android-ai.mjs"></script>']
+    ['<script src="/v31.js"></script>', '<script src="/v31.js"></script><script src="/android-ui.js"></script><script src="/android-focus-core.js"></script><script src="/android-focus.js"></script><script src="/android-dashboard-core.js"></script><script src="/android-dashboard.js"></script><script src="/android-tools-core.js"></script><script src="/android-tools.js"></script><script src="/android-experience.js"></script><script src="/android-cpu-ui.js"></script><script type="module" src="/android-ai.mjs"></script>']
   ]);
   await patch('app.js', [
     ['function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};save()}', 'function persistTimer(){data.timer={mode,remaining,running,end,cycle,selected,phaseStarted};const saved=save();globalThis.BilvionFocusRuntime?.sync(saved);return saved}'],
@@ -138,16 +138,33 @@ export async function prepareWeb(source, destination) {
     // Android-specific brand, without changing the hosted PWA.
     await writeFile(resolve(staging,'icon-192.png'),brandIcon192);
     await writeFile(resolve(staging,'icon-512.png'),brandIcon512);
-    const extras = ['/android-ui.css', '/android-ui.js', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js','/android-ai.mjs','/android-ai-core.mjs'];
+    const extras = ['/android-ui.css', '/android-ui.js', '/android-cpu-ui.js', '/android-cpu-core.mjs', '/android-cpu-worker.mjs', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js','/android-ai.mjs','/android-ai-core.mjs'];
     for (const path of extras) await cp(resolve(mobileRoot, 'native', '.' + path), resolve(staging, '.' + path));
+    // Bundled, version-pinned CPU inference runtime and streaming SHA-256 verifier.
+    // No remote scripts or WASM are needed after the APK is installed.
+    const vendor=resolve(staging,'cpu-vendor'),deps=resolve(mobileRoot,'node_modules');
+    const {mkdir}=await import('node:fs/promises');
+    await mkdir(resolve(vendor,'hash'),{recursive:true});
+    const w=resolve(deps,'@wllama/wllama'),h=resolve(deps,'@noble/hashes');
+    if(JSON.parse(await readFile(resolve(w,'package.json'),'utf8')).version!=='2.3.7'||JSON.parse(await readFile(resolve(h,'package.json'),'utf8')).version!=='1.8.0')throw Error('Unexpected CPU runtime version');
+    await cp(resolve(w,'esm/index.js'),resolve(vendor,'wllama.js'));
+    await cp(resolve(w,'esm/single-thread/wllama.wasm'),resolve(vendor,'wllama.wasm'));
+    await cp(resolve(w,'LICENCE'),resolve(vendor,'wllama-LICENCE.txt'));
+    await cp(resolve(h,'LICENSE'),resolve(vendor,'hash-LICENSE.txt'));
+    for(const name of ['sha2','_md','_u64','utils','crypto']){
+      let src=await readFile(resolve(h,'esm',name+'.js'),'utf8');
+      if(name==='utils')src=replaceExactly(src,"from '@noble/hashes/crypto'","from './crypto.js'",'noble utils');
+      await writeFile(resolve(vendor,'hash',name+'.js'),src);
+    }
+    const vendorAssets=['/cpu-vendor/wllama.js','/cpu-vendor/wllama.wasm','/cpu-vendor/wllama-LICENCE.txt','/cpu-vendor/hash-LICENSE.txt',...['sha2','_md','_u64','utils','crypto'].map(x=>'/cpu-vendor/hash/'+x+'.js')];
     const manifest = {};
-    for (const path of [...core, ...extras]) {
+    for (const path of [...core, ...extras, ...vendorAssets]) {
       manifest[path] = createHash('sha256').update(await assetBytes(staging, path)).digest('hex');
     }
     await writeFile(resolve(staging, 'android-shell.js'), shellSource(manifest));
     await rm(destination, { recursive: true, force: true });
     await rename(staging, destination);
-    return { core: core.length + extras.length, lazy: lazy.length };
+    return { core: core.length + extras.length + vendorAssets.length, lazy: lazy.length };
   } finally {
     await rm(staging, { recursive: true, force: true });
   }

@@ -24,7 +24,7 @@ const question=el('textarea','field');question.id='androidAiQuestion';question.r
 const minutes=el('input','field');minutes.id='androidAiMinutes';minutes.type='number';minutes.min='10';minutes.max='480';minutes.value='60';
 const questionWrap=wrap('Sorun','Your question',question),timeWrap=wrap('Süre (dakika)','Minutes',minutes);
 const engine=el('select','field');engine.id='androidAiEngine';
-for(const [value,a,b] of [['local','Cihaz içi kaynak analizi','On-device source analysis'],['device','Qwen · yerel dil modeli','Qwen · local language model'],['cloud','Bulut AI (isteğe bağlı)','Cloud AI (optional)']]){const o=label(el('option'),a,b);o.value=value;engine.append(o)}
+for(const [value,a,b] of [['local','Cihaz içi kaynak analizi','On-device source analysis'],['device','Qwen · CPU dil modeli','Qwen · CPU language model'],['cloud','Bulut AI (isteğe bağlı)','Cloud AI (optional)']]){const o=label(el('option'),a,b);o.value=value;engine.append(o)}
 const gateway=globalThis.BilvionAndroid.aiGateway;engine.value='local';
 const consent=el('input');consent.type='checkbox';consent.id='androidAiConsent';
 const consentLabel=el('label','android-ai-consent');consentLabel.append(consent,label(el('span'),'Seçili metni AI sunucusuna göndermeyi onaylıyorum. Hassas bilgi paylaşma.','I agree to send the selected text to the AI server. Do not include sensitive data.'));
@@ -68,7 +68,7 @@ panel.append(mode,tabs,modelRow,help,textWrap,sourceTools,goalImport,questionWra
 root.append(panel);
 // The existing verified Qwen/WebGPU loader is reused; model bytes are only fetched after consent.
 const devicePanel=$('devicePanel26'),oldDetails=devicePanel.closest('details'),deviceDetails=el('details','card android-ai-device');deviceDetails.id='androidAiDevice';
-deviceDetails.append(label(el('summary'),'Yerel dil modeli · Qwen','Local language model · Qwen'),devicePanel);
+deviceDetails.append(label(el('summary'),'Yerel model · CPU','Local model · CPU'),devicePanel);
 root.append(deviceDetails);oldDetails?.replaceWith(button('Cihaz içi AI ayarları','On-device AI settings',()=>{open('source');modelOpen.click();}));
 const oldCloud=$('voiceKeyPanel24')?.closest('details');if(oldCloud)oldCloud.classList.add('android-panel-hidden');
 $('voiceAIOption23').hidden=true;$('voiceAIOption23').disabled=true;$('voiceConsentRow23')?.classList.add('android-panel-hidden');$('voiceCloud26')?.classList.add('android-panel-hidden');
@@ -80,7 +80,7 @@ function countSource(){sourceCount.textContent=source.value.length.toLocaleStrin
 function updateModel(){
  const ready=deviceIsReady26(),supported=deviceSupported26(),loading=!!deviceOp26;
  modelLabel.textContent=ready?tr('● Qwen modeli hazır','● Qwen model ready'):loading?tr('◉ Model işlemi sürüyor','◉ Model operation in progress'):tr('Cihaz içi üretken AI','On-device generative AI');
- modelHint.textContent=ready?deviceLoaded26.split('-').slice(0,2).join('-'):supported?tr('İlk kurulumda model indirmesi gerekir.','Initial model download required.'):tr('Bu cihazda WebGPU bulunamadı.','WebGPU not detected on this device.');
+ modelHint.textContent=ready?tr('Qwen 0,5B · GPU gerekmez','Qwen 0.5B · no GPU required'):supported?tr('409 MiB · Bir kez indir, çevrimdışı kullan.','409 MiB · download once, use offline.'):tr('WebView güncellemesi gerekli.','WebView update required.');
  modelOpen.textContent=ready?tr('Model ayarları','Model settings'):tr('Modeli hazırla','Set up model');
  modelOpen.disabled=busy;modelRow.classList.toggle('is-ready',ready);
 }
@@ -95,9 +95,9 @@ function refresh(){
  source.placeholder=plan?tr('Örn. Pediatri, zor: yenidoğan, aktif tekrar…','E.g. Pediatrics, hard: newborn care, recall…'):tr('Ders metnini yapıştır veya kütüphaneden seç…','Paste study text or choose from your library…');
  engine.querySelector('[value="device"]').disabled=quiz;engine.querySelector('[value="local"]').disabled=tutor;engine.querySelector('[value="cloud"]').disabled=ask||quiz||tutor||!gateway;
  engineDetails.hidden=quiz||tutor;consentLabel.hidden=!cloud;deviceDetails.hidden=engine.value!=='device';
- modelRow.hidden=engine.value!=='device'; // Don't interrupt offline study with model setup.
- const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Qwen ile cihazında sohbet et. Model yanılabilir; yanıtları doğrula.','Chat with Qwen on your device. Verify model answers.']};
- help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('Çevrimdışı · Cihaz içi analiz','Offline · On-device analysis'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('● Yerel dil modeli · Metin cihazda; ilk model indirmesi gerekli.','● Local language model · Text stays on device; initial download required.');
+ modelRow.hidden=quiz||plan; // CPU model is discoverable but never required for source analysis.
+ const descriptions={source:['Kaynağından önemli bilgileri çıkar ve hafıza kartları oluştur.','Extract key points and make flashcards.'],question:['Soruna kaynakta dayanak ara; yetersizse yanıt uydurulmaz.','Find supporting passages; abstain when insufficient.'],quiz:['Cevabı görmeden hatırla, eksiklerini tekrar listene ekle.','Recall before revealing; save the gaps to review.'],plan:['Hedeflerine ve ayırdığın süreye göre çalışma blokları hazırla.','Build study blocks from your goals and time.'],tutor:['Qwen CPU modeli ile cihazında sohbet et. Yanıtları doğrula.','Chat with Qwen on your device. Verify model answers.']};
+ help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('Çevrimdışı · Cihaz içi analiz','Offline · On-device analysis'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('CPU · Metin cihazda kalır; GPU gerekmez.','CPU · text stays on device; no GPU needed.');
  const names={source:['Özet ve kart oluştur','Create summary & cards'],question:['Yanıtı bul','Find answer'],quiz:['Provayı başlat','Start self-test'],plan:['Plan oluştur','Create plan'],tutor:['Gönder','Send']};
  generate.textContent=busy?tr('İşleniyor…','Working…'):tr(...names[selected]);
  for(const n of [mode,source,question,minutes,engine,consent,pickPdf,picker,loadSource,goalImport,generate])n.disabled=busy;
@@ -223,7 +223,14 @@ async function run(){
    else show(m==='question'?validateGroundedQuestion(raw,p):validate(raw,p),which);
   }
   if(id===job)status.textContent=tr(m==='quiz'?'Prova hazır.':'Taslak hazır.',m==='quiz'?'Self-test ready.':'Draft ready.');
- }catch(e){if(id===job)status.textContent=e?.name==='AbortError'?tr('İstek durduruldu veya zaman aşımına uğradı.','Request cancelled or timed out.'):String(e.message||e).slice(0,220)}
+ }catch(e){if(id===job){
+   // A small model may not follow the strict source schema. Use only the
+   // already available extractive analysis, visibly labelled, never fake AI.
+   if(which==='device'&&['source','question','plan'].includes(m)&&e?.name!=='AbortError'){
+    try{const fallback=localStudy({mode:m,text:source.value,question:question.value,minutes:minutes.value,language});show(fallback,'local');status.textContent=tr('Üretken model geçerli taslak tamamlayamadı. Çevrimdışı kaynak analizi gösteriliyor.','Generative model could not complete a valid draft. Showing offline source analysis.');}
+    catch{status.textContent=String(e.message||e).slice(0,220)}
+   }else status.textContent=e?.name==='AbortError'?tr('İstek durduruldu veya zaman aşımına uğradı.','Request cancelled or timed out.'):String(e.message||e).slice(0,220);
+ }}
  finally{if(id===job){if(which==='device'&&deviceOp26==='assistant'){deviceOp26='';paintDevice26()}busy=false;activeEngine='';controller=null;refresh()}}
 }
 mode.onchange=()=>{
@@ -240,7 +247,7 @@ source.oninput=()=>{consent.checked=false;clear();countSource()};minutes.oninput
 const action=(selector,a,b,m,pdf=false)=>{const target=document.querySelector(selector);if(!target)return;target.append(button(a,b,()=>open(m,pdf),'btn android-ai-open'))};
 action('#androidPlanTools','AI ile planla','Plan with AI','plan');action('#androidResourceTools','AI ile çalış','Study with AI','source');action('#androidPdfTools','Bu sayfayı AI ile çalış','Study this page with AI','source',true);
 // AI is also available in context, right beside the existing timer workspace.
-const homeAction=button('✦ AI ile öğren','✦ Learn with AI',()=>open('source'),'btn android-ai-home');homeAction.id='androidAiHome';
+const homeAction=button('AI ile öğren','Learn with AI',()=>open('source'),'btn android-ai-home');homeAction.id='androidAiHome';
 document.querySelector('#home .android-actions')?.append(homeAction);
 const privacy=$('androidPrivacy');privacy?.append(label(el('p','muted'),'AI: Varsayılan kaynak analizi çevrimdışıdır; Qwen isteğe bağlı ilk model indirmesi gerektirir. Yerel sohbet oturum belleğindedir. Bulut modu yalnızca açık onayla seçili metni BILVION geçidine ve OpenAI hizmetine gönderir. Kayıtlar otomatik gönderilmez.','AI: default source analysis is offline; Qwen requires an optional initial model download. Local chat is held in session memory. Cloud mode sends selected text only with consent to BILVION gateway and OpenAI. Records are not uploaded automatically.'));
 refresh();

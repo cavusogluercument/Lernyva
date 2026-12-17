@@ -1,4 +1,4 @@
-# BILVION Focus 4.0.0 — Google Play yayın taslağı
+# BILVION Focus 5.0.0 — Google Play yayın taslağı
 
 Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. Reklam, üyelik, topluluk ve hesap eşitlemesi sunulmaz. Bulut AI, merkezi geçit doğrulanıp devreye alındıktan sonra sunulabilir.
 
@@ -17,7 +17,7 @@ BILVION Focus ile kendi çalışma ritmini oluştur. Odak sayacın, görevlerin,
 • Odak: Pomodoro seansları, kısa ve uzun molalar, günlük süre hedefi ve isteğe bağlı seans bildirimleri.
 • Plan: Günlük görevleri ve çalışma bloklarını düzenle.
 • Kaynaklar: PDF ve metin dosyalarını cihazında sakla, PDF okuyucuyla çalış, not ve yer imi ekle.
-• AI çalışma asistanı: Metinleri çevrimdışı özetle, kaynak cümlelerinden kart ve prova oluştur, çalışma planı hazırla. Uyumlu telefonlarda opsiyonel yerel dil modeliyle sohbet et.
+• AI çalışma asistanı: Metinleri çevrimdışı özetle, kaynak cümlelerinden kart ve prova oluştur, çalışma planı hazırla. Uyumlu telefonlarda bir defalık model kurulumu sonrasında CPU tabanlı yerel dil modeliyle sohbet et; WebGPU veya kişisel API anahtarı gerekmez. Model yanıtları hata içerebilir.
 • Öğrenme: Kartlar oluştur, soru bankanı düzenle, denemeleri çöz ve yanlışlarını tekrar et.
 • İlerleme: Tamamlanan gerçek odak sürelerini ve 7/30 günlük çalışma geçmişini izle.
 • Tercihler: Açık/koyu tema, kişiselleştirilebilir kısayollar, isteğe bağlı Android widget'ı, yerel kayıt yedekleme.
@@ -45,11 +45,11 @@ EN: New study studio, suggested next step, save AI summaries into study notes, s
 
 ## Yayın varlıkları
 - 512 × 512 RGBA ikon; 1024 × 500 RGB tanıtım grafiği.
-- Gerçek 4.0 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
+- Gerçek 5.0 Android ekran görüntüleri emülatör cihaz testinden sonra seçilmeli (odak, plan, PDF, tekrar, tema). Chromium önizlemeleri yalnız tasarım doğrulaması içindir. [Gizlilik politikası taslağı](PRIVACY_POLICY_DRAFT.html) yayıncı iletişim bilgisi doğrulanmadan yayımlanmamalıdır.
 - Test kullanıcılarına gerçek, tarafsız geri bildirim sorun. Puan/yorum karşılığında ödül, olumlu yorum şartı veya garanti edilen mağaza sıralaması yok.
 
 ## Yayın kapısı
-- Üretim kimliği: com.bilvion.focus; versionName 4.0.0; versionCode 15; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
+- Üretim kimliği: com.bilvion.focus; versionName 5.0.0; versionCode 16; min API 26; hedef API 37. Önizleme APK ayrı kimlik taşır.
 - Play Console'da hedef API şartını tekrar doğrula. 31.08.2026 itibarıyla yeni uygulama/güncellemeler için API 36 veya üzeri talep edilir.
 - Geliştirici adı ve yayın/destek e-postası sahibinden doğrulanacak. Gizlilik politikasının TR/EN metnini, iletişim adresini ve yürürlük tarihini kesinleştir; erişilebilir HTTPS sayfası yayınla; uygulama içinden ve mağazadan erişimi test et.
 - Veri güvenliği formunu tüm gerçek veri akışları (işletim sistemi ses sağlayıcısı, olası ağ istekleri, açık kullanıcı dışa aktarma, yerel veriler) doğrulanmadan kesinleştirme. Android izinlerini Play Console beyanıyla eşleştir.
@@ -65,7 +65,7 @@ https://support.google.com/googleplay/android-developer/answer/9866151
 
 ## 2.2 yerel AI farkı
 - İnternet veya API anahtarı istemeyen yerel kaynak özetleme, hafıza kartı, kaynak cümlesi eşleştirme ve plana öncelik verme. Üretken dil modeli değildir; opsiyonel cihaz içi Qwen ayrı seçilir ve ilk model indirmesi ister.
-- Gerçek Android 4.0 testi tamamlanmadan mağaza ekran görüntülerini cihaz görüntüsü olarak sunmayın.
+- Gerçek Android 5.0 testi tamamlanmadan mağaza ekran görüntülerini cihaz görüntüsü olarak sunmayın.
 
 - Üretken AI için cihaz üzerindeki gerçek üretim, uygunsuz çıktı önleme ve uygulama içinden işleyen bildirim/inceleme (yalnız rapor kopyalama yeterli değildir) yayın öncesi doğrulanmalıdır.
 - Android uygulama kalite esasları: https://developer.android.com/quality ; https://developer.android.com/docs/quality-guidelines/core-app-quality

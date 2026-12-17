@@ -805,3 +805,109 @@
  .bilvion-android #home .welcome15 .goal-surface15{gap:6px;min-height:0!important}
  .bilvion-android #home .timer-card .cardhead small{display:none}
 }
+
+/* 5.0 — BILVION Studio. Paper, midnight ink, iris and a warm focus action. */
+.bilvion-android body{
+ --android-bg:#111525;--android-surface:#1b2136;--android-surface-raised:#252e4a;--android-line:#35415e;
+ --android-primary:#b7c2ff;--android-on-primary:#1c2546;--ink:#f4f5fa;--muted:#b9c1d8;
+ --accent:var(--android-primary);--bg:var(--android-bg);--panel:var(--android-surface);--panel2:var(--android-surface-raised);--side:var(--android-surface);--line:var(--android-line);
+ --studio-accent:#ffc681;--studio-hero:#222946;--studio-hero-line:#46537c;
+}
+.bilvion-android body.light{
+ --android-bg:#f6f4ef;--android-surface:#fffefa;--android-surface-raised:#e9ecfc;--android-line:#d5d9e5;
+ --android-primary:#404dbc;--android-on-primary:#fff;--ink:#1d243a;--muted:#505d78;
+ --accent:var(--android-primary);--bg:var(--android-bg);--panel:var(--android-surface);--panel2:var(--android-surface-raised);--side:var(--android-surface);--line:var(--android-line);
+ --studio-accent:#ffc681;--studio-hero:#222946;--studio-hero-line:#46537c;
+}
+.bilvion-android .topbar{border:0!important;box-shadow:none}
+.bilvion-android .topbar .iconbtn{background:var(--android-surface);border:1px solid var(--android-line);border-radius:14px}
+.bilvion-android .topbar .iconbtn[data-go=alerts]{position:relative}
+.bilvion-android .android-brand{font-size:15px!important;gap:8px!important}
+.bilvion-android .android-brand img{width:32px;height:32px;border-radius:12px}
+.bilvion-android .view:not(#home)>.pagehead{border-bottom:0!important;margin-bottom:12px;padding-bottom:0}
+.bilvion-android .view:not(#home)>.pagehead h1{font-size:30px;letter-spacing:-.05em;line-height:1.12}
+.bilvion-android .view:not(#home)>.pagehead p{font-size:13px;line-height:1.5}
+.bilvion-android .card,.bilvion-android .android-ai-panel,.bilvion-android .android-dash-plan,.bilvion-android .android-dash-insights{border-radius:20px;background:var(--android-surface);border:1px solid var(--android-line);box-shadow:none}
+.bilvion-android .android-workspace-switch{background:transparent;border:0;padding:0;gap:5px}
+.bilvion-android .android-workspace-tab{background:var(--android-surface);border:1px solid var(--android-line);border-radius:12px;min-height:48px}
+.bilvion-android .android-workspace-tab[aria-pressed=true]{background:var(--android-primary);border-color:var(--android-primary);color:var(--android-on-primary)}
+.bilvion-android .android-context-actions .btn,.bilvion-android .android-context-actions button{background:var(--android-surface);border-color:var(--android-line);min-height:46px;box-shadow:none}
+.bilvion-android .android-page-actions{margin-top:0}
+.bilvion-android .android-page-action{border-color:var(--android-primary);background:var(--android-primary);color:var(--android-on-primary);font-weight:750;min-height:46px}
+.bilvion-android .android-menu-flat{gap:0;margin:14px 0}
+.bilvion-android .android-destination-row{min-height:76px;border:0;border-bottom:1px solid var(--android-line);background:transparent;border-radius:0;padding:12px 8px}
+.bilvion-android .android-destination-row.android-menu-current{background:var(--android-surface-raised);border-radius:14px}
+.bilvion-android .android-destination-icon{background:var(--android-surface-raised);border-radius:15px}
+.bilvion-android .android-settings-list .android-destination-row{border-radius:0}
+.bilvion-android .android-settings-list .android-destination-row:last-child{border-bottom:0}
+.bilvion-android #home .welcome15{padding:4px 0!important;align-items:center;gap:12px;margin-bottom:10px}
+.bilvion-android #home .welcome15 h1{font-size:29px;line-height:1.08;font-weight:800}
+.bilvion-android #home .welcome15 .goal-surface15{border:1px solid var(--android-line);background:var(--android-surface);border-radius:17px;box-shadow:none}
+.bilvion-android #home .welcome15 #goalBtn{color:var(--android-primary);white-space:normal}
+.bilvion-android #home .timer-card,.bilvion-android body.light #home .timer-card{
+ --ink:#fbfaff;--muted:#cbd2ed;--android-primary:#ffc681;--android-on-primary:#242b45;--android-line:#46537c;--android-surface-raised:#374465;--android-bg:#222946;
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:13px;row-gap:8px;
+ padding:17px 16px!important;background:#222946;border-color:#39466c;border-radius:24px;color:var(--ink);box-shadow:none;
+}
+.bilvion-android #home .timer-card .cardhead,.bilvion-android #home .timer-card .tabs,.bilvion-android #home .timer-card .timer-task{grid-column:1/-1}
+.bilvion-android #home .timer-card .cardhead{margin:0}
+.bilvion-android #home .timer-card .cardhead h2{font-size:19px;color:#f8f7ff}
+.bilvion-android #home .timer-card .tabs,.bilvion-android body.light #home .timer-card .tabs{background:#1b223c;border:1px solid #46537c;width:100%;margin:0;justify-content:stretch;gap:3px;padding:3px}
+.bilvion-android #home .timer-card .tabs button,.bilvion-android body.light #home .timer-card .tabs button{color:#e1e5fb;flex:1;min-width:0;padding:6px 3px;white-space:normal;font-size:12px}
+.bilvion-android #home .timer-card .tabs button.active,.bilvion-android body.light #home .timer-card .tabs button.active{background:#46537c;color:#fff;border:1px solid #6d7bb0}
+.bilvion-android #home .timer-card .clockwrap{width:min(158px,100%);height:auto;aspect-ratio:1;margin:2px auto!important;grid-column:1;grid-row:3}
+.bilvion-android #home .timer-card .clock{color:#fff;font-size:clamp(30px,9vw,42px);font-weight:780;letter-spacing:-.055em}
+.bilvion-android #home .timer-card .clocklabel,.bilvion-android #home .timer-card .clockhint{color:#cbd2ed;font-size:10px;letter-spacing:.025em}
+.bilvion-android #home .timer-card #ring,.bilvion-android body.light #home .timer-card #ring{stroke:#ffc681}
+.bilvion-android #home .timer-card .controls{grid-column:2;grid-row:3;display:grid;grid-template-columns:1fr 1fr;justify-items:stretch;gap:8px;margin:0;min-width:0}
+.bilvion-android #home .timer-card .controls .start,.bilvion-android body.light #home .timer-card .controls .start{grid-column:1/-1;grid-row:1;min-width:0;width:100%;min-height:54px;background:#ffc681;color:#242b45;border-color:#ffc681;font-size:15px;padding:7px 3px}
+.bilvion-android #home .timer-card .controls .iconbtn{width:100%;min-width:44px;min-height:44px;background:#374465;border-color:#52618c;color:#edf0ff}
+.bilvion-android #home .timer-card .cardhead .iconbtn{background:#374465;border-color:#52618c;color:#edf0ff}
+.bilvion-android #home .timer-card .timer-task{margin:0;padding:6px 0 0;color:#d2d8f0;border-color:#46537c;font-size:12px}
+.bilvion-android #home .timer-card .timer-task select{color:#f9f9ff;background:#293652;max-width:100%;min-height:44px}
+.bilvion-android .android-dash-plan{padding:14px;border:1px solid var(--android-line)}
+.bilvion-android .android-plan-next{background:var(--android-surface-raised);border-radius:14px}
+.bilvion-android .android-today-counts{gap:5px}
+.bilvion-android .android-today-metric{background:transparent;border:0;border-radius:12px;min-height:58px}
+.bilvion-android .android-today-metric+ .android-today-metric{border-left:1px solid var(--android-line);border-radius:0}
+.bilvion-android .android-action{border-radius:16px;border:1px solid var(--android-line);background:var(--android-surface);min-height:76px}
+.bilvion-android .android-action-icon{background:var(--android-surface-raised);color:var(--android-primary)}
+.bilvion-android .android-ai-panel{padding:13px;gap:12px}
+.bilvion-android .android-ai-mode-grid{gap:6px}
+.bilvion-android .android-ai-mode{background:var(--android-surface-raised);border:1px solid transparent;min-height:60px;border-radius:15px;font-weight:700}
+.bilvion-android .android-ai-mode[aria-pressed=true]{background:var(--android-primary);color:var(--android-on-primary);border-color:var(--android-primary)}
+.bilvion-android .android-ai-mode[aria-pressed=true] [data-ui-icon]{color:var(--android-on-primary)}
+.bilvion-android .android-ai-model-row{background:var(--android-surface-raised);border:0;border-radius:15px;padding:12px}
+.bilvion-android .android-ai-panel .android-ai-model-btn{border:1px solid var(--android-line);background:var(--android-surface);color:var(--ink);min-height:44px}
+.bilvion-android .android-ai-panel textarea{background:var(--android-bg);border:1px solid var(--android-line);border-radius:15px;padding:13px;font-size:15px}
+.bilvion-android .android-ai-help{font-size:13px;line-height:1.4!important}
+.bilvion-android .android-ai-device .device-panel26{background:var(--android-surface);border:0;padding:8px 0}
+.bilvion-android .android-ai-device .device-panel26 .rowflex{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bilvion-android .android-ai-device #deviceLoad26{grid-column:1/-1;min-height:48px}
+.bilvion-android .android-ai-device #deviceCancel26:not([hidden]){grid-column:1/-1}
+.bilvion-android #androidCpuModelDownload,.bilvion-android #androidCpuModelImport{min-height:46px;display:grid;place-items:center;text-align:center;text-decoration:none;white-space:normal}
+.bilvion-android #androidCpuModelFile[hidden]{display:none!important}
+.bilvion-android .mobile-dock27{border:1px solid var(--android-line);background:var(--android-surface);box-shadow:0 7px 25px #0002;border-radius:20px}
+.bilvion-android .mobile-dock27 button.active{background:var(--android-primary);color:var(--android-on-primary);border-color:var(--android-primary)}
+.bilvion-android .mobile-dock27 #dockMore27.active{background:var(--android-primary);color:var(--android-on-primary)}
+.bilvion-android .mobile-dock27 #dockMore27:not(.active){color:var(--android-primary);background:transparent}
+@media(max-width:767px){
+ .bilvion-android .main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+ .bilvion-android body.has-mini15 .main{padding-bottom:calc(165px + env(safe-area-inset-bottom,0px))!important}
+ .bilvion-android .mobile-dock27{left:7px;right:7px;bottom:calc(5px + env(safe-area-inset-bottom,0px));padding:5px;gap:3px}
+ .bilvion-android .mobile-dock27 button{min-height:56px;border-radius:15px}
+ .bilvion-android .mini-focus15.show15{bottom:calc(83px + env(safe-area-inset-bottom,0px))}
+ .bilvion-android #home .welcome15{grid-template-columns:minmax(0,1fr) 126px!important}
+}
+@media(max-width:359px){
+ .bilvion-android #home .welcome15{grid-template-columns:minmax(0,1fr) 110px!important}
+ .bilvion-android #home .welcome15 h1{font-size:24px}
+ .bilvion-android #home .timer-card,.bilvion-android body.light #home .timer-card{column-gap:7px;padding:12px!important}
+ .bilvion-android #home .timer-card .clock{font-size:28px}
+ .bilvion-android .android-ai-device .device-panel26 .rowflex{grid-template-columns:1fr}
+}
+@media(min-width:768px){
+ .bilvion-android .mobile-dock27{border-radius:22px}
+ .bilvion-android #home .timer-card .clockwrap{width:min(195px,100%)}
+ .bilvion-android #home .timer-card .clock{font-size:44px}
+}
