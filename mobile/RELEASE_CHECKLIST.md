@@ -1,4 +1,4 @@
-# BILVION Focus Android 7.0.0 — yayın kapısı
+# BILVION Focus Android 15.0.0 — yayın kapısı
 
 Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 15. İmzasız AAB doğrudan telefona kurulmaz.
 
@@ -76,3 +76,8 @@ Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın 
 - [x] 35 otomatik birim testi, paketli Chromium smoke, 24 açık rota / 34 bloklu rota ve 133 görüntü; hata veya yatay taşma yok.
 - [ ] Fiziksel Android ve emülatörde güncelleme, veri korunması, yalnız 24 güncel ekranın taranması.
 - [ ] Gerçek soru bankası ve öğrenci hedefleriyle konu kanıtı, yanlış/boş tekrar ve mini prova; başarı garantisi iddia edilmez.
+
+## 15.0 salon doğrulamaları
+- [x] Soru bankası / kendi kitapçığı, kontrol ekranı, gerçek süreli sınav ve optik form, teslim, net değerlendirmesi, süre sonu ve devam akışı paketli Chromium işlev testleri.
+- [ ] Android emülatöründe yeni salon kontrol ekranı, gerçek WebView, geri düğmesi, uygulama arka planı, süre dolumu, anons ve büyük PDF.
+- [ ] Gerçek telefonda farklı ekran genişlikleri, donanım, erişilebilirlik, 1–180 dakikalık uzun oturum ve veri korunumu.

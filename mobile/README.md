@@ -2,16 +2,22 @@
 
 Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 7.0.0 önizlemesi
+## Android 15.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 88 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 90 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 15.0.0 — Sınav salonu
+- 24 ekran, beş ana sekme, üç menü satırı korunur. Sınav salonu ana sayfa hızlı erişimi, Plan, arama ve Denemeler üzerinden açılır.
+- Fotoğraflı salon, 4 prova şablonu, özel 1–100 soru / 1–180 dakika, PDF/basılı veya gerçek soru bankası, kontrol ekranı, isteğe bağlı sesler ve anons.
+- Gerçek süreli kitapçık/optik form, kaldığın sorudan devam, kalan süre / boş soru temposu, süre bitince teslim, net ve soru ekranı süre analizi. Önceki prova sonuçları aynı ekranda.
+- Basılı kitapçık puanı yalnız kullanıcı cevap anahtarını girerse hesaplanır; resmî sınav veya gözetim sistemi değildir. [15.0 denetimi](UI_AUDIT_15.0.md).
 
 ### 7.0.0 — Sınav kanıtı / sade gezinme
 - 5 ana sekme ve 19 bağlamsal ekran. 34 eski sayfa Android'de açılmaz; uyumluluk için eski PWA kodu ve veriler saklanır. QA yalnız güncel rotaları çeker.

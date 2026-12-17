@@ -266,7 +266,7 @@ try {
   assert.deepEqual(await page.locator('#androidMenuFlat [data-android-launch]').evaluateAll(nodes=>nodes.map(n=>n.dataset.androidLaunch)),['simulator','vivaVoice','profile']);
   assert.equal(await page.locator('#sidebar .nav-group15 button[data-view]:visible').count(),0,'All legacy catalog entries hidden');
   assert.equal(await page.locator('#navSearch6').isVisible(),false,'One global search only');
-  const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup','coach'];
+  const pageIds=['home','planner','library','synapse','tasks','simulator','vivaVoice','profile','atlas','booklet','notebook','cards','mistakes','stats','backup','coach','immersiveExam'];
   assert.deepEqual(await page.evaluate(()=>localRecords13().filter(r=>r.type==='view').map(r=>r.id).sort()),pageIds.sort());
   for(const id of ['simulator','vivaVoice']){
     await page.locator('#androidMenuFlat [data-android-launch="'+id+'"]').click();
@@ -620,6 +620,75 @@ try {
   assert.match(await page.locator('#androidStudyTopicList').innerText(),/80%/);
   if(process.env.BILVION_SCREENSHOT_DIR){await page.locator('#androidStudyTopicList .study-topic-item').first().scrollIntoViewIfNeeded();await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-evidence.png')});}
 
+  // A real full exam flow using the existing bank and paper engines.
+  await page.evaluate(()=>navigate('home'));
+  await page.locator('#androidExamHomeLink').click();
+  assert.equal(await active(),'immersiveExam');
+  assert.equal(await page.locator('#hallContinue10').isVisible(),false);
+  await page.locator('[data-exam-source="bank"]').click();
+  assert.equal(await page.locator('#androidExamStart').isEnabled(),false);
+  await page.locator('#hallCount10').fill('5');
+  await page.locator('#hallMinutes10').fill('15');
+  assert.equal(await page.locator('#androidExamStart').isEnabled(),true);
+  if(process.env.BILVION_SCREENSHOT_DIR){await page.evaluate(()=>scrollTo(0,0));await page.waitForFunction(()=>!document.getElementById('toast').classList.contains('show'));await page.waitForTimeout(350);await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-lobby.png')});}
+  await page.locator('#androidExamStart').click();
+  assert.equal(await page.locator('#preflight11').isVisible(),true);
+  assert.equal(await page.locator('#preflightNow11').isEnabled(),false);
+  if(process.env.BILVION_SCREENSHOT_DIR)await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-checkin.png')});
+  await page.locator('#preflightReady11').check();
+  await page.locator('#preflightNow11').click();
+  assert.equal(await page.locator('#examExperience10').isVisible(),true);
+  assert.equal(await page.locator('#examExperience10').getAttribute('data-desk21'),'paper');
+  assert.equal(await page.evaluate(()=>v4.active.questions.length),5);
+  await page.locator('#hallOptions10 button').first().click();
+  await page.locator('#hallNext10').click();
+  await page.locator('#hallFlag10').click();
+  assert.match(await page.locator('#androidExamPace').innerText(),/4 boş/);
+  if(process.env.BILVION_SCREENSHOT_DIR){await page.locator('#examExperience10').evaluate(e=>e.scrollTop=0);await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-room.png')});}
+  await page.locator('[data-hall-layout21="optical"]').click();
+  if(process.env.BILVION_SCREENSHOT_DIR)await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-optical.png')});
+  await page.locator('#hallOptical10 .optical-row10').nth(1).locator('.optical-bubble10').first().click();
+  assert.equal(await page.evaluate(()=>Object.keys(v4.active.answers).length),2);
+  // Exit and resume preserve the identical deadline and answers.
+  await page.setViewportSize({width:320,height:800});
+  assert.equal(await page.evaluate(()=>document.getElementById('examExperience10').scrollWidth<=innerWidth),true,'Exam room fits 320px');
+  await page.setViewportSize({width:412,height:915});
+  const examDeadline15=await page.evaluate(()=>v4.active.end);
+  page.once('dialog',d=>d.accept());await page.locator('#hallClose10').click();
+  assert.equal(await page.locator('#hallContinue10').isVisible(),true);
+  await page.reload({waitUntil:'load'});
+  await page.evaluate(()=>navigate('immersiveExam'));
+  assert.equal(await page.locator('#hallContinue10').isVisible(),true);
+  await page.locator('#hallContinue10').click();
+  assert.equal(await page.evaluate(()=>v4.active.end),examDeadline15);
+  assert.equal(await page.evaluate(()=>Object.keys(v4.active.answers).length),2);
+  await page.locator('#hallQuickFinish21').click();
+  assert.equal(await page.locator('#hallConfirm10').isVisible(),true);
+  await page.locator('#hallYes10').click();
+  assert.equal(await page.evaluate(()=>v4.active),null);
+  assert.equal(await active(),'immersiveExam');
+  assert.match(await page.locator('#androidExamReport').innerText(),/2\/5/);
+  if(process.env.BILVION_SCREENSHOT_DIR){await page.locator('#androidExamReport').scrollIntoViewIfNeeded();await page.waitForFunction(()=>!document.getElementById('toast').classList.contains('show'));await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-result.png')});}
+  // Paper practice is unscored until the user's real answer key is supplied.
+  await page.locator('[data-exam-source="paper"]').click();
+  await page.locator('#hallCount10').fill('3');await page.locator('#hallMinutes10').fill('3');
+  await page.locator('#androidExamStart').click();await page.locator('#preflightReady11').check();await page.locator('#preflightNow11').click();
+  await page.locator('#hallOptions10 button').first().click();await page.locator('#hallNext10').click();await page.locator('#hallOptions10 button').nth(2).click();
+  await page.locator('#hallFinish10').click();await page.locator('#hallYes10').click();
+  assert.equal(await page.evaluate(()=>paper10),null);
+  assert.match(await page.locator('#androidExamReport').innerText(),/Cevap anahtarı bulunmadığı/);
+  await page.locator('#paperKey10').fill('A B E');await page.locator('#paperEvaluate10').click();
+  await page.waitForFunction(()=>document.getElementById('androidExamReport').textContent.includes('1 doğru'));
+  assert.match(await page.locator('#androidExamReport').innerText(),/1 doğru · 1 yanlış · 1 boş/);
+  assert.match(await page.locator('#androidExamReport').innerText(),/0.75/);
+  // Ending a paper exam on expiry also persists exactly one result.
+  await page.locator('#hallCount10').fill('1');await page.locator('#hallMinutes10').fill('1');
+  await page.locator('#androidExamStart').click();await page.locator('#preflightReady11').check();await page.locator('#preflightNow11').click();
+  await page.evaluate(()=>{paper10.end=Date.now()-10;updateHallClock10()});
+  await page.waitForFunction(()=>paper10===null);
+  assert.equal(await page.locator('#examExperience10').isVisible(),false);
+  assert.equal(await page.evaluate(()=>v11.journal.filter(j=>j.mode==='paper').length),2);
+
   await page.evaluate(()=>navigate('home'));
   assert.match(await page.locator('#androidStudyRoadmap').innerText(),/Biyoloji sınavı/);
   await page.locator('#androidStudyAtmosphere select').selectOption('night');
@@ -648,7 +717,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 24 public views, 34 retired routes blocked, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive,  compact menu, contextual search and retired menu filtering, exam roadmap, real diagnostic and distinct-question evidence, library atmosphere, audio toggle, no cloud calls.');
+  console.log('PASS Android Chromium smoke: 24 public views, 34 retired routes blocked, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive,  compact menu, contextual search and retired menu filtering, exam roadmap, real diagnostic and distinct-question evidence, library atmosphere, audio toggle, live exam hall, preflight, bank and paper submission, resume deadline, answer-key report and automatic expiry, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

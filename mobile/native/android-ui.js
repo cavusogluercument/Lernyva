@@ -253,7 +253,7 @@
       if (document.getElementById('preflight11').classList.contains('open')) { resetPreflight11(); return; }
       if (globalThis.BilvionNativeRuntime?.exitReading()) return;
       if (document.getElementById('focusOverlay').classList.contains('open')) { closeFocus(); return; }
-      if (document.getElementById('examExperience10').classList.contains('open')) { closeHall10(); return; }
+      if (document.getElementById('examExperience10').classList.contains('open')) { document.getElementById('hallClose10').click(); return; }
       if (document.getElementById('immersiveStage10').classList.contains('full10')) { closeLibrary10(); return; }
       if (document.querySelector('.modal.show')) {
         document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));

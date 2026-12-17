@@ -987,3 +987,100 @@
 .bilvion-android .study-evidence-summary strong{font-size:13px}
 .bilvion-android .study-evidence-summary small,.bilvion-android .study-question-evidence{color:var(--muted);font-size:12px;line-height:1.4}
 .bilvion-android .study-topic-test{width:100%;min-height:44px}
+
+/* 15.0 · one coherent exam experience. Existing engine, real state. */
+.bilvion-android #immersiveExam .pagehead h1{letter-spacing:-.045em;font-size:clamp(27px,4vw,40px)}
+.bilvion-android #immersiveExam .pagehead p{max-width:58ch}
+.bilvion-android #immersiveExam .exam-preview-grid10{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.bilvion-android #immersiveExam .android-exam-hero{position:relative;padding:0!important;overflow:hidden;gap:0!important;border-radius:22px!important}
+.bilvion-android .android-exam-hero .hall-preview10{width:100%;height:clamp(160px,42vw,260px);min-height:0!important;border:0!important;border-radius:0!important;margin:0!important;background-position:center 54%}
+.bilvion-android .android-exam-hero-body{padding:18px;display:grid;gap:7px}
+.bilvion-android .android-exam-hero-body h2{font-size:23px;margin:0;letter-spacing:-.04em}
+.bilvion-android .android-exam-hero-body p{font-size:13px;margin:0}
+.bilvion-android .android-exam-hero-body #examHallBank10{padding:0;border:0;background:none;color:var(--muted);font-size:13px}
+.bilvion-android .android-exam-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bilvion-android .android-exam-tags span{border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:11px;color:var(--muted)}
+.bilvion-android .android-exam-resume{margin:0 18px 18px;min-height:48px}
+.bilvion-android #immersiveExam [hidden]{display:none!important}
+.bilvion-android #hallForm10{display:grid;gap:11px}
+.bilvion-android .android-exam-field-title{font-size:14px;margin:4px 0 0}
+.bilvion-android .android-exam-sources,.bilvion-android .android-exam-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bilvion-android .android-exam-source,.bilvion-android .android-exam-preset{display:grid;gap:5px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:12px;min-height:64px;font-weight:700;white-space:normal;font-size:14px}
+.bilvion-android .android-exam-source small,.bilvion-android .android-exam-preset small{font-size:11px;line-height:1.3;color:var(--muted);font-weight:500}
+.bilvion-android .android-exam-source[aria-pressed=true],.bilvion-android .android-exam-preset[aria-pressed=true]{border:2px solid var(--accent);padding:11px;background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.bilvion-android #hallPdfStatus10{font-size:11px;margin-top:-5px}
+.bilvion-android .android-exam-status{font-size:12px;color:var(--muted);margin:0}
+.bilvion-android .android-exam-advanced{border:1px solid var(--line);border-radius:13px;padding:12px;display:grid;gap:10px}
+.bilvion-android .android-exam-advanced summary{font-weight:650;cursor:pointer;font-size:14px;min-height:27px}
+.bilvion-android .android-exam-advanced[open] summary{margin-bottom:10px}
+.bilvion-android .android-exam-advanced label{margin:9px 0}
+.bilvion-android #androidExamStart{min-height:52px;border-radius:14px}
+.bilvion-android .android-exam-tools{display:grid;gap:8px}
+.bilvion-android .android-exam-report{margin-top:15px;padding:17px}
+.bilvion-android .android-exam-report-head{display:grid;gap:10px}
+.bilvion-android .android-exam-report-head h2{margin:0 0 4px;font-size:20px}
+.bilvion-android .android-exam-report-content{display:grid;gap:12px;padding-top:12px}
+.bilvion-android .android-exam-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bilvion-android .android-exam-metrics>div{padding:9px 5px;border:1px solid var(--line);border-radius:12px;text-align:center;display:grid;gap:4px;min-width:0}
+.bilvion-android .android-exam-metrics strong{font-size:clamp(14px,4vw,20px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bilvion-android .android-exam-metrics small{font-size:10px;color:var(--muted)}
+.bilvion-android .android-exam-scoreline{font-weight:650;font-size:14px}
+.bilvion-android .android-exam-timing{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}
+.bilvion-android .android-exam-timing b{font-size:14px;color:var(--text)}
+.bilvion-android .android-exam-key{margin-top:12px;padding:12px!important}
+.bilvion-android .android-exam-home-links{display:flex;gap:8px;align-items:center}
+.bilvion-android .android-exam-home-link{font-size:12px!important;color:var(--accent);white-space:nowrap}
+.bilvion-android .android-exam-room{background:#172238!important;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif;overscroll-behavior:contain}
+.bilvion-android .android-exam-room .exam-desk-head10{gap:8px;padding:10px 16px;align-items:center}
+.bilvion-android .android-exam-room .exam-desk-head10 b{font-size:15px;font-weight:750}
+.bilvion-android .android-exam-room .exam-desk-head10 small{font-size:11px;line-height:1.25}
+.bilvion-android .android-exam-room .exam-desk-clock10{font-size:28px;white-space:nowrap;color:#bfdbfe}
+.bilvion-android .android-exam-room[data-time-level=warning] .exam-desk-clock10{color:#f5c96d}
+.bilvion-android .android-exam-room[data-time-level=urgent] .exam-desk-clock10{color:#ffb4ae}
+.bilvion-android .android-exam-room .exam-head-button10{min-height:40px;white-space:normal;font-size:12px}
+.bilvion-android .android-exam-room .android-exam-mural{height:clamp(112px,25vw,205px);margin:10px auto 0;width:calc(100% - 24px);background-position:center 48%;border-radius:16px;padding:13px}
+.bilvion-android .android-exam-room .android-exam-mural.collapsed{height:58px}
+.bilvion-android .android-exam-room .android-exam-mural b{font-size:17px}
+.bilvion-android .android-exam-room .sanctuary-exam-bar21{width:calc(100% - 24px);padding:10px;gap:7px}
+.bilvion-android .android-exam-room-counts{color:#cbd5e1;font-size:12px;min-width:0}
+.bilvion-android .android-exam-room .exam-desk-grid10{margin:12px auto 0;padding:0 12px;gap:12px}
+.bilvion-android .android-exam-room .exam-paper10{background:#fffcf0;color:#20282e;border-radius:14px;padding:20px;min-height:0}
+.bilvion-android .android-exam-room .exam-paper10 h2{font-size:clamp(18px,3vw,24px);margin:16px 0;line-height:1.5}
+.bilvion-android .android-exam-room .paper-heading10{font-size:11px;line-height:1.35;gap:16px}
+.bilvion-android .android-exam-room .exam-paper-options10{font-size:16px;gap:8px}
+.bilvion-android .android-exam-room .exam-paper-option10{min-height:48px;border-radius:8px;text-align:left}
+.bilvion-android .android-exam-room .exam-desk-nav10{gap:7px}
+.bilvion-android .android-exam-room .exam-desk-nav10 button{min-height:44px}
+.bilvion-android .android-exam-room .exam-pad10{max-height:none;border-radius:14px}
+.bilvion-android .android-exam-room .optical-bubble10{width:40px;height:40px;max-width:100%;justify-self:center}
+.bilvion-android .android-exam-room .qnum10{min-height:40px}
+.bilvion-android .android-exam-room .optical-row10{grid-template-columns:36px repeat(5,minmax(0,1fr));gap:5px}
+.bilvion-android #preflight11{overflow:auto;align-items:center;padding:12px}
+.bilvion-android #preflight11 .preflight-card11{max-height:calc(100dvh - 24px);overflow:auto;padding:20px;gap:11px}
+.bilvion-android #preflight11 .preflight-card11 h1{font-size:27px}
+.bilvion-android #preflight11 .preflight-rules11{font-size:13px}
+.bilvion-android #preflight11 button{min-height:44px}
+@media(min-width:850px){.bilvion-android #immersiveExam .exam-preview-grid10{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.bilvion-android .android-exam-hero .hall-preview10{height:252px}.bilvion-android .android-exam-report-head{grid-template-columns:1fr 1fr;align-items:center}}
+@media(max-width:710px){
+ .bilvion-android .android-exam-room .exam-desk-head10{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:9px 12px}
+ .bilvion-android .android-exam-room .exam-desk-head10>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .bilvion-android .android-exam-room .exam-desk-head10 .exam-head-button10{min-height:34px;padding:6px}
+ .bilvion-android .android-exam-room .exam-desk-grid10{grid-template-columns:minmax(0,1fr)!important}
+ .bilvion-android .android-exam-room .android-exam-mural .rowflex{gap:4px}
+ .bilvion-android .android-exam-room .android-exam-mural button{padding:5px 7px;font-size:10px;min-height:34px}
+ .bilvion-android .android-exam-room .sanctuary-exam-tabs21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .bilvion-android .android-exam-room .sanctuary-exam-tabs21 button{min-height:40px}
+ .bilvion-android .android-exam-room .exam-paper10{padding:14px}
+ .bilvion-android .android-exam-room .exam-desk-nav10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bilvion-android .android-exam-room #hallFinish10{grid-column:1/-1}
+ .bilvion-android .android-exam-room .optical-bubble10{height:38px;width:38px}
+ .bilvion-android .android-exam-home-links{gap:5px}
+ .bilvion-android .android-exam-home-link{font-size:11px!important}
+}
+.bilvion-android .android-exam-room #hallConfidence30{display:none!important}
+.bilvion-android .android-exam-room #androidExamPace{color:#dbeafe!important;font-weight:600;opacity:1;font-size:12px}
+.bilvion-android #preflight11{background-image:linear-gradient(0deg,#0c1326ab,#0c132669),url('/exam-atmosphere.jpg')}
+@media(max-width:710px){
+ .bilvion-android .android-exam-room .sanctuary-exam-tabs21{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bilvion-android .android-exam-room [data-hall-layout21=both]{display:none!important}
+}
