@@ -21,3 +21,16 @@ test('revision retains matching topic progress and passed dates suppress recomme
  assert.equal(updated.topics[0].score,'okay');assert.equal(updated.topics[1].score,'new');
  assert.equal(c.plan(updated,'2027-01-23',25).daily.length,0);
 });
+test('latest distinct question evidence counts blanks and avoids repeated-question inflation',()=>{
+ const q=(id,result)=>({id,topic:'Solunum',result});
+ const rows=[{created:1,results:[q('a','correct'),q('b','wrong'),q('c','blank'),q('d','correct'),q('e','correct')]},{created:2,results:[q('a','wrong'),q('b','correct'),q('b','correct')]}];
+ const [e,empty]=c.evidence(rows,['Solunum','Yenidoğan']);
+ assert.equal(e.total,5);assert.equal(e.correct,3);assert.equal(e.blank,1);assert.equal(e.accuracy,60);assert.equal(e.status,'needs-review');
+ assert.equal(empty.accuracy,null);assert.equal(empty.status,'insufficient');
+});
+test('diagnostic prioritizes latest mistakes then unseen questions and preserves question data',()=>{
+ const bank=['a','b','c','d'].map(id=>({id,topic:'Solunum',question:'Soru '+id,answer:'A',options:['A','B','C','D']}));
+ const attempts=[{created:1,results:[{id:'a',topic:'Solunum',result:'correct'},{id:'c',topic:'Solunum',result:'wrong'}]}];
+ assert.deepEqual(c.diagnostic(bank,attempts,'solunum',3).map(x=>x.id),['c','b','d']);
+ assert.equal(c.diagnostic(bank,attempts,'Yenidoğan').length,0);
+});

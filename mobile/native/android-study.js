@@ -46,21 +46,22 @@
  const field=(label,control)=>{const w=make('label','study-field');w.append(make('span','',label),control);return w};
  const title=make('input','field');title.maxLength=90;title.placeholder=tr('Örn. Pediatri, YDS, TYT','e.g. Pediatrics, IELTS');
  const date=make('input','field');date.type='date';date.min=day();
- const budget=make('input','field');budget.type='number';budget.min=20;budget.max=360;budget.step=5;budget.value='90';
+ const budget=make('input','field');budget.id='androidStudyBudget';budget.type='number';budget.min=20;budget.max=360;budget.step=5;budget.value='90';
+ const target=make('input','field');target.id='androidStudyTarget';target.type='number';target.min=50;target.max=100;target.step=5;target.value='80';
  const topics=make('textarea','field');topics.rows=4;topics.maxLength=6000;topics.placeholder=tr('Her satıra bir konu yaz\nÖrn. Yenidoğan\nSolunum sistemi','One topic per line\ne.g. Algebra\nGeometry');
  const message=make('p','study-editor-status');message.setAttribute('role','status');
  const save=btn(tr('Rotayı oluştur / güncelle','Create / update roadmap'),()=>{
-  const raw={title:title.value,date:date.value,budget:Number(budget.value),topics:topics.value.split(/\n/).filter(t=>t.trim())};
+  const raw={title:title.value,date:date.value,budget:Number(budget.value),target:Number(target.value),topics:topics.value.split(/\n/).filter(t=>t.trim())};
   const next=core.revise(raw,goal,day());
-  if(!next||next.date<day()){message.textContent=tr('Geçerli sınav adı, bugünden ileri tarih, 20–360 dk ve en az bir konu gir.','Enter an exam, a valid future date, 20–360 min and at least one topic.');return}
+  if(!next||next.date<day()){message.textContent=tr('Geçerli sınav adı, bugünden ileri tarih, 20–360 dk, %50–100 doğruluk hedefi ve en az bir konu gir.','Enter an exam, a valid future date, 20–360 min, 50–100% accuracy target and at least one topic.');return}
   if(write(key,JSON.stringify(next))){goal=next;message.textContent=tr('Rotan hazır. Mevcut konuların ilerlemesi korundu.','Roadmap ready. Existing topic progress preserved.');planCard.open=false;refresh();}
  },'btn primary');
  const remove=btn(tr('Hedefi kaldır','Remove goal'),()=>{if(goal&&confirm(tr('Yalnız sınav rotası kaldırılacak. Çalışma kayıtların korunur.','Remove only the exam roadmap? Study records remain.'))&&write(key,'null')){goal=null;fill();refresh()}});
- editor.append(field(tr('Sınav adı','Exam name'),title),field(tr('Sınav tarihi','Exam date'),date),field(tr('Günlük ayırabileceğin dakika','Available minutes per day'),budget),field(tr('Çalışılacak konular (satır başına bir konu)','Topics (one per line)'),topics),save,remove,message);
+ editor.append(field(tr('Sınav adı','Exam name'),title),field(tr('Sınav tarihi','Exam date'),date),field(tr('Günlük ayırabileceğin dakika','Available minutes per day'),budget),field(tr('Pratik doğruluk hedefi (%)','Practice accuracy target (%)'),target),field(tr('Çalışılacak konular (satır başına bir konu)','Topics (one per line)'),topics),save,remove,message);
  const list=make('div','study-topic-list');list.id='androidStudyTopicList';planCard.append(editor,list);
  const planner=$('planner');const anchor=planner.querySelector('.android-page-actions')||planner.querySelector('.pagehead');anchor.after(planCard);
  ($('androidTodayPlan')||document.querySelector('#home .dashboard')).after(homeCard);
- function fill(){title.value=goal?.title||'';date.value=goal?.date||'';budget.value=String(goal?.budget||90);topics.value=goal?.topics.map(t=>t.name).join('\n')||'';}
+ function fill(){title.value=goal?.title||'';date.value=goal?.date||'';budget.value=String(goal?.budget||90);target.value=String(goal?.target||80);topics.value=goal?.topics.map(t=>t.name).join('\n')||'';}
  function openEditor(){navigate('planner');planCard.open=true;planCard.scrollIntoView({block:'start',behavior:'smooth'});title.focus()}
  function startTopic(topic){
   if(running||phaseStarted>0){navigate('home');$('start').scrollIntoView({block:'center'});toast(tr('Açık seansın korunuyor. Önce onu tamamla.','Your current session is preserved. Finish it first.'));return;}
@@ -70,15 +71,35 @@
   if(!task)task=addTask(name,goal.title,'Normal');
   if(!task)return;setMode('focus');selected=task.id;render();persistTimer();navigate('home');startTimer();$('start').scrollIntoView({block:'center'});
  }
+ function topicCheck(topic){
+  if(v4.active){navigate('simulator');toast(tr('Açık denemen korunuyor. Önce tamamla.','Your existing exam is preserved. Finish it first.'));return}
+  if(typeof paper10!=='undefined'&&paper10){navigate('immersiveExam');return}
+  if(typeof guardActive20==='function'&&!guardActive20()){toast(tr('Önce açık çalışma veya prova işlemini tamamla.','Finish the current study or practice session first.'));return}
+  const questions=core.diagnostic(v4.bank,v4.attempts,topic.name,8);
+  if(questions.length<3){
+   navigate('simulator');const tabs=$('simulator').querySelectorAll('[data-workspace-tab]');tabs[1]?.click();
+   const input=$('bankTopic');if(input)input.value=topic.name;
+   toast(tr('Bu konu için en az 3 soru ekle; kaynaklarından soru da üretebilirsin.','Add at least 3 questions for this topic, or build questions from a source.'));return;
+  }
+  if(!confirm(tr(topic.name+' · '+questions.length+' soruluk tanı testi başlatılsın mı?',topic.name+' · Start a '+questions.length+' question diagnostic?')))return;
+  startExam4((goal.title+' · '+topic.name+' · '+tr('Tanı testi','Diagnostic')).slice(0,150),questions,Math.max(5,questions.length*2),0);
+ }
  function mark(name,score){const next=core.rate(goal,name,score,day());if(next&&write(key,JSON.stringify(next))){goal=next;refresh();toast(tr('Tekrar tarihi güncellendi.','Review date updated.'))}}
  function refresh(){
   const plan=core.plan(goal,day(),data.settings.focus);
   homeCard.replaceChildren();list.replaceChildren();
   const head=make('div','study-roadmap-head');head.append(make('h2','',tr('Sınav rotam','My exam roadmap')),btn(goal?tr('Düzenle','Edit'):tr('Hedef ekle','Set goal'),openEditor,'android-dash-link'));homeCard.append(head);
   if(!plan){homeCard.append(make('p','study-roadmap-note',tr('Sınav tarihini, konularını ve ayırabileceğin süreyi gir. Bugünün çalışma rotasını oluştur.','Set your exam date, topics and available time to build today’s roadmap.')));return}
+  const evidence=core.evidence(v4.attempts,plan.goal.topics.map(t=>t.name),plan.goal.target),measured=evidence.filter(x=>x.total>=5),need=evidence.filter(x=>x.status==='needs-review'),unmeasured=evidence.filter(x=>x.status==='insufficient');
+  const bankReady=plan.goal.topics.filter(t=>core.diagnostic(v4.bank,v4.attempts,t.name,8).length>=3);
+  const target=[...need,...unmeasured,...measured].find(t=>bankReady.some(x=>x.name===t.name));
   const p=make('div','study-roadmap-progress');const left=make('div');left.append(make('strong','study-goal-title',plan.goal.title),make('small','',plan.days<0?tr('Sınav tarihi geçti','Exam date passed'):plan.days===0?tr('Sınav bugün','Exam today'):plan.days+tr(' gün kaldı',' days left')));
   const progress=make('div','study-roadmap-count');progress.append(make('strong','',plan.reviewed+'/'+plan.goal.topics.length),make('small','',tr('İşaretlenen konu','Topics assessed')));p.append(left,progress);homeCard.append(p);
   const bar=make('progress','study-roadmap-bar');bar.max=plan.goal.topics.length;bar.value=plan.reviewed;bar.setAttribute('aria-label',tr('Öz değerlendirilen konu sayısı','Self-assessed topics'));homeCard.append(bar);
+  const evidenceCard=make('div','study-evidence-summary');evidenceCard.append(make('strong','',tr('Soru performansı · hedef %','Question evidence · target ')+plan.goal.target+(document.documentElement.lang==='en'?'%':'')),make('small','',measured.length?measured.length+'/'+plan.goal.topics.length+tr(' konuda en az 5 farklı soru',' topics with at least 5 distinct questions'):tr('Henüz yeterli soru ölçümü yok.','Not enough question evidence yet.')));
+  if(need.length)evidenceCard.append(make('small','',need.length+tr(' konu ek tekrar istiyor.',' topics need review.')));
+  homeCard.append(evidenceCard);
+  if(target&&plan.days>=0)homeCard.append(btn(tr('Tanı testi: ','Diagnostic: ')+target.name,()=>topicCheck(target),'btn study-source-action'));
   if(plan.days<0){homeCard.append(make('p','study-roadmap-note',tr('Yeni bir sınav tarihi belirleyebilirsin.','Set a new exam date.')));}
   else if(plan.daily.length){const t=plan.daily[0],row=make('div','study-topic-next');row.append(make('div','study-topic-copy',tr(t.score==='new'?'Yeni konu: ':'Tekrar: ',t.score==='new'?'New: ':'Review: ')+t.name),btn(tr('Çalış','Study'),()=>startTopic(t),'btn study-topic-start'));homeCard.append(row,make('small','study-roadmap-note',plan.daily.length+tr(' konu önerildi · ',' topics suggested · ')+plan.budget+tr(' dk bütçe',' min budget')));if(plan.needed>plan.capacity)homeCard.append(make('small','study-roadmap-note',tr('Kalan konu sayısı süreye göre fazla. Öncelikleri daralt veya bütçeni gözden geçir.','Remaining topics exceed the time budget. Narrow priorities or adjust your budget.')));}
   else homeCard.append(make('p','study-roadmap-note',tr('Bugünün tekrarları tamam. İstersen notlarını gözden geçir veya dinlen.','Today’s review is complete. Review notes or take a break.')));
@@ -88,11 +109,12 @@
    daily.append(btn(tr('Kaynağımla kendimi sınayayım','Quiz me from my source'),()=>{navigate('coach');document.querySelector('[data-ai-mode="quiz"]')?.click()},'btn study-source-action'));list.append(daily);
   }
   list.append(make('h3','',tr('Konu değerlendirmesi','Topic self-assessment')),make('p','study-roadmap-note',tr('Çalıştıktan sonra kendini değerlendir; tekrar tarihi buna göre belirlenir.','After studying, rate your recall to set a review date.')));
-  for(const t of plan.goal.topics){const card=make('div','study-topic-item'),info=make('div','study-topic-info');info.append(make('strong','',t.name),make('small','',t.score==='new'?tr('Henüz değerlendirilmedi','Not yet assessed'):tr('Sonraki tekrar: ','Next review: ')+t.due));const rateRow=make('div','study-topic-ratings');for(const [score,a,b] of [['weak','Zor','Hard'],['okay','Orta','Okay'],['strong','İyi','Good']]){const bttn=btn(tr(a,b),()=>mark(t.name,score),'btn');bttn.setAttribute('aria-pressed',String(t.score===score));rateRow.append(bttn)}card.append(info,rateRow);list.append(card)}
+  for(const t of plan.goal.topics){const card=make('div','study-topic-item'),info=make('div','study-topic-info');info.append(make('strong','',t.name),make('small','',t.score==='new'?tr('Henüz değerlendirilmedi','Not yet assessed'):tr('Sonraki tekrar: ','Next review: ')+t.due));const ev=evidence.find(e=>e.name===t.name);const stat=make('small','study-question-evidence',ev?.total?ev.correct+'/'+ev.total+tr(' son farklı soru doğru · ',' latest distinct questions correct · ')+ev.accuracy+'%'+(ev.total<5?tr(' · düşük örneklem',' · small sample'):''):tr('Soru ölçümü yok','No question evidence'));info.append(stat);const rateRow=make('div','study-topic-ratings');for(const [score,a,b] of [['weak','Zor','Hard'],['okay','Orta','Okay'],['strong','İyi','Good']]){const bttn=btn(tr(a,b),()=>mark(t.name,score),'btn');bttn.setAttribute('aria-pressed',String(t.score===score));rateRow.append(bttn)}card.append(info,rateRow,btn(tr('Konu testi','Topic test'),()=>topicCheck(t),'btn study-topic-test'));list.append(card)}
  }
  // Celebrate only a real recorded focus session, never a fabricated streak or score.
  const previousComplete=complete;
  complete=function(){const count=data.sessions.length;const result=previousComplete.apply(this,arguments);if(data.sessions.length>count){const total=data.sessions.filter(s=>s.day===day()&&Number.isFinite(Number(s.minutes))&&Number(s.minutes)>0).reduce((sum,s)=>sum+Number(s.minutes),0);toast(tr('Bugün '+total+' dk odaklandın. Bir adım daha tamamlandı.','You focused for '+total+' min today. One more step complete.'));refresh()}return result};
+ const prevFinish=finishExam4;finishExam4=function(...args){const result=prevFinish.apply(this,args);refresh();return result};
  fill();refresh();let last=day();setInterval(()=>{const now=day();if(now!==last){last=now;refresh()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();

@@ -115,7 +115,7 @@
  const themeControl=footer.querySelector('.android-theme-button'); // moved to Settings below
  footer.querySelector('.levelbox')?.classList.add('android-panel-hidden');
  footer.querySelector('nav')?.classList.add('android-panel-hidden');
- copy(footer.querySelector(':scope > small'),'BILVION Focus · 6.0.0','BILVION Focus · 6.0.0');
+ copy(footer.querySelector(':scope > small'),'BILVION Focus · 7.0.0','BILVION Focus · 7.0.0');
  navApply15=function(){
   const active=document.querySelector('.view.active')?.id;
   for(const b of menu.children){const selected=b.dataset.androidLaunch===active;b.classList.toggle('android-menu-current',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -169,7 +169,7 @@
  if(install){
    const head=$id('install').querySelector('.pagehead');
    copy(head.querySelector('h1'),'Cihaz ve uygulama','Device and app');
-   const p=head.querySelector('p');if(p)copy(p,'Sürüm 6.0.0 · Yerel çalışma alanı','Version 6.0.0 · Local workspace');
+   const p=head.querySelector('p');if(p)copy(p,'Sürüm 7.0.0 · Yerel çalışma alanı','Version 7.0.0 · Local workspace');
    for(const child of $id('install').children)if(child!==head&&child!==install)child.classList.add('android-unavailable-content');
  }
  const browserPermission=$id('desktopEnable7');
@@ -210,7 +210,7 @@
  if(updateBox){
    const heading=updateBox.querySelector('h3'),desc=updateBox.querySelector('p');
    if(heading)copy(heading,'Android paket sürümü','Android package version');
-   if(desc)copy(desc,'BILVION Focus 6.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 6.0.0 · Updates use APK packages. Back up your local records before updating.');
+   if(desc)copy(desc,'BILVION Focus 7.0.0 · APK ile güncellenir. Yerel kayıtlarını güncellemeden önce yedekleyebilirsin.','BILVION Focus 7.0.0 · Updates use APK packages. Back up your local records before updating.');
    updateBox.querySelector('a[href="/cdn-cgi/access/logout"]')?.classList.add('android-unavailable-content');
    $id('healthUpdateStatus27')?.classList.add('android-unavailable-content');
    updateBox.querySelector('.rowflex')?.classList.add('android-unavailable-content');

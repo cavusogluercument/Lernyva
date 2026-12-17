@@ -58,7 +58,8 @@ try {
   page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))apiRequests++});
   await page.goto(base,{waitUntil:'load'});
   await page.locator('.android-actions').waitFor();
-  assert.equal(await page.locator('.view').count(),58);
+  assert.equal(await page.locator('.view').count(),24);
+  assert.equal(await page.locator('#androidRetiredCompatibility [data-android-retired]').count(),34);
   const active=()=>page.locator('.view.active').getAttribute('id');
   assert.equal(await active(),'home');
   const timer=await page.locator('#start').boundingBox();
@@ -143,16 +144,18 @@ try {
   // Direct action jumps to genuine underlying form.
   await page.locator('[data-android-page-action="library"]').click();
   assert.equal(await page.evaluate(()=>document.activeElement.id),'libTitle');
-  await page.evaluate(()=>navigate('rooms'));
-  assert.equal(await page.locator('[data-android-notice="rooms"]').isVisible(),true);
-  assert.equal(await page.locator('#createRoom').isVisible(),false);
-  await page.locator('[data-android-notice="rooms"]').getByRole('button',{name:'Çalışma stüdyosu'}).click();
-  assert.equal(await active(),'studio');
+  // Removed screens cannot be activated even by direct calls; old controls
+  // remain inert for data migration and shared code.
+  const retired=await page.evaluate(()=>BilvionAndroidRoutes.retired);
+  assert.equal(retired.length,34);
+  for(const id of retired){
+    await page.evaluate(id=>navigate(id),id);
+    assert.notEqual(await active(),id);
+    assert.equal(await page.locator('#'+id).isVisible(),false);
+  }
   await page.evaluate(()=>navigate('backup'));
   assert.equal(await page.locator('#backupDownload').isVisible(),true);
   assert.equal(await page.locator('#backupUpload').isVisible(),false);
-  await page.evaluate(()=>navigate('install'));
-  assert.match(await page.locator('[data-android-notice="install"]').innerText(),/Android kurulu/);
   await page.evaluate(()=>navigate('alerts'));
   await page.locator('#androidOpenNotificationSettings').click();
   assert.equal(await page.locator('#settings').evaluate(e=>e.classList.contains('show')),true);
@@ -281,10 +284,10 @@ try {
   assert.equal(await active(),'tasks');
   await page.waitForFunction(()=>document.querySelector('[data-dock27="planner"]').getAttribute('aria-current')==='page');
   await page.evaluate(()=>navigate('planner'));
-  await page.locator('#androidPlanTools').getByRole('button',{name:'Hedef ve müfredat'}).click();
-  assert.equal(await active(),'voyager');
-  await page.evaluate(()=>androidCallbacks.backButton());
+  await page.locator('#androidPlanTools').getByRole('button',{name:'Sınav rotası'}).click();
   assert.equal(await active(),'planner');
+  assert.equal(await page.locator('#androidStudyGoalEditor').evaluate(n=>n.open),true);
+  await page.locator('#androidStudyGoalEditor summary').click();
   await page.locator('[data-dock27="library"]').click();
   assert.equal(await page.locator('#androidResourceTools').isVisible(),true);
   for(const id of ['atlas','booklet','notebook']){
@@ -330,27 +333,10 @@ try {
   await page.waitForFunction(()=>toolsNative.bars.at(-1)==='light');
   await page.evaluate(()=>document.getElementById('themeBtn').click());
   await page.waitForFunction(()=>toolsNative.bars.at(-1)==='dark');
-  for(const [view,ids] of [['ultra',['ultraForm29','ultraSearch29','ultraSavedPlanner29']],['apex',['apexForm30','apexRiskList30']],['deviceLab',['labMic31','labDeviceLabel31']]]){
-    await page.evaluate(view=>navigate(view),view);
-    const switcher=page.locator('[data-workspace-switch="'+view+'"]');
-    assert.equal(await switcher.isVisible(),true);
-    assert.equal(await page.locator('#menuBtn').evaluate(e=>e.classList.contains('android-secondary-active')),true);
-    for(const id of ids){
-      let shown=false;
-      for(let i=0;i<4;i++){
-        await switcher.locator('[data-workspace-tab="'+i+'"]').click();
-        if(await page.locator('#'+id).isVisible()){shown=true;break;}
-      }
-      assert.equal(shown,true,id+' remains reachable');
-    }
-    await switcher.locator('[data-workspace-tab="0"]').click();
-  }
-  await page.evaluate(()=>navigate('manage'));
-  assert.equal(await page.locator('#manageRefresh').isVisible(),false);
-  await page.evaluate(()=>navigate('systemHealth'));
-  assert.equal(await page.locator('a[href="/cdn-cgi/access/logout"]').isVisible(),false);
-  assert.match(await page.locator('#systemHealth').innerText(),/6\.0\.0/);
   await page.evaluate(()=>navigate('home'));
+  assert.equal(await page.evaluate(()=>BilvionAndroidRoutes.catalog().length),24);
+  assert.equal(await page.locator('#androidRetiredCompatibility').isVisible(),false);
+  assert.ok(await page.locator('#androidRetiredCompatibility').evaluate(n=>n.inert));
   // Explicit opt-in and exact-access controls. The native bridge is mocked,
   // while the actual packaged timer, storage and lifecycle code runs in Chromium.
   assert.equal(await page.evaluate(()=>focusNative.requests),0);
@@ -561,28 +547,9 @@ try {
   assert.equal(await page.locator('#bookletResult7 .booklet-cover7').isVisible(),true);
 
   await page.evaluate(()=>navigate('immersiveLibrary'));
-  await page.locator('#immersiveLibrary [data-workspace-tab="0"]').click();
-  assert.equal(await page.locator('#libraryClock10').isVisible(),true);
-  await page.locator('#immersiveLibrary [data-workspace-tab="3"]').click();
-  await page.locator('#libraryDeskOpen11').click();
-  assert.equal(await page.locator('#libraryDesk11').isVisible(),true);
-  await page.locator('#libraryDeskClose11').click();
-  await page.locator('#immersiveLibrary [data-workspace-tab="1"]').click();
-  assert.equal(await page.locator('#sanctuaryPlay21').isVisible(),true);
-  await page.locator('#immersiveLibrary [data-workspace-tab="2"]').click();
-  assert.equal(await page.locator('#libraryApply10').isVisible(),true);
-  await page.locator('#immersiveLibrary [data-workspace-tab="0"]').click();
-  await page.locator('#immersiveStage10 button').filter({hasText:'PDF / not'}).click();
-  assert.equal(await page.locator('#libraryDesk11').isVisible(),true);
-
+  assert.equal(await active(),'library');
   await page.evaluate(()=>navigate('voyager'));
-  await page.locator('#voyager [data-workspace-tab="0"]').click();
-  assert.equal(await page.locator('#voyagerProjectForm22').isVisible(),true);
-  await page.locator('#voyager [data-workspace-tab="1"]').click();
-  assert.equal(await page.locator('#voyagerBulk22').isVisible(),true);
-  assert.equal(await page.locator('#voyagerTopics22').isVisible(),true);
-  await page.locator('#voyager [data-workspace-tab="2"]').click();
-  assert.equal(await page.locator('#voyagerPlanForm22').isVisible(),true);
+  assert.equal(await active(),'planner');
   await page.evaluate(()=>navigate('home'));
 
   // Only one global search; canonical pages and existing records still work.
@@ -634,13 +601,25 @@ try {
   await page.locator('#androidStudyGoalEditor input').nth(0).fill('Biyoloji sınavı');
   const examDate=await page.evaluate(()=>BilvionStudyCore.addDays(day(),30));
   await page.locator('#androidStudyGoalEditor input[type=date]').fill(examDate);
-  await page.locator('#androidStudyGoalEditor input[type=number]').fill('90');
+  await page.locator('#androidStudyBudget').fill('90');
   await page.locator('#androidStudyGoalEditor textarea').fill('Fotosentez\nHücre\nGenetik');
   await page.locator('#androidStudyGoalEditor .study-editor-fields .primary').click();
   await page.locator('#androidStudyGoalEditor summary').click();
   if(process.env.BILVION_SCREENSHOT_DIR){const {mkdir}=await import('node:fs/promises');await mkdir(process.env.BILVION_SCREENSHOT_DIR,{recursive:true});await page.locator('.study-today-list').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-roadmap.png')});}
   await page.locator('#androidStudyTopicList .study-topic-item').first().getByRole('button',{name:'Zor',exact:true}).click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bilvion-study-roadmap-v1')).topics[0].score),'weak');
+  // Use five real bank questions to produce scored, deduplicated topic evidence.
+  await page.evaluate(()=>{for(let i=0;i<5;i++)addQuestion4({topic:'Fotosentez',question:'Tanı sorusu '+i,answer:'doğru '+i,options:['doğru '+i,'yanlış A','yanlış B','yanlış C'],evidence:'Test fixture',source:'QA'});save4();});
+  page.once('dialog',d=>d.accept());
+  await page.locator('#androidStudyTopicList .study-topic-item').first().getByRole('button',{name:'Konu testi',exact:true}).click();
+  assert.equal(await active(),'simulator');
+  assert.equal(await page.evaluate(()=>v4.active.questions.length),5);
+  await page.evaluate(()=>{for(const [i,q] of v4.active.questions.entries())if(i<4)writeExamAnswer30(v4.active,q.id,q.answer);finishExam4(false)});
+  await page.evaluate(()=>navigate('planner'));
+  await page.waitForFunction(()=>document.getElementById('androidStudyTopicList').textContent.includes('4/5'));
+  assert.match(await page.locator('#androidStudyTopicList').innerText(),/80%/);
+  if(process.env.BILVION_SCREENSHOT_DIR){await page.locator('#androidStudyTopicList .study-topic-item').first().scrollIntoViewIfNeeded();await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'exam-evidence.png')});}
+
   await page.evaluate(()=>navigate('home'));
   assert.match(await page.locator('#androidStudyRoadmap').innerText(),/Biyoloji sınavı/);
   await page.locator('#androidStudyAtmosphere select').selectOption('night');
@@ -669,7 +648,7 @@ try {
     await page.waitForTimeout(450);
     await page.screenshot({path:resolve(process.env.BILVION_SCREENSHOT_DIR,'android-dark.png')});
   }
-  console.log('PASS Android Chromium smoke: 58 views, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive, immersive desk and syllabus steps, compact menu, contextual search and retired menu filtering, exam roadmap, library atmosphere, audio toggle, no cloud calls.');
+  console.log('PASS Android Chromium smoke: 24 public views, 34 retired routes blocked, first-screen focus, timer, persisted tasks, dock, quick actions, search, back transport stub, hashes, light theme, 6 viewport widths, responsive rail and accessible drawer, contextual back, native alert permission/pause/resume/cold restart simulation, customised shortcuts, true 7/30-day analytics, today plan, widget opt-in/revocation, touch bridge, real local PDF rendering and reader controls, study tabs, local notes/bookmarks, booklet source-generation-archive,  compact menu, contextual search and retired menu filtering, exam roadmap, real diagnostic and distinct-question evidence, library atmosphere, audio toggle, no cloud calls.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

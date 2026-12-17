@@ -1,17 +1,22 @@
 # BILVION Focus — Android
 
-Capacitor 9.2.0 ile mevcut 58 çalışma alanını Android'e taşıyan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
+Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 6.0.0 önizlemesi
+## Android 7.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 86 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 88 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 7.0.0 — Sınav kanıtı / sade gezinme
+- 5 ana sekme ve 19 bağlamsal ekran. 34 eski sayfa Android'de açılmaz; uyumluluk için eski PWA kodu ve veriler saklanır. QA yalnız güncel rotaları çeker.
+- Hedef doğruluk oranı, konu bazlı gerçek soru kanıtı (son deneme / benzersiz soru), doğru-yanlış-boş ayrımı, yetersiz veri uyarısı ve gerçek sorularla mini prova.
+- Ölçüm bir başarı tahmini veya sınav garantisi değildir. [7.0 denetimi](UI_AUDIT_7.0.md).
 
 ### 6.0.0 — Library / sınav rotası
 - Klasik kütüphane, gün ışığı ve gece sahneleri; isteğe bağlı sentezlenmiş ortam sesleri, aynı sahneli derin odak.

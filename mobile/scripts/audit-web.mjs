@@ -28,6 +28,8 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
  await page.locator('.android-actions').waitFor();
  const views=await page.locator('.view').evaluateAll(es=>es.map(e=>({id:e.id,title:e.querySelector('h1')?.textContent.trim()||e.id,tabs:[...e.querySelectorAll('[data-workspace-tab]')].map(b=>({index:b.dataset.workspaceTab,label:b.textContent.trim()}))})));
+ const routeCatalog=await page.evaluate(()=>typeof BilvionAndroidRoutes==='object'?{public:BilvionAndroidRoutes.public,retired:BilvionAndroidRoutes.retired,open:BilvionAndroidRoutes.catalog()}:null);
+ if(!routeCatalog||views.some(v=>!routeCatalog.open.includes(v.id))||views.length!==routeCatalog.open.length)throw Error('Unexpected Android route inventory');
  const setTheme=async light=>{await page.evaluate(light=>{if(document.body.classList.contains('light')!==light)document.getElementById('themeBtn').click()},light);};
  const show=async id=>{await page.evaluate(id=>{navigate(id);window.scrollTo(0,0)},id);await page.waitForFunction(id=>document.querySelector('.view.active')?.id===id,id);await page.waitForTimeout(90);};
  const measure=()=>page.evaluate(()=>{
@@ -122,7 +124,7 @@ try{
   if(newMenu){for(const state of menuStates){await setMenu(state);menuChecks.push({state,...await measureMenu()});}await closeMenu();}
   console.log(width+'px '+(menuOnly?0:targets.length)+' layout measurements');
  }
- await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',views,errors,results,menuCaptures,menuChecks,detailCaptures},null,2));
+ await writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'Chromium packaged frontend; native bridge stubs',routeCatalog,views,errors,results,menuCaptures,menuChecks,detailCaptures},null,2));
  console.log('views='+views.length+' screenshots='+((menuOnly?0:targets.length)*(full?3:2)+(full?3:0)+menuCaptures.length+detailCaptures.length)+' errors='+errors.length+' overflow='+results.filter(r=>r.documentWidth>r.viewport).length);
  if(views.length!==58||errors.length||[...results,...detailCaptures].some(r=>r.documentWidth>r.viewport+1||r.smallTargets)||[...menuCaptures,...menuChecks].some(r=>r.drawerScrollWidth>r.drawerWidth+1||r.smallTargets||r.offscreenRight||r.documentWidth>r.viewport+1))process.exitCode=1;
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

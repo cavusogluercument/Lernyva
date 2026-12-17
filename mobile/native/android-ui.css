@@ -982,3 +982,8 @@
 .bilvion-android .study-today-list{display:grid;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--android-line)}
 .bilvion-android .study-today-list h3{margin:0}
 .bilvion-android #focusOverlay .eyebrow{color:#f7dba9}
+/* 7.0 evidence is deliberately distinct from self-assessed progress. */
+.bilvion-android .study-evidence-summary{display:grid;gap:4px;margin:8px 0;padding:10px 12px;background:var(--android-surface-raised);border:1px solid var(--android-line);border-radius:12px}
+.bilvion-android .study-evidence-summary strong{font-size:13px}
+.bilvion-android .study-evidence-summary small,.bilvion-android .study-question-evidence{color:var(--muted);font-size:12px;line-height:1.4}
+.bilvion-android .study-topic-test{width:100%;min-height:44px}
