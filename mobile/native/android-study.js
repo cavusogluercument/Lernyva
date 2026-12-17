@@ -7,14 +7,14 @@
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
  const write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{toast(tr('Tercih kaydedilemedi.','Unable to save preference.'));return false}};
  let goal=null;try{goal=core.normalize(JSON.parse(read(key)),day())}catch{}
- const scenes={classic:{tr:'Klasik kütüphane',en:'Classic library',sound:'brown'},daylight:{tr:'Gün ışığı',en:'Daylight',sound:'wind'},night:{tr:'Gece kütüphanesi',en:'Night library',sound:'rain'},plain:{tr:'Sade',en:'Plain',sound:null}};
+ const scenes={classic:{tr:'Klasik kütüphane',en:'Classic library',sound:'brown'},daylight:{tr:'Gün ışığı',en:'Daylight',sound:'wind'},night:{tr:'Gece kütüphanesi',en:'Night library',sound:'rain'},rainy:{tr:'Yağmurlu okuma odası',en:'Rainy reading room',sound:'rain'},coastal:{tr:'Pencere kenarı · dalga sesi',en:'Window seat · ocean sound',sound:'ocean'},plain:{tr:'Sade',en:'Plain',sound:null}};
  let scene=Object.hasOwn(scenes,read(sceneKey))?read(sceneKey):'classic',ownedSound='',audioOn=false;
  const timer=document.querySelector('#home .timer-card'),overlay=$('focusOverlay');
  const soundButton=n=>document.querySelector('[data-sound="'+n+'"]');
  function stopAudio(){if(ownedSound){const b=soundButton(ownedSound);if(b?.classList.contains('on'))b.click()}ownedSound='';audioOn=false;paintScene()}
  function toggleAudio(){
   if(audioOn){stopAudio();return}
-  const name=scenes[scene].sound;if(!name)return;
+  const name=scenes[scene].sound;if(!name)return;const v=read('bilvion-study-volume-v17');if(v!==null&&$('volume')&&Number.isFinite(Number(v))){$('volume').value=String(Math.max(0,Math.min(100,Number(v))));$('volume').dispatchEvent(new Event('input'));}
   // The existing mixer is shared with the legacy screen. Stop other sounds to avoid layering.
   for(const b of document.querySelectorAll('[data-sound].on'))b.click();
   const b=soundButton(name);if(!b)return;b.click();
@@ -26,7 +26,7 @@
   Object.entries(scenes).forEach(([k,m])=>select.append(new Option(tr(m.tr,m.en),k)));
   select.onchange=()=>chooseScene(select.value);
   const audio=btn('',toggleAudio,'study-scene-audio');
-  const volume=make('input','study-scene-volume');volume.type='range';volume.min=0;volume.max=100;volume.value=$('volume')?.value||'25';volume.setAttribute('aria-label',tr('Ses düzeyi','Sound volume'));volume.oninput=()=>{if($('volume')){$('volume').value=volume.value;$('volume').dispatchEvent(new Event('input'));}for(const c of controls)c.volume.value=volume.value;};
+  const volume=make('input','study-scene-volume');volume.type='range';volume.min=0;volume.max=100;volume.value=read('bilvion-study-volume-v17')||$('volume')?.value||'25';volume.setAttribute('aria-label',tr('Ses düzeyi','Sound volume'));volume.oninput=()=>{write('bilvion-study-volume-v17',volume.value);if($('volume')){$('volume').value=volume.value;$('volume').dispatchEvent(new Event('input'));}for(const c of controls)c.volume.value=volume.value;};
   row.append(select,audio);if(overlayMode)row.append(volume);else{volume.hidden=true;row.append(volume)}
   controls.push({select,audio,volume});return row;
  };

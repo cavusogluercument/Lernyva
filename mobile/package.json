@@ -1,6 +1,6 @@
 {
   "name": "bilvion-focus-android",
-  "version": "17.0.0-dev.2",
+  "version": "17.0.0-dev.3",
   "private": true,
   "description": "Capacitor Android shell for BILVION Focus",
   "type": "module",

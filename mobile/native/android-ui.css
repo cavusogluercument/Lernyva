@@ -1212,3 +1212,35 @@
  .bilvion-android .workspace-ink-tools{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.bilvion-android .workspace-mode-button{scroll-behavior:auto}}
+
+/* 17.0-dev.3 — focused learning workflow rather than more destinations. */
+.bilvion-android .learning-search,.bilvion-android .learning-review-plan,.bilvion-android .learning-oral-source{min-width:0;margin-block:12px;padding:14px;border-radius:16px;display:block}
+.bilvion-android .learning-search summary,.bilvion-android .learning-oral-source summary,.bilvion-android .learning-companion-settings summary{font-weight:650;cursor:pointer;padding-block:8px}
+.bilvion-android .learning-search-form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);align-items:end}
+.bilvion-android .learning-search-results{display:grid;gap:10px;margin-top:12px}
+.bilvion-android .learning-search-hit{border:1px solid var(--android-line);border-radius:14px;padding:13px;display:grid;gap:8px;min-width:0}
+.bilvion-android .learning-search-hit h3,.bilvion-android .learning-search-hit p{margin:0;overflow-wrap:anywhere}
+.bilvion-android .learning-quote{padding-left:12px;border-left:3px solid var(--android-primary);font-size:.95rem;line-height:1.55;white-space:pre-wrap}
+.bilvion-android .learning-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+.bilvion-android .learning-action-row .btn{min-height:44px}
+.bilvion-android .learning-oral-source{border:1px solid var(--android-line);margin-block:12px}
+.bilvion-android .learning-oral-source > * + *,.bilvion-android .learning-companion-settings > * + *{margin-top:10px}
+.bilvion-android .learning-review-plan{display:grid;gap:10px}
+.bilvion-android .learning-review-summary{display:grid;gap:8px}
+.bilvion-android .learning-review-main{font-size:1.15rem}
+.bilvion-android .learning-topic-list{display:grid;gap:7px}
+.bilvion-android .learning-topic-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--android-line)}
+.bilvion-android .learning-topic-row > span{overflow-wrap:anywhere}
+.bilvion-android .workspace-companion progress{width:100%;height:9px;accent-color:#398d83}
+.bilvion-android .workspace-bilvi-face[data-color=amber]{background:linear-gradient(140deg,#f7df9a,#dc9c47)}
+.bilvion-android .workspace-bilvi-face[data-color=iris]{background:linear-gradient(140deg,#c6c5ff,#8676cb)}
+.bilvion-android .learning-companion-settings{border-top:1px solid var(--android-line);padding-top:8px}
+.bilvion-android :is(#home .timer-card,#focusOverlay)[data-study-scene=rainy]{--study-wall:url('/library-night11.jpg')}
+.bilvion-android :is(#home .timer-card,#focusOverlay)[data-study-scene=coastal]{--study-wall:url('/library-modern11.jpg')}
+@media(min-width:850px){
+ .bilvion-android .learning-search-form{grid-template-columns:minmax(0,1.5fr) minmax(160px,.7fr) auto}
+ .bilvion-android .learning-search-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bilvion-android .learning-review-plan{max-width:960px;margin-inline:auto}
+}
+.bilvion-android .workspace-bilvi-face[data-level="4"] .workspace-bilvi-leaf,.bilvion-android .workspace-bilvi-face[data-level="5"] .workspace-bilvi-leaf{width:32px;height:20px;top:-13px}
+.bilvion-android .workspace-bilvi-face[data-level="5"]{box-shadow:inset 0 -7px 12px #2e746b33,0 0 0 3px #4d9e8755}

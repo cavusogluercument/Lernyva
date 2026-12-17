@@ -1,6 +1,8 @@
 # BILVION Focus — Android
 
-> **17.0.0-dev.2 — geliştirme dalı:** PDF kalem katmanı ve PDF çıktısı, basınca duyarlı el yazısı defteri, ders kayıtları ve çalışma modları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](WORKSPACE_17_DEVELOPMENT.md).
+> **17.0.0-dev.3 — geliştirme dalı:** PDF kalem katmanı ve PDF çıktısı, basınca duyarlı el yazısı defteri, ders kayıtları ve çalışma modları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](WORKSPACE_17_DEVELOPMENT.md).
+> Dev.3: Cihaz içi kaynak araması, kaynağa dayalı sözlü prova, akıllı günlük tekrar ve özelleştirilebilir Bilvi. Bulut sözlü prova sunucusu kaynak kodda mevcut, ancak kapalı ve dağıtılmadı.
+
 
 
 Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.

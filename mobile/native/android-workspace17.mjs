@@ -1,5 +1,6 @@
 import {normalizeInk,inkKey,paintInk,eraseNear,dbGet,dbAll,dbWrite,dbRemove,buildCoach,PAPER_KINDS,INK_COLORS} from './android-workspace-core.mjs';
 import {localStudy} from './android-ai-core.mjs';
+import {companionProgress} from './android-learning-core.mjs';
 import {RasterPdf,MAX_PDF_PAGES,saveWorkspaceBlob} from './android-workspace-export.mjs';
 const $=id=>document.getElementById(id),tr=(a,b)=>document.documentElement.lang==='en'?b:a;
 const el=(tag,cls='',txt='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=txt;return n;};
@@ -208,7 +209,12 @@ lecturePanel.querySelector('.workspace-lecture-controls').append(record,stop,imp
 const coach=el('section','card workspace-live-coach');coach.id='androidLiveCoach';
 const companion=el('section','card workspace-companion');companion.id='androidCompanion';
 const duo=el('div','workspace-home-duo');duo.append(coach,companion);$('androidStudyRoadmap').after(duo);
-const companionKey='bilvion-companion-enabled-v1';let previous='';
+const companionKey='bilvion-companion-enabled-v1',bilviPrefsKey='bilvion-companion-prefs-v17';let previous='';
+function bilviPreferences(){try{const p=JSON.parse(localStorage.getItem(bilviPrefsKey)||'{}');return {name:typeof p.name==='string'&&p.name.trim()?p.name.trim().slice(0,24):'Bilvi',color:['mint','amber','iris'].includes(p.color)?p.color:'mint',tone:['calm','direct'].includes(p.tone)?p.tone:'calm'}}catch{return {name:'Bilvi',color:'mint',tone:'calm'}}}
+function startTogether(){
+ navigate('home');if(running||phaseStarted>0){$('start').scrollIntoView({block:'center',behavior:'smooth'});toast(tr('Açık odak seansın korunuyor.','Your open focus session is preserved.'));return;}
+ setMode('focus');startTimer();$('start').scrollIntoView({block:'center',behavior:'smooth'});
+}
 function homeRefresh(){
  if(document.hidden)return;
  const today=day(),sessions=data.sessions.filter(s=>s.day===today),total=sessions.reduce((n,s)=>n+Math.max(0,Number(s.minutes)||0),0),all=data.sessions.reduce((n,s)=>n+Math.max(0,Number(s.minutes)||0),0),due=data.cards.filter(c=>!c.due||c.due<=today).length;
@@ -216,7 +222,8 @@ function homeRefresh(){
  try{goal=core.normalize(JSON.parse(localStorage.getItem('bilvion-study-roadmap-v1')),today);enabled=localStorage.getItem(companionKey)!=='0'}catch{}
  const evidence=goal?core.evidence(v4.attempts,goal.topics.map(t=>t.name),goal.target):[];
  const c=buildCoach({goal,evidence,today,minutes:total,dueCards:due,focus:data.settings.focus,core});
- const signature=JSON.stringify([c,goal?.title,total,all,enabled,document.documentElement.lang]);if(signature===previous)return;previous=signature;
+ const prefs=bilviPreferences(),progress=companionProgress(data.sessions,today,goal?.budget||data.settings.goal||60);
+ const signature=JSON.stringify([c,goal?.title,total,all,enabled,prefs,document.documentElement.lang]);if(signature===previous)return;previous=signature;
  const title=el('h2','',tr('Şimdi ne çalışmalıyım?','What should I study now?'));coach.replaceChildren(title);
  const actions=globalThis.BilvionCoachActions;
  const labels={goal:tr('Sınavını ve günlük süreni belirle.','Set your exam and daily study budget.'),expired:tr('Sınav tarihi geçti. Yeni hedef belirleyebilirsin.','The exam date passed. Set a new goal.'),done:tr('Bugünkü önerilen çalışmalar tamamlandı. İstersen dinlen.','Today’s suggested work is complete. Rest if you wish.'),review:tr('Tekrar zamanı gelen kartların var.','You have flashcards due.'),study:tr('Sıradaki konu: ','Next topic: ')+c.topic,weak:tr('Ek tekrar önerisi: ','Review suggested: ')+c.topic};
@@ -225,13 +232,23 @@ function homeRefresh(){
  if(c.questions)coach.append(el('p','muted',c.questions+tr(' farklı soruda ',' distinct questions · ')+c.accuracy+'% '+tr(' doğruluk. Bu bir sınav sonucu tahmini değildir.',' accuracy. This is not a predicted exam result.')));
  if(c.topic){coach.append(button(tr('Konuya odaklan','Focus on topic'),()=>actions.study(c.topic),'btn primary'),button(tr('Konu testi','Topic test'),()=>actions.test(c.topic)));if(c.remaining<data.settings.focus)coach.append(el('small','muted',tr('Kalan bütçen odak süresinden kısa; sayaç süresini ayarlayabilirsin.','Remaining budget is shorter than your focus timer; adjust timer length.')));}
  else if(c.state==='goal'||c.state==='expired')coach.append(button(tr('Hedef belirle','Set goal'),actions.edit,'btn primary'));else if(c.state==='review')coach.append(button(tr('Tekrar kartları','Review cards'),()=>navigate('cards'),'btn primary'));
- companion.replaceChildren(el('h2','',tr('Bilvi · çalışma arkadaşın','Bilvi · your study companion')));
+ if(due||v27.active||v4.attempts.length||v23.history.length)coach.append(button(tr('Akıllı tekrar rotası','Smart review plan'),()=>{navigate('synapse');$('androidDailyReview')?.scrollIntoView({block:'start',behavior:'smooth'})}));
+ const customizeOpen=!!companion.querySelector('.learning-companion-settings[open]');
+ companion.replaceChildren(el('h2','',prefs.name+' · '+tr('çalışma arkadaşın','your study companion')));
  const toggle=button(enabled?tr('Gizle','Hide'):tr('Arkadaşımı göster','Show companion'),()=>{try{localStorage.setItem(companionKey,enabled?'0':'1');previous='';homeRefresh()}catch{toast(tr('Tercih kaydedilemedi.','Could not save preference.'))}},'btn workspace-companion-toggle');
  if(enabled){
   const body=el('div','workspace-bilvi-body'),face=el('div','workspace-bilvi-face');face.setAttribute('aria-hidden','true');face.append(el('i','workspace-bilvi-leaf'),el('i','workspace-bilvi-eye'),el('i','workspace-bilvi-eye'));body.append(face);
-  const level=all<60?0:all<300?1:all<900?2:3;face.dataset.level=String(level);
-  const words=[tr('Merhaba! Küçük bir adımla başlayalım.','Hello! Let’s start with one small step.'),tr('Güzel ilerliyorsun. Birlikte devam edelim.','Nice progress. Let’s keep going.'),tr('Düzenli emeğin değerli. Kendine mola hakkı ver.','Your consistent effort matters. Give yourself breaks.'),tr('Öğrenme yolculuğunda yanındayım.','I’m here for your learning journey.')];
-  body.append(el('p','',total>0?words[level]:tr('Hazır olduğunda buradayım.','I’m here when you’re ready.')));companion.append(body,el('small','muted',tr('Birlikte tamamlanan odak: ','Focus completed together: ')+Math.round(all)+tr(' dk',' min')));
+  face.dataset.level=String(progress.level);face.dataset.color=prefs.color;
+  const messages=prefs.tone==='calm'?[tr('Hazır olduğunda yanındayım.','I’m here when you’re ready.'),tr('Bugün emek verdin; kısa bir mola da öğrenmenin parçası.','You made progress today; breaks are part of learning.')]:[tr('Bir odak oturumu seç ve tek bir konuya başla.','Choose one focus session and one topic.'),tr('Bir seans tamamlandı. Şimdi sıradaki küçük hedefi seç.','A session is complete. Choose the next small goal.')];
+  body.append(el('p','',total>0?messages[1]:messages[0]));companion.append(body,el('small','muted',tr('Bugün birlikte: ','Together today: ')+progress.sessions+tr(' seans · ',' sessions · ')+progress.minutes+tr(' dk',' min')));
+  if(progress.next!==null){const meter=el('progress');meter.max=1;meter.value=progress.progress;meter.setAttribute('aria-label',tr('Çalışma arkadaşının deneyimi','Companion experience'));companion.append(meter,el('small','muted',tr('Birlikte öğrenme: ','Learning together: ')+progress.total+' / '+progress.next+tr(' tamamlanan dakika',' completed minutes')));}
+  companion.append(button(tr('Birlikte odaklan','Focus together'),startTogether,'btn primary'));
+  const settings=el('details','learning-companion-settings');settings.open=customizeOpen;settings.append(el('summary','',tr('Arkadaşımı özelleştir','Customize companion')));
+  const name=el('input','field');name.value=prefs.name;name.maxLength=24;const color=el('select','field'),tone=el('select','field');
+  for(const [id,a,b] of [['mint','Nane','Mint'],['amber','Kehribar','Amber'],['iris','İris','Iris']])color.append(new Option(tr(a,b),id));color.value=prefs.color;
+  tone.append(new Option(tr('Sakin ve destekleyici','Calm and supportive'),'calm'),new Option(tr('Kısa ve doğrudan','Concise and direct'),'direct'));tone.value=prefs.tone;
+  settings.append(field(tr('Ad','Name'),name),field(tr('Renk','Color'),color),field(tr('İletişim tarzı','Communication style'),tone),button(tr('Kaydet','Save'),()=>{try{localStorage.setItem(bilviPrefsKey,JSON.stringify({name:name.value.trim()||'Bilvi',color:color.value,tone:tone.value}));previous='';homeRefresh()}catch{toast(tr('Tercih kaydedilemedi.','Could not save preference.'))}}));companion.append(settings);
+
  }companion.append(toggle);
 }
 homeRefresh();setInterval(homeRefresh,5000);document.addEventListener('visibilitychange',homeRefresh);
@@ -314,3 +331,9 @@ for(const [id,aa,bb] of [['text','Metin notları','Text notes'],['ink','El yazı
 }
 noteHead.append(noteTypes);switchNoteMode('text');
 
+globalThis.BilvionWorkspaceActions=Object.freeze({
+ openNote(id){const n=v6.notes.find(x=>x.id===id);if(!n)return false;notebookSelected6=n.id;notePreview6=false;renderNotebook6();navigate('notebook');switchNoteMode('text');return true},
+ async openLecture(id){if(session||lectureBusy){navigate('notebook');switchNoteMode('lecture');sayLecture('Önce açık kaydı veya yazıya çevirme işlemini tamamla.','Finish the active recording or transcription first.');return false;}
+  if(activeLecture&&(transcript.value!==activeLecture.transcript||notes.value!==activeLecture.notes)&&!confirm(tr('Kaydedilmemiş düzenlemeleri bırakmak istiyor musun?','Discard unsaved changes?')))return false;
+  const item=await dbGet('lectures',id);if(!item)return false;await lectureList(id);navigate('notebook');switchNoteMode('lecture');return true;}
+});
