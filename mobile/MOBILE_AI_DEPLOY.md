@@ -38,3 +38,6 @@ https://developers.openai.com/api/docs/guides/structured-outputs
 https://developers.openai.com/api/docs/guides/moderation
 https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
 https://support.google.com/googleplay/android-developer/answer/14094294
+
+## 17.0 development: lecture transcription
+Keep AI_AUDIO_ENABLED=false until the speech-to-text provider, consent, privacy policy and spend limits are approved. Set DAILY_AUDIO_LIMIT to a conservative integer 1–100 and retain the existing rate limiter. Audio body is limited to 12 MiB, and the worker sends an allowed MIME type to the OpenAI transcription API. Audio is not stored by the application gateway; confirm provider retention conditions. Use the gateway URL only, never place an API key in the app. AI_CHAT_MODEL can be gpt-4.1-mini or gpt-6.2-sol (requires provider access); the latter is not enabled automatically.

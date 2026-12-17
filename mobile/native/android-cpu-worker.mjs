@@ -89,12 +89,14 @@ async function chat(rid,data){
   if(typeof conversation?.question==='string'){
    const tr=messages[0].content.includes('Respond in Turkish');
    messages[0].content=tr?'Sen BILVION çalışma asistanısın. Türkçe, kısa ve doğru cevap ver. Bilmiyorsan söyle. Kaynak uydurma. Tıbbi, hukuki veya finansal kişisel tavsiye ve tehlikeli talimat verme.':'You are BILVION, a study tutor. Answer briefly and accurately in English. Admit uncertainty. Do not invent sources or supply personal medical, legal, financial or dangerous advice.';
+   const styles={general:'',explain:'Explain step by step.',socratic:'Ask a guiding question instead of giving the answer immediately.',oral:'Ask one oral exam question at a time and give constructive feedback.',write:'Help draft, revise or analyze text and code.'};
+   if(Object.hasOwn(styles,conversation.style))messages[0].content+=' '+styles[conversation.style];
    const previous=Array.isArray(conversation.previous)?conversation.previous.slice(-1):[];
    messages[1].content=(previous.length?(tr?'Önceki konuşma: ':'Previous conversation: ')+String(previous[0].question||'').slice(0,450)+' / '+String(previous[0].answer||'').slice(0,450)+'\n':'')+conversation.question;
   }else messages[0].content+=' Answer normally in plain text. Do not output JSON. Keep it concise.';
  }
  else messages[0].content+=' Return ONLY a valid JSON object matching this schema; no markdown, no extra text. '+JSON.stringify(schema);
- const prompt=qwenPrompt(messages),n=selfTest?16:Math.min(tutor?(model.id.includes('1.5B')?300:180):512,Math.max(32,Math.floor(Number(data.maxTokens)||200)));
+ const prompt=qwenPrompt(messages,model),n=selfTest?16:Math.min(tutor?(model.id.startsWith('Qwen3-')?420:model.id.includes('1.5B')?300:180):512,Math.max(32,Math.floor(Number(data.maxTokens)||200)));
  const start=performance.now();let tokens,first=null,count=0,last=0;
  tokens=await runtime.tokenize(prompt,true);
  if(tokens.length+n>3000)throw Error('Kaynak CPU modelinin bağlam sınırını aşıyor. Daha kısa bir bölüm seç.');
@@ -103,7 +105,7 @@ async function chat(rid,data){
  if(typeof text!=='string'||!text.trim())throw Error('CPU model metin üretemedi.');
  let parsed;
  if(selfTest){if(!/^4(?:[.\s]|$)/.test(text.trim()))throw Error('CPU model temel üretim testini geçemedi.');parsed={ok:true};}
- else if(tutor){parsed={answer:text.trim().slice(0,1800),followups:[]};}
+ else if(tutor){const answer=text.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^\s*<\/think>\s*/,'').trim();if(!answer||answer.includes('<think>'))throw Error('Model doğrudan yanıt üretemedi.');parsed={answer:answer.slice(0,1800),followups:[]};}
  else {try{parsed=complete||JSON.parse(text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error();}catch{throw Error('Model geçerli yapılandırılmış yanıtı tamamlayamadı. Daha kısa kaynak seç veya kaynak analizini kullan.');}}
  const output=JSON.stringify(parsed);
  const ms=performance.now()-start;return {text:output,model:model.id,metrics:{workerMs:ms,promptTokens:tokens.length,completionTokens:count,decodeTokensPerSecond:count*1000/Math.max(1,performance.now()-(first??start)),backend:'cpu-wasm'}};

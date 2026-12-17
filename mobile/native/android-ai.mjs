@@ -132,7 +132,7 @@ function countSource(){sourceCount.textContent=source.value.length.toLocaleStrin
 function updateModel(){
  const ready=deviceIsReady26(),supported=deviceSupported26(),loading=!!deviceOp26;
  modelLabel.textContent=ready?tr('● Qwen modeli hazır','● Qwen model ready'):loading?tr('◉ Model işlemi sürüyor','◉ Model operation in progress'):tr('Yerel AI · temel seviye','Local AI · basic level');
- modelHint.textContent=ready?(deviceLoaded26.includes('1.5B')?'Qwen 1.5B':'Qwen 0.5B')+' · CPU':supported?tr('Hafif veya dengeli model · çevrimdışı','Light or balanced model · offline'):tr('WebView güncellemesi gerekli.','WebView update required.');
+ modelHint.textContent=ready?(deviceLoaded26.startsWith('Qwen3-')?'Qwen3 1.7B':deviceLoaded26.includes('1.5B')?'Qwen 1.5B':'Qwen 0.5B')+' · CPU':supported?tr('Hafif, dengeli veya gelişmiş model · çevrimdışı','Light, balanced or advanced model · offline'):tr('WebView güncellemesi gerekli.','WebView update required.');
  modelOpen.textContent=ready?tr('Model ayarları','Model settings'):tr('Modeli hazırla','Set up model');
  modelOpen.disabled=busy;modelRow.classList.toggle('is-ready',ready);
 }

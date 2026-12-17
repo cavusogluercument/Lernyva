@@ -5,19 +5,20 @@
  const $=id=>document.getElementById(id),tr=(a,b)=>document.documentElement.lang==='en'?b:a;
  const models={
  small:{id:'Qwen2.5-0.5B-Instruct-Q4_0-GGUF-CPU',size:428730208,desc:'0,5B · 409 MiB',url:'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_0.gguf'},
- balanced:{id:'Qwen2.5-1.5B-Instruct-Q4_K_M-GGUF-CPU',size:1117320736,desc:'1,5B · 1,04 GiB',url:'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf'}
+ balanced:{id:'Qwen2.5-1.5B-Instruct-Q4_K_M-GGUF-CPU',size:1117320736,desc:'1,5B · 1,04 GiB',url:'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf'},
+ advanced:{id:'Qwen3-1.7B-Q4_K_M-GGUF-CPU',size:1282439264,desc:'1,7B · 1,19 GiB',url:'https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/daeb8e2/Qwen3-1.7B-Q4_K_M.gguf'}
  };
- const consent=$('deviceDownloadConsent26'),select=$('deviceModel26'),panel=$('devicePanel26');const meta=()=>models[select.value]||models.small;const approvalKey=()=> 'bilvion-cpu-model-approved-v1'+(select.value==='balanced'?'-balanced':'');
+ const consent=$('deviceDownloadConsent26'),select=$('deviceModel26'),panel=$('devicePanel26');const meta=()=>models[select.value]||models.small;const approvalKey=()=> 'bilvion-cpu-model-approved-v1'+(select.value==='small'?'':'-'+select.value);
  const input=document.createElement('input');input.type='file';input.id='androidCpuModelFile';input.accept='.gguf,application/octet-stream';input.hidden=true;
  const importBtn=document.createElement('button');importBtn.type='button';importBtn.className='btn';importBtn.id='androidCpuModelImport';importBtn.textContent=tr('GGUF dosyası seç','Choose GGUF file');
  const downloadLink=document.createElement('a');downloadLink.id='androidCpuModelDownload';downloadLink.className='btn';downloadLink.href='https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_0.gguf';downloadLink.target='_blank';downloadLink.rel='noopener noreferrer';downloadLink.textContent=tr('Model dosyası (409 MiB)','Model file (409 MiB)');
  const label=panel.querySelector('.device-choice26 label');label.hidden=false;label.replaceChildren(document.createTextNode(tr('Model seçimi','Model choice')),select);
- select.replaceChildren(new Option(tr('Dengeli · Qwen 1,5B (1,04 GiB)','Balanced · Qwen 1.5B (1.04 GiB)'),'balanced'),new Option(tr('Hafif · Qwen 0,5B (409 MiB)','Light · Qwen 0.5B (409 MiB)'),'small'));try{select.value=localStorage.getItem('bilvion-cpu-choice')||(localStorage.getItem('bilvion-cpu-model-approved-v1')==='1'?'small':'balanced')}catch{select.value='small'}if(!select.value)select.value='small';
+ select.replaceChildren(new Option(tr('Dengeli · Qwen 1,5B (1,04 GiB)','Balanced · Qwen 1.5B (1.04 GiB)'),'balanced'),new Option(tr('Hafif · Qwen 0,5B (409 MiB)','Light · Qwen 0.5B (409 MiB)'),'small'),new Option(tr('Gelişmiş · Qwen3 1,7B (1,19 GiB) · deneysel','Advanced · Qwen3 1.7B (1.19 GiB) · experimental'),'advanced'));try{select.value=localStorage.getItem('bilvion-cpu-choice')||(localStorage.getItem('bilvion-cpu-model-approved-v1')==='1'?'small':'balanced')}catch{select.value='small'}if(!select.value)select.value='small';
  panel.querySelector('.eyebrow')?.remove();
  panel.querySelector('h2').textContent=tr('Yerel AI kurulumu','Local AI setup');
  const paragraphs=[...panel.querySelectorAll(':scope > p.muted')];
- if(paragraphs[1])paragraphs[1].textContent=tr('Bir kez model indir. Dengeli model daha çok bellek ve süre ister. Soruların cihazında kalır.','Download once. Balanced requires more memory and time. Questions stay on your device.');
- if(paragraphs[2])paragraphs[2].textContent=tr('Her iki model de hatalı cevap verebilir. Büyük model daha yavaştır; ders kaynağına dayalı çalışma önerilir.','Both models can be wrong. The larger model needs more resources; source-grounded study is recommended.');
+ if(paragraphs[1])paragraphs[1].textContent=tr('Bir kez model indir. Büyük modeller daha çok bellek ve süre ister. Soruların cihazında kalır.','Download once. Balanced requires more memory and time. Questions stay on your device.');
+ if(paragraphs[2])paragraphs[2].textContent=tr('Bütün modeller hatalı cevap verebilir. Büyük model daha yavaştır; ders kaynağına dayalı çalışma önerilir.','All models can be wrong. The larger model needs more resources; source-grounded study is recommended.');
  consent.parentElement.replaceChildren(consent,document.createTextNode(tr(' Modeli indirmeyi veya seçili dosyadan yüklemeyi onaylıyorum.',' I agree to download or load the selected model.')));
  const controls=$('deviceLoad26').parentElement;controls.append(input,importBtn,downloadLink);
  // Open link through browser only on explicit click, not on setup.
@@ -40,7 +41,7 @@
   const ready=deviceIsReady26(),supported=deviceSupported26();
   $('deviceSupport26').textContent=supported?tr('İşlemci modu · WebGPU gerekmez.','CPU mode · WebGPU not required.'):tr('Bu WebView CPU model depolamasını desteklemiyor. Android System WebView güncelle veya kaynak analizini kullan.','This WebView lacks CPU model storage support. Update Android System WebView or use source analysis.');
   $('deviceBadge26').textContent=ready?tr('Model hazır','Model ready'):deviceOp26?tr('İşlem sürüyor','Working'):tr('Kurulum gerekli','Setup required');
-  $('deviceMemory26').textContent='Qwen 2.5 · '+meta().desc+' · CPU';downloadLink.href=meta().url;downloadLink.textContent=tr('Model dosyası','Model file')+' · '+meta().desc;
+  $('deviceMemory26').textContent=(select.value==='advanced'?'Qwen3':'Qwen 2.5')+' · '+meta().desc+' · CPU';downloadLink.href=meta().url;downloadLink.textContent=tr('Model dosyası','Model file')+' · '+meta().desc;
   $('deviceLoad26').textContent=selectedFile?tr('Seçili modeli kur','Install selected model'):tr('Modeli indir / hazırla','Download / prepare model');
   $('deviceProgress26').hidden=!deviceOp26;$('deviceProgressFill26').style.width=Math.round(deviceProgress26*100)+'%';
   const phase=({download:tr('İndirme başlatılıyor','Starting download'),transfer:tr('Dosya doğrulanıyor ve kaydediliyor','Verifying and saving file'),verify:tr('Yerel dosya doğrulanıyor','Verifying local file'),load:tr('CPU motoru belleğe yükleniyor','Loading CPU engine'),generate:tr('Yerel üretim','Local generation'),ready:tr('Model yüklendi','Model loaded')})[stage]||tr('Yerel işlem','Local operation');

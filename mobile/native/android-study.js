@@ -115,6 +115,7 @@
  const previousComplete=complete;
  complete=function(){const count=data.sessions.length;const result=previousComplete.apply(this,arguments);if(data.sessions.length>count){const total=data.sessions.filter(s=>s.day===day()&&Number.isFinite(Number(s.minutes))&&Number(s.minutes)>0).reduce((sum,s)=>sum+Number(s.minutes),0);toast(tr('Bugün '+total+' dk odaklandın. Bir adım daha tamamlandı.','You focused for '+total+' min today. One more step complete.'));refresh()}return result};
  const prevFinish=finishExam4;finishExam4=function(...args){const result=prevFinish.apply(this,args);refresh();return result};
+ globalThis.BilvionCoachActions=Object.freeze({edit:openEditor,study:name=>{const t=goal?.topics.find(x=>x.name===name);if(t)startTopic(t)},test:name=>{const t=goal?.topics.find(x=>x.name===name);if(t)topicCheck(t)}});
  fill();refresh();let last=day();setInterval(()=>{const now=day();if(now!==last){last=now;refresh()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();

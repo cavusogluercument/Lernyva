@@ -1,5 +1,8 @@
 # BILVION Focus
 
+> **17.0.0-dev.1 development:** PDF ink, handwriting notebook, lecture recording, Bilvi companion, adaptive coach, experimental Qwen3 and tablet layouts. This development snapshot is not tested or released; 16.0.0 remains the preview baseline. [Development notes and deferred QA gates](mobile/WORKSPACE_17_DEVELOPMENT.md).
+
+
 [![BILVION Focus QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
 
 [![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
