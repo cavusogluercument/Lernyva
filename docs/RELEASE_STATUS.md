@@ -15,4 +15,4 @@
 | Public multi-user registration and account-specific browser isolation | Out of scope for owner-only RC |
 | Native mobile signed builds | Not included |
 
-A private source-control backup can be made now. Do not promote the RC to a final verified release before the applicable real-device and deployment tests pass.
+Do not promote the RC to a final verified release before the applicable real-device and deployment tests pass.
