@@ -122,9 +122,9 @@
  const optical=$('simulator').querySelector('.android-context-actions button');if(optical){copy(optical,'Sınav salonuna gir','Enter exam hall');optical.classList.add('primary')}
  const planTools=$('androidPlanTools');if(planTools)planTools.append(btn('Sınav salonu','Exam hall',()=>navigate('immersiveExam')));
  const permanent=btn('Sınav salonu','Exam hall',()=>navigate('immersiveExam'),'android-dash-link android-exam-home-link');permanent.id='androidExamHomeLink';
- const actionHead=document.querySelector('#home .android-actions .android-dash-head');if(actionHead){
-   const wrap=make('div','android-exam-home-links');const customize=$('androidCustomizeShortcuts');if(customize){customize.before(wrap);wrap.append(permanent,customize)}
- }
+ const planHead=document.querySelector('#androidTodayPlan .android-dash-head'),planLink=$('androidOpenTodayPlan');
+ if(planHead&&planLink){const wrap=make('div','android-exam-home-links');planLink.before(wrap);wrap.append(permanent,planLink)}
+ else document.querySelector('#home .android-actions .android-dash-head')?.append(permanent);
  const origNav=navigate;navigate=function(id,...a){const r=origNav(id,...a);if(document.querySelector('.view.active')===page){syncSetup();renderReport()}return r};
  renderReport();syncSetup();
 })();

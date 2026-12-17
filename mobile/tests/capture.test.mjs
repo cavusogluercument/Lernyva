@@ -20,3 +20,14 @@ test('emulator theme cleanup can be evaluated repeatedly in the same WebView con
  const checkpoint=script.indexOf('await checkpoint();',script.indexOf("for(const theme of"));
  assert.ok(checkpoint>0&&checkpoint<script.indexOf(line.trim()),'checkpoint before cleanup');
 });
+
+test('read-only screenshot retries transient daemon errors and invalid PNG, then fails boundedly',async()=>{
+ const script=await readFile(new URL('../scripts/capture-emulator.mjs',import.meta.url),'utf8');
+ const a=script.indexOf('async function retryPng('),b=script.indexOf('const capturePng=',a);
+ const ctx=createContext({Buffer});runInContext(script.slice(a,b),ctx);
+ const png=Buffer.from([137,80,78,71,13,10,26,10,99]);let calls=0,wait=[],reported=[];
+ const take=()=>{calls++;if(calls===1)throw Error('ADB daemon timeout 10060');if(calls===2)return Buffer.from('invalid');return png};
+ assert.equal(await ctx.retryPng(take,async ms=>wait.push(ms),(n,e)=>reported.push([n,e])),png);
+ assert.equal(calls,3);assert.deepEqual(wait,[650,1600]);assert.equal(reported.length,2);
+ calls=0;await assert.rejects(ctx.retryPng(()=>{calls++;throw Error('offline')},async()=>{},()=>{}),/offline/);assert.equal(calls,3);
+});

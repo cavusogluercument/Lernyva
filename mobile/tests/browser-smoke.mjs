@@ -622,6 +622,22 @@ try {
 
   // A real full exam flow using the existing bank and paper engines.
   await page.evaluate(()=>navigate('home'));
+  const homeExamRect=await page.locator('#androidExamHomeLink').boundingBox();
+  assert.ok(homeExamRect&&homeExamRect.y+homeExamRect.height<=915-65,'Exam hall link on first screen');
+  await page.evaluate(()=>navigate('simulator'));
+  const initialLight15=await page.evaluate(()=>document.body.classList.contains('light'));
+  for(const light15 of [false,true]){
+   await page.evaluate(light=>{if(document.body.classList.contains('light')!==light)document.getElementById('themeBtn').click()},light15);
+   await page.waitForTimeout(400);
+   const contrast=await page.locator('#simulator .android-context-actions .btn.primary').evaluate(el=>{
+    const s=getComputedStyle(el);
+    function lum(c){const a=c.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722}
+    const f=lum(s.color),b=lum(s.backgroundColor);return (Math.max(f,b)+.05)/(Math.min(f,b)+.05);
+   });
+   assert.ok(contrast>=4.5,'Exam CTA contrast '+contrast+' in '+(light15?'light':'dark'));
+   console.log('Exam CTA '+(light15?'light':'dark')+' contrast '+contrast.toFixed(2)+':1');
+  }
+  await page.evaluate(light=>{if(document.body.classList.contains('light')!==light)document.getElementById('themeBtn').click();navigate('home')},initialLight15);
   await page.locator('#androidExamHomeLink').click();
   assert.equal(await active(),'immersiveExam');
   assert.equal(await page.locator('#hallContinue10').isVisible(),false);

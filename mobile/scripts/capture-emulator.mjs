@@ -15,8 +15,28 @@ const list=run(['devices','-l']).split(/\r?\n/).map(l=>l.trim().split(/\s+/)).fi
 const selected=process.env.BILVION_EMULATOR|| (list.length===1?list[0]:null);
 if(!selected||!list.includes(selected))throw Error('Start exactly one Android Studio emulator (or set BILVION_EMULATOR to its emulator-#### serial). No physical device is selected.');
 const device=(...args)=>run(['-s',selected,...args]);
-let port,ws,initial,id=0;const pending=new Map(),captures=[],errors=[];
+let port,ws,initial,id=0;const pending=new Map(),captures=[],errors=[],retries=[];
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
+// Retry only the read-only framebuffer capture, without restarting ADB,
+// launching the app, changing the selected device or replaying UI actions.
+async function retryPng(take,wait,report){
+ const signature=Buffer.from([137,80,78,71,13,10,26,10]);
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const png=take();
+   if(!Buffer.isBuffer(png)||!png.subarray(0,8).equals(signature))throw Error('Invalid PNG');
+   return png;
+  }catch(e){
+   if(attempt===3)throw e;
+   report(attempt,String(e.message||e));
+   await wait(attempt===1?650:1600);
+  }
+ }
+}
+const capturePng=(theme,view)=>retryPng(
+ ()=>run(['-s',selected,'exec-out','screencap','-p'],true),delay,
+ (attempt,error)=>{retries.push({theme,view,attempt,error});console.warn(theme+' '+view+' screenshot retry '+attempt+': '+error)});
+
 async function evaluate(expression){
  const commandId=++id;
  const result=await new Promise((resolve,reject)=>{
@@ -68,7 +88,7 @@ try{
  const properties={api:device('shell','getprop','ro.build.version.sdk'),model:device('shell','getprop','ro.product.model'),size:device('shell','wm','size'),density:device('shell','wm','density'),packageName,routeCatalog};
  const expected=initial.views.reduce((count,v)=>count+Math.max(1,v.tabs?.length||0),0)*2+menuStates.length*2+detailStates.length*2;
  properties.cpu=await evaluate("({webgpu:!!navigator.gpu,wasm:typeof WebAssembly==='object',opfs:!!navigator.storage?.getDirectory,cpuSupported:typeof deviceSupported26==='function'&&deviceSupported26()})");
- const checkpoint=()=>writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors},null,2));
+ const checkpoint=()=>writeFile(resolve(out,'inventory.json'),JSON.stringify({mode:'REAL Android emulator: ADB screencap, WebView CDP navigation',properties,expected,captures,errors,retries},null,2));
  for(const theme of ['dark','light']){
   await mkdir(resolve(out,theme),{recursive:true});
   await evaluate(`if(document.body.classList.contains('light')!==${theme==='light'})document.getElementById('themeBtn').click(); true`);
@@ -86,12 +106,11 @@ try{
       const selectedTab=await evaluate("document.querySelector('.view.active [data-workspace-switch]')?.dataset.activeTab");
       if(selectedTab!==tab.index)throw Error('Unexpected workspace tab '+selectedTab);
      }
-     const png=run(['-s',selected,'exec-out','screencap','-p'],true);
-     if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+     const png=await capturePng(theme,name);
      const file=name.replace(/[^a-zA-Z0-9_-]/g,'_')+'.png';await writeFile(resolve(out,theme,file),png);
      const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
      captures.push({id:v.id,title:v.title,tab:tab?.label,tabIndex:tab?.index,theme,file:theme+'/'+file,...metrics});
-     console.log(theme+' '+name+' OK');
+     console.log(theme+' '+name+' OK');await checkpoint();
     }catch(e){errors.push({view:v.id,tab:tab?.index,theme,error:e.message});console.error(theme+' '+name+' ERROR '+e.message);}
    }
   }
@@ -101,11 +120,10 @@ try{
     await evaluate(`(state=>{const drawer=document.getElementById('sidebar'),field=document.getElementById('navSearch6');if(drawer.classList.contains('open'))document.getElementById('navShade17').click();navigate('home');document.getElementById('menuBtn').click();field.value='';navApply15();if(state==='search'){field.value='pdf';field.dispatchEvent(new Event('input',{bubbles:true}));}else if(state!=='default'){const header=drawer.querySelector('[data-group15="'+state+'"]');header.click();drawer.scrollTop=Math.max(0,header.getBoundingClientRect().top-drawer.getBoundingClientRect().top+drawer.scrollTop-12);}else drawer.scrollTop=0;return true})(${JSON.stringify(state)})`);
     await delay(500);
     const metrics=await evaluate("(()=>{const d=document.getElementById('sidebar');if(!d.classList.contains('open'))throw Error('Drawer not open');return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,drawerWidth:d.clientWidth,drawerScrollWidth:d.scrollWidth,drawerHeight:d.clientHeight,drawerScrollHeight:d.scrollHeight}})()");
-    const png=run(['-s',selected,'exec-out','screencap','-p'],true);
-    if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+    const png=await capturePng(theme,name);
     const file=name+'.png';await writeFile(resolve(out,theme,file),png);
     captures.push({id:'menu',title:'Android navigation drawer',tab:state,theme,file:theme+'/'+file,...metrics});
-    console.log(theme+' '+name+' OK');
+    console.log(theme+' '+name+' OK');await checkpoint();
    }catch(e){errors.push({view:'menu',tab:state,theme,error:e.message});console.error(theme+' '+name+' ERROR '+e.message);}
   }
   await evaluate("if(document.getElementById('sidebar').classList.contains('open'))document.getElementById('navShade17').click();true");
@@ -115,11 +133,10 @@ try{
     await evaluate(`navigate(${JSON.stringify(view)});(state=>{const e=document.getElementById('androidAiEngine'),m=document.getElementById('androidAiMode');for(const d of document.querySelectorAll('#androidProfileDetails,#androidPrivacyDetails,#androidAiDevice,#androidAiEngineDetails,#androidAiLibrary,#androidVivaAdvanced,#androidStudyGoalEditor'))d.open=false;if(state==='studyFocus'){document.getElementById('orbitDeep17').click();return;}if(state==='hallPreflight'){document.querySelector('[data-exam-source=paper]').click();document.querySelector('[data-exam-preset=quick]').click();document.getElementById('hallForm10').requestSubmit();if(!document.getElementById('preflight11').classList.contains('open'))throw Error('Exam check-in not open');return;}if(state==='androidVivaAdvanced')document.querySelector('#vivaVoice [data-workspace-tab="0"]').click();if(['aiQuestion','aiPlan','aiQuiz','aiTutor'].includes(state)){m.value=({aiQuestion:'question',aiPlan:'plan',aiQuiz:'quiz',aiTutor:'tutor'})[state];m.dispatchEvent(new Event('change'));window.scrollTo(0,0);}else{if(state==='androidAiDevice'){e.value='device';e.dispatchEvent(new Event('change'));}const node=document.getElementById(state);node.open=true;node.scrollIntoView({block:'start',behavior:'instant'});}})(${JSON.stringify(state)});true`);
     await delay(450);
     const metrics=await evaluate("({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight})");
-    const png=run(['-s',selected,'exec-out','screencap','-p'],true);
-    if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');
+    const png=await capturePng(theme,name);
     await writeFile(resolve(out,theme,file),png);
     captures.push({id:view,title:'Settings detail',tab:state,theme,file:theme+'/'+file,...metrics});
-    console.log(theme+' '+file+' OK');
+    console.log(theme+' '+file+' OK');await checkpoint();
    }catch(e){errors.push({view,tab:state,theme,error:e.message});}finally{if(state==='studyFocus')await evaluate("if(document.getElementById('focusOverlay').classList.contains('open'))closeFocus();true");if(state==='hallPreflight')await evaluate(`(o=>{resetPreflight11();for(const [id,v] of [['hallMode10',o.mode],['hallCount10',o.count],['hallMinutes10',o.minutes]]){const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}})(${JSON.stringify(hallOriginal)});true`);}
   }
   await checkpoint();

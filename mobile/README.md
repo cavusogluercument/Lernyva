@@ -2,7 +2,7 @@
 
 Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 15.0.0 önizlemesi
+## Android 15.0.1 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
@@ -12,6 +12,9 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
+
+### 15.0.1 — Android bakım
+- Koyu tema sınav salonu düğmesi kontrastı, ilk ekran salon bağlantısı, ADB ekran görüntüsü tekrar denemeleri. [Gerçek Android denetimi](UI_AUDIT_15.0.1.md).
 
 ### 15.0.0 — Sınav salonu
 - 24 ekran, beş ana sekme, üç menü satırı korunur. Sınav salonu ana sayfa hızlı erişimi, Plan, arama ve Denemeler üzerinden açılır.
