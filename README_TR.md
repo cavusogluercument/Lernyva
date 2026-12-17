@@ -1,5 +1,7 @@
 # BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
 
+[English overview](README.md) · Bu belge Cloudflare kurulum rehberidir.
+
 Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
 
 ## Kimlik doğrulama
