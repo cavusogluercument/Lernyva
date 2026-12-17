@@ -1,4 +1,4 @@
-# BILVION Focus — ortak AI geçidi (16.0.0)
+# BILVION Focus — ortak AI geçidi (17.0 geliştirme)
 Kullanıcıdan OpenAI anahtarı alınmaz. API anahtarı yalnızca Cloudflare Worker secret olarak tutulur. Android APK içine yalnız geçidin herkese açık HTTPS origin'i girer. Mevcut özel PWA erişim kuralları değişmez.
 
 ## Önkoşullar
@@ -41,3 +41,6 @@ https://support.google.com/googleplay/android-developer/answer/14094294
 
 ## 17.0 development: lecture transcription
 Keep AI_AUDIO_ENABLED=false until the speech-to-text provider, consent, privacy policy and spend limits are approved. Set DAILY_AUDIO_LIMIT to a conservative integer 1–100 and retain the existing rate limiter. Audio body is limited to 12 MiB, and the worker sends an allowed MIME type to the OpenAI transcription API. Audio is not stored by the application gateway; confirm provider retention conditions. Use the gateway URL only, never place an API key in the app. AI_CHAT_MODEL can be gpt-4.1-mini or gpt-6.2-sol (requires provider access); the latter is not enabled automatically.
+
+## 17.0-dev.2: kota ve hizmet durumu
+Gerçek hizmeti açmadan önce yerel config'e MONTHLY_LIMIT (1–100000) ve MONTHLY_AUDIO_LIMIT (1–3000) ekle. Örnek config metin için 100 günlük / 1500 aylık, ses için 40 günlük / 120 aylık toplam çağrı sınırı içerir; varsayılan olarak hizmet kapalıdır. Gün/ay UTC bazındadır; ses ve metin kotaları ayrı, her biri tek SQLite yazma ifadesi ile ayrılır. Uygulamadaki bulut durum düğmesi kullanıcı içeriği göndermeden etkin hizmetleri bildirir. Ses bölümleri, yalnızca geçit açıkça rate_limit döndürdüğünde bekleyip yeniden denenir; sağlayıcı hatası veya bağlantı kesilmesi otomatik tekrar yapılmaz. Kota yalnızca çağrı sayacıdır, gerçek fatura tutarını veya ses süresini garanti etmez. Herkese açık yayından önce sağlayıcı bütçesi, bot koruması/kimlik doğrulama, maliyet izleme, gizlilik ve gerçek cihaz doğrulaması zorunludur. Bu geliştirme dalı canlı sunucuya dağıtılmadı.

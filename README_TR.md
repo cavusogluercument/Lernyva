@@ -1,6 +1,6 @@
 # BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
 
-> **17.0.0-dev.1 — geliştirme dalı:** PDF kalem katmanı, el yazısı defteri, ders kayıtları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](mobile/WORKSPACE_17_DEVELOPMENT.md).
+> **17.0.0-dev.2 — geliştirme dalı:** PDF kalem katmanı ve PDF çıktısı, basınca duyarlı el yazısı defteri, ders kayıtları ve çalışma modları, Bilvi, canlı sınav koçu, deneysel Qwen3 ve tablet düzeni. Bu geliştirme henüz test edilmedi; 16.0.0 geçerli önizleme olarak kalıyor. [Geliştirme notları ve son test planı](mobile/WORKSPACE_17_DEVELOPMENT.md).
 
 
 [English overview](README.md) · [Android 16.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.

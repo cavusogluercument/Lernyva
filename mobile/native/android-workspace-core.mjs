@@ -5,7 +5,7 @@ export const PAPER_KINDS=['plain','lined','grid','dots'];
 export const INK_COLORS=['#24334a','#1462bd','#b33845','#16804b','#e5a82e','#825aca','#f4c84d'];
 export function normalizeStroke(value){
  if(!value||!['pen','highlight'].includes(value.kind)||!INK_COLORS.includes(value.color)||!Array.isArray(value.points)||!value.points.length||value.points.length>POINT_LIMIT)return null;
- const points=value.points.map(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p.every(x=>x>=0&&x<=1)?[p[0],p[1]]:null);
+ const points=value.points.map(p=>Array.isArray(p)&&(p.length===2||p.length===3)&&p.every(Number.isFinite)&&p.every(x=>x>=0&&x<=1)?[p[0],p[1],...(p.length===3?[p[2]]:[])]:null);
  if(points.some(p=>p===null))return null;
  return {kind:value.kind,color:value.color,width:clamp(Number(value.width)||.006,.002,.055),points};
 }
@@ -19,9 +19,15 @@ export function paintInk(ctx,strokes,width,height){
  ctx.clearRect(0,0,width,height);
  for(const s of strokes){
   if(!s.points.length)continue;ctx.save();ctx.globalAlpha=s.kind==='highlight'?.32:1;ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=s.width*Math.min(width,height);
-  ctx.beginPath();const [x,y]=s.points[0];ctx.moveTo(x*width,y*height);
-  for(const p of s.points.slice(1))ctx.lineTo(p[0]*width,p[1]*height);
-  if(s.points.length===1){ctx.arc(x*width,y*height,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}else ctx.stroke();ctx.restore();
+  const baseWidth=ctx.lineWidth,pressure=p=>p.length===3?.4+1.2*p[2]:1;
+  const [x,y]=s.points[0];
+  if(s.kind==='pen'&&s.points.some(p=>p.length===3)){
+   if(s.points.length===1){ctx.beginPath();ctx.arc(x*width,y*height,baseWidth*pressure(s.points[0])/2,0,Math.PI*2);ctx.fill();}
+   else for(let i=1;i<s.points.length;i++){const a=s.points[i-1],b=s.points[i];ctx.lineWidth=baseWidth*(pressure(a)+pressure(b))/2;ctx.beginPath();ctx.moveTo(a[0]*width,a[1]*height);ctx.lineTo(b[0]*width,b[1]*height);ctx.stroke();}
+  }else{
+   ctx.beginPath();ctx.moveTo(x*width,y*height);for(const p of s.points.slice(1))ctx.lineTo(p[0]*width,p[1]*height);
+   if(s.points.length===1){ctx.arc(x*width,y*height,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}else ctx.stroke();
+  }ctx.restore();
  }
 }
 export function eraseNear(strokes,p,radius=.035){

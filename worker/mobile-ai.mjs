@@ -12,26 +12,31 @@ export function makeGateway(fetcher=fetch){
   const path=new URL(req.url).pathname;
   if(!allowed)return json({error:'origin'},403);
   if(req.method==='OPTIONS'&&['/status','/study','/chat','/report','/transcribe'].includes(path))return new Response(null,{status:204,headers});
-  const cap=Number(env.DAILY_LIMIT);
-  const enabled=env.AI_ENABLED==='true'&&typeof env.OPENAI_API_KEY==='string'&&!!env.OPENAI_API_KEY&&typeof env.RATE?.limit==='function'&&!!env.AI_QUOTA&&Number.isInteger(cap)&&cap>=1&&cap<=10000;
-  const audioCap=Number(env.DAILY_AUDIO_LIMIT),audio=!!enabled&&env.AI_AUDIO_ENABLED==='true'&&Number.isInteger(audioCap)&&audioCap>=1&&audioCap<=100;
+  const cap=Number(env.DAILY_LIMIT),monthlyCap=Number(env.MONTHLY_LIMIT);
+  const enabled=env.AI_ENABLED==='true'&&typeof env.OPENAI_API_KEY==='string'&&!!env.OPENAI_API_KEY&&typeof env.RATE?.limit==='function'&&!!env.AI_QUOTA&&Number.isInteger(cap)&&cap>=1&&cap<=10000&&Number.isInteger(monthlyCap)&&monthlyCap>=1&&monthlyCap<=100000;
+  const audioCap=Number(env.DAILY_AUDIO_LIMIT),audioMonth=Number(env.MONTHLY_AUDIO_LIMIT),audio=!!enabled&&env.AI_AUDIO_ENABLED==='true'&&Number.isInteger(audioCap)&&audioCap>=1&&audioCap<=100&&Number.isInteger(audioMonth)&&audioMonth>=1&&audioMonth<=3000;
   const model=['gpt-4.1-mini','gpt-6.2-sol'].includes(env.AI_CHAT_MODEL)?env.AI_CHAT_MODEL:'gpt-4.1-mini';
   if(path==='/status'&&req.method==='GET')return json({available:!!enabled,audio,vision:!!enabled&&env.AI_VISION_ENABLED==='true',model});
   if(!['/study','/chat','/report','/transcribe'].includes(path)||req.method!=='POST')return json({error:'not_found'},404);
   if(!enabled)return json({error:'unavailable'},503);
+  // One SQLite statement reserves both daily and monthly request capacity.
+  // Failed provider calls remain charged to the local request budget.
+  const reserve=(prefix,daily,monthly)=>{
+   const day=new Date().toISOString().slice(0,10),key=prefix+day,pattern=prefix+day.slice(0,7)+'-%';
+   return env.AI_QUOTA.prepare('INSERT INTO ai_daily_usage(day,calls) SELECT ?,1 WHERE (SELECT COALESCE(SUM(calls),0) FROM ai_daily_usage WHERE day LIKE ?) < ? ON CONFLICT(day) DO UPDATE SET calls=calls+1 WHERE calls < ? RETURNING calls').bind(key,pattern,monthly,daily).first();
+  };
   if(path==='/transcribe'){
    if(!audio)return json({error:'audio_unavailable'},503);
    const mime=(req.headers.get('Content-Type')||'').split(';')[0].toLowerCase(),ext=AUDIO_TYPES.get(mime);
    if(!ext||req.headers.get('X-Bilvion-Consent')!=='true'||Number(req.headers.get('Content-Length')||0)>AUDIO_MAX_BYTES)return json({error:'invalid_input'},400);
    try{
     const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'unavailable'},503);
-    if(!(await env.RATE.limit({key:'study:'+ip})).success)return json({error:'rate_limit'},429);
+    if(!(await env.RATE.limit({key:'audio:'+ip})).success)return json({error:'rate_limit',retryAfter:60},429);
     const reader=req.body?.getReader();if(!reader)throw Error();
     let n=0;const parts=[];while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>AUDIO_MAX_BYTES){await reader.cancel();return json({error:'too_large'},413)}parts.push(value);}
     if(n<64)return json({error:'invalid_input'},400);
     // Audio has an independent, conservative daily budget. No recordings, transcripts or IPs are saved in D1.
-    const key='audio:'+new Date().toISOString().slice(0,10);
-    const reservation=await env.AI_QUOTA.prepare('INSERT INTO ai_daily_usage(day, calls) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ? RETURNING calls').bind(key,audioCap).first();
+    const reservation=await reserve('audio:',audioCap,audioMonth);
     if(!reservation)return json({error:'daily_limit'},429);
     const body=new FormData();body.append('file',new Blob(parts,{type:mime}),'lecture.'+ext);body.append('model','gpt-transcribe');body.append('response_format','json');
     const r=await fetcher('https://api.openai.com/v1/audio/transcriptions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(85000),headers:{Authorization:'Bearer '+env.OPENAI_API_KEY},body});
@@ -54,14 +59,14 @@ export function makeGateway(fetcher=fetch){
   // IP is used transiently by the edge binding; no IP/prompt stored in D1.
   try{
    const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'unavailable'},503);
-   if(!(await env.RATE.limit({key:(path==='/report'?'report:':'study:')+ip})).success)return json({error:'rate_limit'},429);
+   if(!(await env.RATE.limit({key:(path==='/report'?'report:':'study:')+ip})).success)return json({error:'rate_limit',retryAfter:60},429);
    const key=new Date().toISOString().slice(0,10);
    if(path==='/report'){
     // One bounded insert, atomic capped daily count. No IP or source included.
     const report=await env.AI_QUOTA.prepare('INSERT INTO ai_reports(day, reason, excerpt, created) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM ai_reports WHERE day = ?) < 50 RETURNING id').bind(key,body.reason,body.excerpt.trim(),Date.now(),key).first();
     return report?json({received:true}):json({error:'daily_limit'},429);
    }
-   const reserved=await env.AI_QUOTA.prepare('INSERT INTO ai_daily_usage(day, calls) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ? RETURNING calls').bind(key,cap).first();
+   const reserved=await reserve('',cap,monthlyCap);
    if(!reserved)return json({error:'daily_limit'},429);
    const safe=async input=>{
     const response=await fetcher('https://api.openai.com/v1/moderations',{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'omni-moderation-latest',input})});

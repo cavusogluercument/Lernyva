@@ -138,7 +138,7 @@ export async function prepareWeb(source, destination) {
     // Android-specific brand, without changing the hosted PWA.
     await writeFile(resolve(staging,'icon-192.png'),brandIcon192);
     await writeFile(resolve(staging,'icon-512.png'),brandIcon512);
-    const extras = ['/android-ui.css', '/android-ui.js', '/android-study-core.js', '/android-study.js', '/android-routes-core.js', '/android-routes.js', '/android-exam-core.js', '/android-exam.js', '/android-cpu-ui.js', '/android-cpu-core.mjs', '/android-cpu-worker.mjs', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js','/android-ai.mjs','/android-ai-core.mjs','/android-workspace-core.mjs','/android-workspace17.mjs'];
+    const extras = ['/android-ui.css', '/android-ui.js', '/android-study-core.js', '/android-study.js', '/android-routes-core.js', '/android-routes.js', '/android-exam-core.js', '/android-exam.js', '/android-cpu-ui.js', '/android-cpu-core.mjs', '/android-cpu-worker.mjs', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js','/android-ai.mjs','/android-ai-core.mjs','/android-workspace-core.mjs','/android-workspace17.mjs','/android-workspace-export.mjs'];
     for (const path of extras) await cp(resolve(mobileRoot, 'native', '.' + path), resolve(staging, '.' + path));
     // Bundled, version-pinned CPU inference runtime and streaming SHA-256 verifier.
     // No remote scripts or WASM are needed after the APK is installed.

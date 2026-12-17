@@ -1179,3 +1179,36 @@
  .bilvion-android #notebook .fullgrid{display:grid;grid-template-columns:minmax(220px,28%) minmax(0,1fr);align-items:start;gap:16px}
  .bilvion-android #notebook .fullgrid > *{min-width:0}
 }
+
+/* 17.0-dev.2: mode-specific tools, native export controls, spacious tablet workflow. */
+.bilvion-android .workspace-mode-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--android-surface,transparent);border:1px solid var(--android-line);border-radius:16px;margin-top:14px}
+.bilvion-android .workspace-mode-button{min-height:48px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:.88rem;font-weight:600;text-align:center;padding:8px 5px;overflow-wrap:anywhere;cursor:pointer}
+.bilvion-android .workspace-mode-button[aria-pressed=true]{background:var(--android-primary,#246e6a);color:white}
+.bilvion-android .workspace-mode-button:focus-visible{outline:2px solid var(--android-primary);outline-offset:2px}
+.bilvion-android #notebook [hidden].workspace-notepad,.bilvion-android #notebook [hidden].workspace-lecture,.bilvion-android #notebook [hidden].workspace-ink-backup,.bilvion-android .workspace-export-options [hidden]{display:none!important}
+.bilvion-android #notebook[data-workspace-mode=ink] .workspace-note-editor > .notebook-editor-toolbar,
+.bilvion-android #notebook[data-workspace-mode=ink] .workspace-note-editor > #notebookBody,
+.bilvion-android #notebook[data-workspace-mode=ink] .workspace-note-editor > #noteRendered,
+.bilvion-android #notebook[data-workspace-mode=ink] .workspace-note-editor > #notebookWords{display:none!important}
+.bilvion-android #notebook[data-workspace-mode=lecture] .fullgrid{grid-template-columns:minmax(0,1fr)!important}
+.bilvion-android #notebook[data-workspace-mode=lecture] .fullgrid > :first-child,
+.bilvion-android #notebook[data-workspace-mode=lecture] .workspace-note-editor > :not(.workspace-lecture){display:none!important}
+.bilvion-android #notebook[data-workspace-mode=lecture] .workspace-note-editor{width:100%;max-width:900px;justify-self:center}
+.bilvion-android #notebook[data-workspace-mode=lecture] .workspace-lecture,
+.bilvion-android #notebook[data-workspace-mode=ink] .workspace-notepad{border:0;margin:0;padding:0}
+.bilvion-android #notebook[data-workspace-mode=lecture] .workspace-lecture > summary,
+.bilvion-android #notebook[data-workspace-mode=ink] .workspace-notepad > summary{display:none}
+.bilvion-android .workspace-note-ink[data-ink-tool=read]{pointer-events:none;touch-action:pan-x pan-y}
+.bilvion-android .workspace-export-options{border-top:1px solid var(--android-line);margin-top:12px;padding-top:12px}
+.bilvion-android .workspace-export-options > * + *{margin-top:10px}
+.bilvion-android .workspace-export-options progress{width:100%;height:10px;accent-color:var(--android-primary,#246e6a)}
+.bilvion-android .workspace-export-options input[type=number]{width:92px;min-height:44px}
+.bilvion-android .workspace-ink-tools .workspace-tool,.bilvion-android .workspace-lecture-controls > .btn{min-height:44px}
+@media(min-width:900px){
+ .bilvion-android #notebook .workspace-mode-switch{max-width:660px}
+ .bilvion-android #notebook[data-workspace-mode=ink] .fullgrid{grid-template-columns:minmax(180px,22%) minmax(0,1fr)}
+ .bilvion-android #notebook[data-workspace-mode=ink] .fullgrid > :first-child{position:sticky;top:12px;max-height:calc(100dvh - 150px);overflow:auto}
+ .bilvion-android #notebook[data-workspace-mode=ink] .workspace-note-stage{width:100%;max-width:850px}
+ .bilvion-android .workspace-ink-tools{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.bilvion-android .workspace-mode-button{scroll-behavior:auto}}

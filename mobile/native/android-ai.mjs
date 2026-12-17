@@ -52,6 +52,18 @@ pickLibrary.addEventListener('toggle',async()=>{if(!pickLibrary.open)return;try{
 const textWrap=wrap('Kaynak metni','Source text',source);textWrap.append(sourceCount);
 const engineWrap=wrap('İşleme yöntemi','Processing method',engine);
 const engineDetails=el('details','android-ai-engine');engineDetails.id='androidAiEngineDetails';engineDetails.append(label(el('summary'),'İşleme seçenekleri','Processing options'),engineWrap,consentLabel);
+const cloudHealth=el('p','android-ai-status');cloudHealth.setAttribute('role','status');
+cloudHealth.textContent=gateway?tr('Bulut adresi ayarlı; hizmet henüz kontrol edilmedi.','Cloud address configured; service not checked yet.'):tr('Canlı bulut hizmeti henüz yapılandırılmadı. Yerel araçları kullanabilirsin.','Cloud service is not configured yet. Local tools remain available.');
+const healthButton=button('Bulut durumunu kontrol et','Check cloud availability',async()=>{
+ if(!gateway)return;healthButton.disabled=true;
+ try{const r=await fetch(gateway+'/status',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});const v=await r.json();
+ if(!r.ok||v.available!==true){cloudHealth.textContent=tr('Sunucu şu anda etkin değil. Cihaz içi çalışma seçeneği kullanılabilir.','Server is not enabled. On-device tools remain available.');return}
+ const caps=[tr('Metin AI','Text AI')];if(v.vision)caps.push(tr('Görsel soru','Image questions'));if(v.audio)caps.push(tr('Ders sesini yazıya çevirme','Lecture transcription'));
+ cloudHealth.textContent=tr('Sunucu etkin: ','Server enabled: ')+caps.join(' · ')+(typeof v.model==='string'?' · '+v.model.slice(0,60):'')+tr('. Gerçek istek kota ve sağlayıcı durumuna bağlıdır.','. Requests still depend on quota and provider status.');
+ }catch{cloudHealth.textContent=tr('Bulut sunucusuna ulaşılamadı. İnterneti veya yerel modu kontrol et.','Cloud server unreachable. Check your internet or local mode.');}finally{healthButton.disabled=false}
+});
+healthButton.hidden=!gateway;engineDetails.append(cloudHealth,healthButton);
+
 const modelRow=el('div','android-ai-model-row'),modelInfo=el('div','android-ai-model-info'),modelLabel=el('strong'),modelHint=el('small','muted');
 modelInfo.append(modelLabel,modelHint);
 const modelOpen=button('Modeli hazırla','Set up model',()=>{if(busy)return;if(mode.value==='quiz'){mode.value='source';mode.onchange()}engine.value='device';refresh();deviceDetails.open=true;deviceDetails.scrollIntoView({block:'start',behavior:'smooth'});},'btn android-ai-model-btn');
@@ -138,7 +150,7 @@ function updateModel(){
 }
 function refresh(){
  const selected=mode.value,ask=selected==='question',tutor=selected==='tutor',quiz=selected==='quiz',plan=selected==='plan';
- if(quiz)engine.value='local';else if(tutor&&engine.value==='local')engine.value=gateway?'cloud':'device';else if(ask&&engine.value==='cloud')engine.value='local';
+ if(quiz)engine.value='local';else if(tutor&&engine.value==='local')engine.value=deviceIsReady26()?'device':gateway?'cloud':'device';else if(ask&&engine.value==='cloud')engine.value='local';
  const cloud=engine.value==='cloud',local=engine.value==='local';
  textWrap.hidden=tutor;sourceTools.hidden=plan||tutor;goalImport.hidden=!plan;timeWrap.hidden=!plan;questionWrap.hidden=!(ask||tutor);
  source.maxLength=(local&&!plan||ask)?12000:2800;question.maxLength=tutor?(cloud?2400:800):300;
