@@ -18,7 +18,7 @@ public class MainActivity extends BridgeActivity {
         applySystemBarTheme(false);
     }
 
-    // Android status/navigation icon contrast follows the actual BILVION theme,
+    // Android status/navigation icon contrast follows the actual Lernyva theme,
     // not the OS theme. This is especially important for edge-to-edge WebViews.
     public void applySystemBarTheme(boolean light) {
         lightAppTheme = light;
