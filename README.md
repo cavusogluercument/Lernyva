@@ -4,7 +4,7 @@
 
 [![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
 
-**Android 16.0.0 preview · Web 32.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
+**Android 16.0.0 preview · Web 33.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
 
 BILVION Focus is a Turkish-first study environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
 
