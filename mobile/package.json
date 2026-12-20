@@ -2,7 +2,7 @@
   "name": "bilvion-focus-android",
   "version": "16.0.0",
   "private": true,
-  "description": "Capacitor Android shell for BILVION Focus",
+  "description": "Capacitor Android app for Lernyva",
   "type": "module",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
