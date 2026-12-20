@@ -4,7 +4,7 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 
 ## Lernyva 35.0 geliştirme eki — haftalık öğrenme raporu
 
-- [ ] Son 7 gün sınırları, geçersiz/tarih dışı kayıtlar ve tekrar eden soru kimlikleri için otomatik testler.
+- [ ] Son 7 gün sınırları, geçersiz/tarih dışı kayıtlar, tekrar eden soru kimlikleri, konu bazlı eşikler ve kişisel doğruluk hedefi için otomatik testler.
 - [ ] Android çalışma rotasında 7 günlük özetin dar/geniş ekran, Türkçe/İngilizce ve boş veri durumlarında görsel kontrolü.
 - [ ] Raporun yalnızca mevcut yerel oturum ve deneme kayıtlarını okuduğunu doğrula; yedek/geri yükleme geriye uyumluluğunu koru.
 - [ ] Fiziksel Android cihazda zaman dilimi/gün değişimi ve eski kullanıcı verisiyle kontrol.
