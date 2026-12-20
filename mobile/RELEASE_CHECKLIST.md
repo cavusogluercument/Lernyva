@@ -1,4 +1,4 @@
-# BILVION Focus Android 16.0.0 — yayın kapısı
+# Lernyva Android 16.0.0 — yayın kapısı
 
 Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 28. İmzasız AAB doğrudan telefona kurulmaz.
 
@@ -28,6 +28,8 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 - [ ] Gerçek CPU model indirme, yerel üretim, düşük RAM ve uyumsuz telefon testleri.
 
 ## Üretim yayınlama
+
+- Üretim applicationId `com.bilvion.focus` sabit tutulur; bu kimlik mevcut kullanıcı kurulumlarını ve uygulama verilerini korumak için değiştirilmez.
 
 - [ ] Geliştiriciye ait, güvenli upload key ile release AAB imzala; debug anahtarını kullanma, anahtarı Git'e ekleme.
 - [ ] Play Console'da güncel gereksinimleri ve paket/versionCode uyumunu kontrol et, dahili test kanalına yükle.
