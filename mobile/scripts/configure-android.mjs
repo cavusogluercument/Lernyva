@@ -89,7 +89,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 28').replace(/\bversionName "[^"]+"/, 'versionName "16.0.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 29').replace(/\bversionName "[^"]+"/, 'versionName "17.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -100,17 +100,17 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   await mkdir(debugValues,{recursive:true});
   await writeFile(resolve(debugValues,'preview_strings.xml'), `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BILVION Focus Preview</string>
-    <string name="title_activity_main">BILVION Focus Preview</string>
+    <string name="app_name">Lernyva Preview</string>
+    <string name="title_activity_main">Lernyva Preview</string>
     <string name="package_name">com.bilvion.focus.preview</string>
     <string name="custom_url_scheme">com.bilvion.focus.preview</string>
 </resources>
 `);
   await writeFile(gradle, build);
-  return { version: '16.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
+  return { version: '17.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await configureAndroid();
-  console.log('Configured BILVION launcher, splash, local-data policy and microphone permission.');
+  console.log('Configured Lernyva launcher, splash, local-data policy and microphone permission.');
 }
