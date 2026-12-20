@@ -37,10 +37,13 @@ Do not create separate apps or duplicate user stores for these areas.
 3. Do not rename localStorage, IndexedDB, OPFS, SQLite/D1 tables, user IDs, backup formats, migration IDs, API routes, encryption keys or cache namespaces as part of a cosmetic rebrand.
 4. Do not clear browser storage, uninstall/reinstall Android, reset databases or run destructive migrations.
 5. Keep existing export/import formats backward-compatible. Any future schema change must be additive, versioned, tested against old backups and provide a rollback/recovery path.
-6. Keep the repository slug and existing public URLs stable during this phase. A repository rename is not needed to change the customer-facing brand.
+6. Keep the repository slug and existing public URLs stable until every workflow, badge, deployment and external integration has been migrated. A repository rename is not needed to change the customer-facing brand.
 7. Keep the old app identity recognizable in internal migration notes where needed, but do not show the old brand in new user-facing screens once the new identity rollout is complete.
 
 ## Visual identity direction
+
+- Original app symbol: geometric Lernyva monogram in a midnight-indigo rounded square, framed by a mint/violet orbit; source artwork lives at `web/lern...va-mark.svg` and PNG exports are the PWA and Android launcher assets.
+- Release line: web `34.0.0-rc.1`; Android `17.0.0` / versionCode `29`.
 
 - A calm, high-contrast, premium learning environment.
 - Deep midnight/navy foundations with a restrained violet-to-cyan accent system.
