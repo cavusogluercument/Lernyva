@@ -1,0 +1,28 @@
+# Lernyva 35.0 — Weekly learning report
+
+## What it reports
+
+The Android learning roadmap now includes a rolling seven-day summary derived from existing local records:
+
+- Focus minutes and completed focus-session count from the existing session history.
+- Number of active calendar days in the seven-day window.
+- Distinct question count and the latest recorded result per question ID.
+- Correct, wrong and blank counts, plus descriptive accuracy.
+- Number of topics represented in the observed question set.
+
+## Measurement rules
+
+- The window is inclusive: today and the six preceding local calendar dates.
+- Focus sessions require a valid date in the window and a positive finite duration.
+- Question results require a non-empty question ID and one of `correct`, `wrong` or `blank`.
+- Repeated attempts on the same question do not inflate the denominator: only its latest result in the window is counted.
+- Accuracy is shown as unavailable until at least five distinct questions have been observed. This is a sample-size guard, not a statistical confidence interval.
+- The report is descriptive. It is not an exam score prediction, official grade, or proof of mastery.
+
+## Privacy and compatibility
+
+The report reads existing on-device study sessions and exam attempts. It creates no new user-data store, does not transmit records, and does not change backup formats, IDs, schemas or existing roadmap progress. If there are no qualifying records, it shows zero activity and unavailable accuracy rather than inventing a result.
+
+## Verification
+
+Automated tests cover the seven-day boundary, future/malformed dates, positive focus duration, duplicate question IDs, latest-result selection and insufficient samples. CI builds the Android bundle and runs the existing mobile test suite. Physical-device usability and production signing remain separate release checks.
