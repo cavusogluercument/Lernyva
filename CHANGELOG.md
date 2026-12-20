@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Evidence-based product and engineering professionalization roadmap in `docs/PROFESSIONALIZATION_ROADMAP.md`.
 - MIT `LICENSE`.
 - `CHANGELOG.md`, `CONTRIBUTING.md`, issue and pull request templates, `CODEOWNERS` and Dependabot configuration.
 - Android section in `SECURITY.md`.
