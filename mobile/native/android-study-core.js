@@ -77,12 +77,12 @@
    const stamp=new Date(raw>(1e12)?raw:raw*1000),day=dateKey(stamp);if(day<start||day>today)continue;
    for(const q of a.results){
     if(typeof q?.id!=='string'||!q.id||!['correct','wrong','blank'].includes(q.result))continue;
-    const previous=latest.get(q.id);if(!previous||raw>=previous.created)latest.set(q.id,{id:q.id,result:q.result,topic:topicKey(q.topic),created:raw});
+    const previous=latest.get(q.id);if(!previous||raw>=previous.created)latest.set(q.id,{id:q.id,result:q.result,topic:topicKey(q.topic),topicLabel:typeof q.topic==='string'?q.topic.trim():'',created:raw});
    }
   }
   const rows=[...latest.values()],correct=rows.filter(q=>q.result==='correct').length,wrong=rows.filter(q=>q.result==='wrong').length,blank=rows.filter(q=>q.result==='blank').length;
   const byTopic=new Map();
-  for(const q of rows){if(!q.topic)continue;const group=byTopic.get(q.topic)||{topic:q.topic,questions:0,correct:0,wrong:0,blank:0};group.questions++;group[q.result]++;byTopic.set(q.topic,group)}
+  for(const q of rows){if(!q.topic)continue;const group=byTopic.get(q.topic)||{topic:q.topicLabel||q.topic,questions:0,correct:0,wrong:0,blank:0};group.questions++;group[q.result]++;byTopic.set(q.topic,group)}
   const topicBreakdown=[...byTopic.values()].map(group=>({...group,accuracy:Math.round(group.correct/group.questions*100),status:group.questions<5?'insufficient':group.correct/group.questions<threshold/100?'needs-review':'practiced'})).sort((a,b)=>(a.status==='needs-review'?-1:b.status==='needs-review'?1:a.accuracy-b.accuracy)||b.questions-a.questions||a.topic.localeCompare(b.topic,'tr'));
   return {start,today,focusMinutes,focusSessions:validSessions.length,activeDays,questions:rows.length,correct,wrong,blank,accuracy:rows.length?Math.round(correct/rows.length*100):null,measuredTopics:new Set(rows.map(q=>q.topic).filter(Boolean)).size,sampleStatus:rows.length<5?'insufficient':'measured',topicBreakdown};
  }
