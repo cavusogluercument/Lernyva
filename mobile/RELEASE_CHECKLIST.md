@@ -2,6 +2,13 @@
 
 Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 29. İmzasız AAB doğrudan telefona kurulmaz.
 
+## Lernyva 35.0 geliştirme eki — haftalık öğrenme raporu
+
+- [ ] Son 7 gün sınırları, geçersiz/tarih dışı kayıtlar ve tekrar eden soru kimlikleri için otomatik testler.
+- [ ] Android çalışma rotasında 7 günlük özetin dar/geniş ekran, Türkçe/İngilizce ve boş veri durumlarında görsel kontrolü.
+- [ ] Raporun yalnızca mevcut yerel oturum ve deneme kayıtlarını okuduğunu doğrula; yedek/geri yükleme geriye uyumluluğunu koru.
+- [ ] Fiziksel Android cihazda zaman dilimi/gün değişimi ve eski kullanıcı verisiyle kontrol.
+
 ## Otomatik doğrulama
 
 - [ ] Kök web testleri, preflight ve Android paket entegrasyonu
