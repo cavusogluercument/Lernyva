@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Preserve readable topic labels in weekly learning reports while grouping case-insensitively.
+
 ### Added
 - Lernyva Android learning roadmap: privacy-preserving rolling seven-day report for focus minutes, sessions, active days and latest distinct-question outcomes, with topic-level review signals based on the learner's configured target. Accuracy stays unavailable below five distinct questions; no new storage or network transfer is introduced. See `docs/LEARNING_REPORT_35.md`.
 
