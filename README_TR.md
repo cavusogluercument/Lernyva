@@ -1,9 +1,9 @@
-# Lernyva 32.0 — Bağımsız Cloudflare dağıtımı
+# Lernyva — Bağımsız Cloudflare dağıtımı — Bağımsız Cloudflare dağıtımı
 
-[English overview](README.md) · [Android 16.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.
+[English overview](README.md) · [Android 17.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.
 
-## Android 16.0.0
-Mobil sürüm hesabı veya kişisel API anahtarı olmadan yerel çalışma araçlarını sunar. Android kaynakları, CPU/WASM yerel AI, sınav salonu, derleme ve QA araçları `mobile/` altında bulunur. 15.0.1 emülatör görsel denetimi 100/100; 16.0.0 Lernyva Technology markası, genel asistan, mikrofonla soru yazma, sesli yanıt ve isteğe bağlı bulut fotoğraf çözümünü ekler. Küçük yerel model ChatGPT kalitesinde değildir; fiziksel cihaz ve canlı sınav doğrulaması, üretim imzası bekliyor. [Kurulum](mobile/README.md) · [Yayın kapısı](mobile/RELEASE_CHECKLIST.md).
+## Android 17.0.0
+Mobil sürüm hesabı veya kişisel API anahtarı olmadan yerel çalışma araçlarını sunar. Android kaynakları, CPU/WASM yerel AI, sınav salonu, derleme ve QA araçları `mobile/` altında bulunur. 15.0.1 emülatör görsel denetimi 100/100; 17.0.0 yeni Lernyva marka kimliği, genel asistan, mikrofonla soru yazma, sesli yanıt ve isteğe bağlı bulut fotoğraf çözümünü ekler. Küçük yerel model ChatGPT kalitesinde değildir; fiziksel cihaz ve canlı sınav doğrulaması, üretim imzası bekliyor. [Kurulum](mobile/README.md) · [Yayın kapısı](mobile/RELEASE_CHECKLIST.md).
 
 Bu sürüm mevcut Lernyva uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
 
