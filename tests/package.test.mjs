@@ -9,7 +9,7 @@ const html=fs.readFileSync('web/index.html','utf8');
 const sw=fs.readFileSync('web/sw.js','utf8');
 const paths=JSON.parse(sw.match(/const FILES=(\[[^\]]+\])/)[1].replaceAll("'",'"'));
 for(const f of paths)assert.ok(fs.existsSync('web'+(f==='/'?'/index.html':f)),'Missing shell asset '+f);
-assert.match(fs.readFileSync('web/_headers','utf8'),/X-Bilvion-Asset: 33/);
+assert.match(fs.readFileSync('web/_headers','utf8'),/X-Bilvion-Asset: 34/);
 assert.match(html,/cdn-cgi\/access\/logout/);
 assert.ok(!fs.readFileSync('worker/backend.mjs','utf8').includes('oai-authenticated-user-id'));
 assert.equal(fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).length,4);
