@@ -1,6 +1,6 @@
 {
-  "name": "bilvion-focus-standalone",
-  "version": "33.0.0-rc.1",
+  "name": "lernyva-workspace",
+  "version": "34.0.0-rc.1",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,7 @@
     "build-device": "node scripts/build-device.mjs",
     "preflight": "node scripts/release-preflight.mjs"
   },
-  "description": "Lernyva — AI-powered learning and focus workspace (PWA on Cloudflare Workers and Android app)",
+  "description": "Lernyva — AI-powered learning, focus and knowledge workspace",
   "engines": {
     "node": ">=22.13.0"
   },
