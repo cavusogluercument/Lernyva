@@ -9,10 +9,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Complete the Lernyva identity rollout with an original vector mark, matching PWA/Android launcher artwork, a mint/violet accessible accent palette, and the Lernyva v34 service-worker cache namespace.
 - Bump the web workspace to `34.0.0-rc.1` and Android to `17.0.0` / versionCode `29`; preserve the Android application ID so existing installs can update in place.
 
-### Brand
-- Introduce Lernyva as the customer-facing product name across the web shell, PWA manifest, Android display name and launch documentation. Keep the repository slug, Android application ID, preview suffix, storage namespaces, database schemas, API routes and backup formats unchanged to protect existing installations and user data.
-- Add `docs/BRAND_IDENTITY.md` with naming-screening limitations, visual direction and non-destructive migration requirements.
-
 ### Fixed
 - Align the PWA service worker asset-version gate and offline health check with the v33 asset marker so valid current assets can be cached and verified.
 
