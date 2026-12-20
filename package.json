@@ -2,6 +2,7 @@
   "name": "bilvion-focus-standalone",
   "version": "32.0.0-rc.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "node scripts/test-suite.mjs",
