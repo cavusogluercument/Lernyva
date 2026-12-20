@@ -65,7 +65,7 @@ const goalImport=button('Tamamlanmamış görevlerimi kullan','Use unfinished ta
  source.value=tasks.map(x=>(/yüksek|high/i.test(x.priority)?tr('Öncelik: ','Priority: '):'')+x.title.replace(/[,;\n]+/g,' ')).join('\n');source.dispatchEvent(new Event('input'));status.textContent=tr('Görevler yerel olarak eklendi.','Tasks added on device.');
 });goalImport.id='androidAiGoalImport';
 const assistantStyle=el('select','field');assistantStyle.id='androidAssistantStyle';
-for(const [value,a,b] of [['general','Genel asistan','General assistant'],['explain','Adım adım anlat','Step-by-step'],['socratic','İpucu ile öğren','Learn with hints'],['oral','Sözlü prova','Oral practice'],['write','Yazı, kod ve çeviri','Writing, code & translation']]){const o=label(el('option'),a,b);o.value=value;assistantStyle.append(o);}
+for(const [value,a,b] of [['general','Genel asistan','General assistant'],['explain','Adım adım anlat','Step-by-step'],['socratic','İpucu ile öğren','Learn with hints'],['oral','Sözlü prova','Oral practice'],['caseStudy','Vaka analizi','Case study'],['recall','Aktif hatırlama','Active recall'],['exam','Puanlı sınav provası','Scored mock exam'],['write','Yazı, kod ve çeviri','Writing, code & translation']]){const o=label(el('option'),a,b);o.value=value;assistantStyle.append(o);}
 const styleWrap=wrap('Asistan tarzı','Assistant style',assistantStyle);
 const voiceBar=el('div','android-assistant-voice');voiceBar.id='androidAssistantVoice';
 const autoRead=el('input');autoRead.type='checkbox';autoRead.id='androidAssistantAutoRead';
