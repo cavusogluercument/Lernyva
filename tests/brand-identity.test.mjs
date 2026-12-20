@@ -32,7 +32,7 @@ assert.equal(png512.readUInt32BE(16),512);
 assert.equal(png512.readUInt32BE(20),512);
 assert.match(index,/<strong>Lernyva<\/strong>/);
 assert.match(sw,/lernyva-v34/);
-assert.match(sw,/X-Bilvion-Asset'\)==='33/);
+assert.match(sw,/X-Bilvion-Asset'\)==='34/);
 for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(root,'web',icon.src.replace(/^\//,''))),`Missing PWA icon: ${icon.src}`);
 assert.equal(packageJson.version,'34.0.0-rc.1');
 console.log('PASS Lernyva brand: web/Android display identity, PWA manifest, icon assets, v34 cache gate and stable Android application ID');
