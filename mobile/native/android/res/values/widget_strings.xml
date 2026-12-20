@@ -3,7 +3,7 @@
     <string name="widget_today">BUGÜN</string>
     <string name="widget_description">Günlük odak hedefin ve tamamlanan seansların</string>
     <string name="widget_disabled">Odak verilerini göstermek için uygulamada widget paylaşımını aç.</string>
-    <string name="widget_new_day">Bugünün verisini yenilemek için BILVION’u aç.</string>
+    <string name="widget_new_day">Bugünün verisini yenilemek için Lernyva’u aç.</string>
     <string name="widget_minutes_value">%1$d / %2$d dk</string>
     <string name="widget_sessions_value">%1$d tamamlanan seans · Aç</string>
 </resources>
