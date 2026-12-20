@@ -22,6 +22,7 @@ BILVION Focus is a Turkish-first study environment with a standalone Android app
 - [AI providers and privacy](#ai-providers-and-privacy)
 - [Security](#security)
 - [Release status](#release-status)
+- [Professionalization roadmap](docs/PROFESSIONALIZATION_ROADMAP.md)
 - [Documentation index](#documentation-index)
 - [License](#license)
 
@@ -203,6 +204,7 @@ No user data, credentials, model weights or production database exports are incl
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, checks and pull request rules |
 | [SECURITY.md](SECURITY.md) | Security model and reporting |
 | [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) | Release gates and their status |
+| [docs/PROFESSIONALIZATION_ROADMAP.md](docs/PROFESSIONALIZATION_ROADMAP.md) | Evidence-based product and engineering roadmap |
 | [docs/PRODUCT_GAP_ANALYSIS_33.md](docs/PRODUCT_GAP_ANALYSIS_33.md) | Product gaps and the 33+ roadmap |
 | [docs/HYBRID_AI.md](docs/HYBRID_AI.md) | Device, cloud and rules provider contract |
 | [docs/AI_STUDY_GENERATION.md](docs/AI_STUDY_GENERATION.md) | AI study material generation |
