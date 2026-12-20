@@ -10,6 +10,7 @@ The Android learning roadmap now includes a rolling seven-day summary derived fr
 - Correct, wrong and blank counts, plus descriptive accuracy.
 - Number of topics represented in the observed question set.
 - Topic-by-topic accuracy and a review-needed signal when the topic has at least five distinct questions and falls below the learner's configured practice target. Topics with fewer than five questions remain explicitly marked as insufficient evidence.
+- Topic keys are normalized for grouping while the first observed readable topic label is preserved for display.
 
 ## Measurement rules
 
