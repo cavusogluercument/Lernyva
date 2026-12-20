@@ -64,8 +64,9 @@ Durum: **Grup ve oda altyapısı var; tam LMS/eğitmen iş akışı yok.**
 - [ ] LTI 1.3 / SCORM entegrasyonu ancak kimlik ve sınıf yetkilendirmesi tamamlandıktan sonra.
 
 ### 3. Öğrenme deneyimi ve analitik
-Durum: **Ultra Pro ve APEX ölçümleri mevcut; daha anlaşılır açıklanabilirlik ve rapor sunumu geliştirilmeli.**
-- [ ] Haftalık öğrenme raporu: gerçek odak dakikası, konu bazlı doğruluk, tekrar yükü, tamamlanan hedefler.
+Durum: **Ultra Pro ve APEX ölçümleri mevcut; haftalık yerel öğrenme özeti 35.0 geliştirme dalında eklendi, açıklanabilir öneriler ve gecikmeli hatırlama ölçümü hâlâ geliştirilmeli.**
+- [x] Android öğrenme rotasında son 7 günün gerçek odak dakikası, oturum sayısı, aktif gün ve son farklı soru sonuçlarına dayalı doğruluk özeti (en az 5 farklı soru örneklemi; yerel, tahmin değildir). Ayrıntı: [LEARNING_REPORT_35](LEARNING_REPORT_35.md).
+- [ ] Haftalık öğrenme raporuna konu bazlı tekrar yükü, gecikmeli hatırlama ve tamamlanan hedefleri ekleme.
 - [ ] Her öneride “neden bu öneri?” açıklaması ve hangi kayıtların kullanıldığının gösterilmesi.
 - [ ] Öğrencinin kendi belirlediği sınav tarihi/hedefine göre konu kapsama tahmini; tahmin belirsizliğini gösterme.
 - [ ] Kaynak kalitesi/kanıt kapsamı düşükse AI soru üretimini durdurma veya kullanıcıdan PDF sayfası doğrulaması isteme.

@@ -34,3 +34,55 @@ test('diagnostic prioritizes latest mistakes then unseen questions and preserves
  assert.deepEqual(c.diagnostic(bank,attempts,'solunum',3).map(x=>x.id),['c','b','d']);
  assert.equal(c.diagnostic(bank,attempts,'Yenidoğan').length,0);
 });
+
+test('weekly report counts only the last seven days and latest distinct question results',()=>{
+ const sessions=[
+  {day:'2026-12-11',minutes:90},{day:'2026-12-14',minutes:25},{day:'2026-12-17',minutes:40},
+  {day:'2026-12-18',minutes:60},{day:'2026-12-10',minutes:120},{day:'2026-12-17',minutes:-5}
+ ];
+ const attempts=[
+  {created:Date.parse('2026-12-14T09:00:00Z')/1000,results:[
+   {id:'q1',topic:'Solunum',result:'correct'},{id:'q2',topic:'Solunum',result:'wrong'},
+   {id:'q3',topic:'Yenidoğan',result:'blank'},{id:'q4',topic:'Yenidoğan',result:'correct'},
+   {id:'q5',topic:'Hematoloji',result:'correct'}
+  ]},
+  {created:Date.parse('2026-12-17T09:00:00Z')/1000,results:[{id:'q2',topic:'Solunum',result:'correct'},{id:'q5',topic:'Hematoloji',result:'wrong'}]}
+ ];
+ const r=c.weeklyReport(sessions,attempts,'2026-12-17');
+ assert.equal(r.start,'2026-12-11');assert.equal(r.focusMinutes,155);assert.equal(r.focusSessions,3);
+ assert.equal(r.activeDays,3);assert.equal(r.questions,5);assert.equal(r.correct,3);
+ assert.equal(r.wrong,1);assert.equal(r.blank,1);assert.equal(r.accuracy,60);
+ assert.equal(r.measuredTopics,3);assert.equal(r.sampleStatus,'measured');
+});
+test('weekly report labels small samples and ignores future or malformed records',()=>{
+ const r=c.weeklyReport([{day:'2026-12-18',minutes:30},{day:'bad',minutes:20}],[
+  {created:Date.parse('2026-12-18T09:00:00Z')/1000,results:[{id:'future',topic:'A',result:'correct'}]}
+ ],'2026-12-17');
+ assert.equal(r.focusMinutes,0);assert.equal(r.questions,0);assert.equal(r.accuracy,null);assert.equal(r.sampleStatus,'insufficient');
+ assert.equal(c.weeklyReport([],[],'not-a-date'),null);
+});
+
+test('weekly report ranks topic evidence using the configured practice target',()=>{
+ const attempts=[{created:Date.parse('2026-12-17T09:00:00Z')/1000,results:[
+  ...Array.from({length:5},(_,i)=>({id:'s'+i,topic:'Solunum',result:i===0?'correct':'wrong'})),
+  ...Array.from({length:5},(_,i)=>({id:'h'+i,topic:'Hematoloji',result:'correct'})),
+  {id:'n1',topic:'Yenidoğan',result:'wrong'}
+ ]}];
+ const r=c.weeklyReport([],attempts,'2026-12-17',80);
+ assert.equal(r.topicBreakdown[0].topic,'Solunum');
+ assert.equal(r.topicBreakdown[0].status,'needs-review');
+ assert.equal(r.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'practiced');
+ assert.equal(r.topicBreakdown.find(x=>x.topic==='Yenidoğan').status,'insufficient');
+ const stricter=c.weeklyReport([],attempts,'2026-12-17',95);
+ assert.equal(stricter.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'practiced');
+});
+
+test('weekly topic report groups case-insensitively and preserves the first readable label',()=>{
+ const attempts=[{created:Date.parse('2026-12-17T09:00:00Z')/1000,results:[
+  ...Array.from({length:5},(_,i)=>({id:'label'+i,topic:i===0?'Solunum':'solunum',result:'correct'}))
+ ]}];
+ const r=c.weeklyReport([],attempts,'2026-12-17');
+ assert.equal(r.topicBreakdown.length,1);
+ assert.equal(r.topicBreakdown[0].topic,'Solunum');
+ assert.equal(r.topicBreakdown[0].questions,5);
+});
