@@ -104,7 +104,7 @@ jobs:
           sha256sum "$APK" "$AAB"
 
       - name: Upload Android build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bilvion-focus-android-${{ github.sha }}
           if-no-files-found: error
