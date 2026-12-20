@@ -242,3 +242,7 @@ Bu ikinci yöntem gerçek emülatör değildir: Chromium üzerinde Android köpr
 
 ### 38.0 — Spaced recall
 Existing question-bank answers are scheduled locally at 1, 3, 7, 14 and 30 day intervals. Incorrect or blank answers reset the schedule to one day. Early correct answers do not advance the interval. No new storage schema.
+
+
+### 39.0 — Tutor practice modes
+The assistant offers case study, active recall and scored mock exam prompts in Turkish and English. Scores are formative model feedback, not validated exam grades. Existing device/cloud consent and provider requirements apply.
