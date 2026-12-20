@@ -208,5 +208,5 @@ export async function route(req,env,assets,authenticatedUid){
  if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed',{status:405});
  const file=assets[url.pathname==='/'?'/index.html':url.pathname];
  if(!file)return new Response('Not found',{status:404});
- return new Response(req.method==='HEAD'?null:file.binary?Uint8Array.from(atob(file.body),c=>c.charCodeAt(0)):file.body,{headers:{'Content-Type':file.type,'Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Bilvion-Asset':'32'}});
+ return new Response(req.method==='HEAD'?null:file.binary?Uint8Array.from(atob(file.body),c=>c.charCodeAt(0)):file.body,{headers:{'Content-Type':file.type,'Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Bilvion-Asset':'33'}});
 }
