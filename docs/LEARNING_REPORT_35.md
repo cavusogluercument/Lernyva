@@ -28,3 +28,7 @@ The report reads existing on-device study sessions and exam attempts. It creates
 ## Verification
 
 Automated tests cover the seven-day boundary, future/malformed dates, positive focus duration, duplicate question IDs, latest-result selection and insufficient samples. CI builds the Android bundle and runs the existing mobile test suite. Physical-device usability and production signing remain separate release checks.
+
+## Lernyva 36.0 — Evidence-aware daily review plan
+
+The Android roadmap can now prioritize daily study items using the existing topic self-rating, scheduled due date and latest distinct-question evidence. Topics marked difficult and topics below the configured accuracy target move ahead of routine due/new topics. A topic-level evidence signal is used only when at least five distinct questions are available; insufficient samples do not create an evidence-based warning. The daily queue respects the learner's existing daily minute budget and focus-session length. A seven-day preview shows upcoming scheduled reviews without changing stored roadmap progress. All computation is local and uses existing goal and attempt records; no new storage keys, data migration or network transfer is introduced.
