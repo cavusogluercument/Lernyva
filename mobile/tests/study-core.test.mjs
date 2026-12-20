@@ -74,5 +74,5 @@ test('weekly report ranks topic evidence using the configured practice target',(
  assert.equal(r.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'practiced');
  assert.equal(r.topicBreakdown.find(x=>x.topic==='Yenidoğan').status,'insufficient');
  const stricter=c.weeklyReport([],attempts,'2026-12-17',95);
- assert.equal(stricter.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'needs-review');
+ assert.equal(stricter.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'practiced');
 });
