@@ -20,7 +20,7 @@
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.2.0",
     "@capacitor/local-notifications": "9.0.0",
-    "@wllama/wllama": "2.3.7",
+    "@wllama/wllama": "4.0.0",
     "@noble/hashes": "1.8.0"
   },
   "devDependencies": {
