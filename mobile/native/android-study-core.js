@@ -80,7 +80,10 @@
    }
   }
   const rows=[...latest.values()],correct=rows.filter(q=>q.result==='correct').length,wrong=rows.filter(q=>q.result==='wrong').length,blank=rows.filter(q=>q.result==='blank').length;
-  return {start,today,focusMinutes,focusSessions:validSessions.length,activeDays,questions:rows.length,correct,wrong,blank,accuracy:rows.length?Math.round(correct/rows.length*100):null,measuredTopics:new Set(rows.map(q=>q.topic).filter(Boolean)).size,sampleStatus:rows.length<5?'insufficient':'measured'};
+  const byTopic=new Map();
+  for(const q of rows){if(!q.topic)continue;const group=byTopic.get(q.topic)||{topic:q.topic,questions:0,correct:0,wrong:0,blank:0};group.questions++;group[q.result]++;byTopic.set(q.topic,group)}
+  const topicBreakdown=[...byTopic.values()].map(group=>({...group,accuracy:Math.round(group.correct/group.questions*100),status:group.questions<5?'insufficient':group.correct/group.questions<0.8?'needs-review':'practiced'})).sort((a,b)=>(a.status==='needs-review'?-1:b.status==='needs-review'?1:a.accuracy-b.accuracy)||b.questions-a.questions||a.topic.localeCompare(b.topic,'tr'));
+  return {start,today,focusMinutes,focusSessions:validSessions.length,activeDays,questions:rows.length,correct,wrong,blank,accuracy:rows.length?Math.round(correct/rows.length*100):null,measuredTopics:new Set(rows.map(q=>q.topic).filter(Boolean)).size,sampleStatus:rows.length<5?'insufficient':'measured',topicBreakdown};
  }
  const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey,weeklyReport});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
