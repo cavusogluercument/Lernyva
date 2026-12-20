@@ -3,7 +3,6 @@ import { cp, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/prom
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {normalizeGateway} from '../native/android-ai-core.mjs';
-import {brandIcon192,brandIcon512} from '../native/android-brand.mjs';
 
 const mobileRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cloudMessage = 'Bu Android sürümünde bulut AI, hesap ve sunucu özellikleri henüz bağlanmadı. Yerel çalışma araçlarını kullanabilirsin.';
@@ -136,8 +135,8 @@ export async function prepareWeb(source, destination) {
     await rm(resolve(staging, '_headers'), { force: true });
     await adaptScripts(staging);
     // Android-specific brand, without changing the hosted PWA.
-    await writeFile(resolve(staging,'icon-192.png'),brandIcon192);
-    await writeFile(resolve(staging,'icon-512.png'),brandIcon512);
+    await writeFile(resolve(staging,'icon-192.png'),await readFile(resolve(source,'icon-192.png')));
+    await writeFile(resolve(staging,'icon-512.png'),await readFile(resolve(source,'icon-512.png')));
     const extras = ['/android-ui.css', '/android-ui.js', '/android-study-core.js', '/android-study.js', '/android-routes-core.js', '/android-routes.js', '/android-exam-core.js', '/android-exam.js', '/android-cpu-ui.js', '/android-cpu-core.mjs', '/android-cpu-worker.mjs', '/android-focus-core.js', '/android-focus.js','/android-dashboard-core.js','/android-dashboard.js','/android-tools-core.js','/android-tools.js','/android-experience.js','/android-ai.mjs','/android-ai-core.mjs'];
     for (const path of extras) await cp(resolve(mobileRoot, 'native', '.' + path), resolve(staging, '.' + path));
     // Bundled, version-pinned CPU inference runtime and streaming SHA-256 verifier.
