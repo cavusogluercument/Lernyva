@@ -1,14 +1,14 @@
-# BILVION Focus
+# Lernyva
 
-[![BILVION Focus QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
+[![Lernyva QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
 
 [![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
 
 **Android 16.0.0 preview · Web 33.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
 
-BILVION Focus is a Turkish-first study environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
+Lernyva is a AI-powered learning and focus environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
 
-> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds Bilvion Technology branding, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
+> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds Lernyva branding, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
 
 ## Contents
 
@@ -30,7 +30,7 @@ BILVION Focus is a Turkish-first study environment with a standalone Android app
 - Five primary destinations: Today, Plan, AI, Resources and Review; 24 active routes, 34 legacy routes retired in the mobile interface.
 - Focus timer, library ambience, offline PDF and notes, spaced repetition, exam preparation and a timed exam hall with optical answer sheet.
 - Source-grounded offline study tools and an optional CPU/WASM GGUF language model; compatible devices can use it without WebGPU after model setup. Model quality and actual Android inference are not yet fully validated.
-- Bilvion Assistant: general chat, step-by-step, guided learning, oral practice, writing/code/translation; native Android dictation, read-aloud and stop.
+- Lernyva AI: general chat, step-by-step, guided learning, oral practice, writing/code/translation; native Android dictation, read-aloud and stop.
 - Optional cloud AI gateway supports consent-based chat and question images; disabled by default. Real provider deployment is required. Small local models are not equivalent to ChatGPT; Turkish answer quality is still imperfect.
 - [Competitor-inspired product roadmap](mobile/COMPETITIVE_ROADMAP_16.md) and [16.0.0 QA](mobile/UI_AUDIT_16.0.md).
 
