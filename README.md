@@ -10,11 +10,11 @@
 
 Lernyva is an AI-powered learning and focus environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
 
-> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds the complete Lernyva identity, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
+> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 17.0.0 preview adds the complete Lernyva identity, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
 
 ## Contents
 
-- [Android 16.0.0](#android-1600)
+- [Android 17.0.0](#android-1700)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
@@ -28,7 +28,7 @@ Lernyva is an AI-powered learning and focus environment with a standalone Androi
 - [Documentation index](#documentation-index)
 - [License](#license)
 
-## Android 16.0.0
+## Android 17.0.0
 
 - Five primary destinations: Today, Plan, AI, Resources and Review; 24 active routes, 34 legacy routes retired in the mobile interface.
 - Focus timer, library ambience, offline PDF and notes, spaced repetition, exam preparation and a timed exam hall with optical answer sheet.
@@ -188,7 +188,7 @@ This RC has had no third-party security audit and no live Cloudflare validation.
 | Samsung A56 | Mic, Turkish TTS and camera passed earlier. No standard WebGPU adapter and an STT warning in the prior report. Retest pending. |
 | RTX 4060 physical model benchmark | Pending |
 | iOS physical device | Not verified |
-| Android 16.0.0 | Assistant and vision protocol and UI tested with simulated provider; real Android voice, cloud deployment and production signing are pending. |
+| Android 17.0.0 | Assistant and vision protocol and UI tested with simulated provider; real Android voice, cloud deployment and production signing are pending. |
 | Android 15.0.1 | 39/39 mobile unit tests, successful preview build, 100/100 emulator captures; production signing, physical-device AI and live exam pending. |
 | Native iOS | Not implemented in this release. |
 | Public multi-user registration | Out of scope for this RC |
