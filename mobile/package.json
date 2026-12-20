@@ -1,8 +1,8 @@
 {
-  "name": "bilvion-focus-android",
-  "version": "16.0.0",
+  "name": "lernyva-android",
+  "version": "17.0.0",
   "private": true,
-  "description": "Capacitor Android app for Lernyva",
+  "description": "Lernyva Android application",
   "type": "module",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
