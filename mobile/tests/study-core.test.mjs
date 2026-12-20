@@ -76,3 +76,13 @@ test('weekly report ranks topic evidence using the configured practice target',(
  const stricter=c.weeklyReport([],attempts,'2026-12-17',95);
  assert.equal(stricter.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'practiced');
 });
+
+test('weekly topic report groups case-insensitively and preserves the first readable label',()=>{
+ const attempts=[{created:Date.parse('2026-12-17T09:00:00Z')/1000,results:[
+  ...Array.from({length:5},(_,i)=>({id:'label'+i,topic:i===0?'Solunum':'solunum',result:'correct'}))
+ ]}];
+ const r=c.weeklyReport([],attempts,'2026-12-17');
+ assert.equal(r.topicBreakdown.length,1);
+ assert.equal(r.topicBreakdown[0].topic,'Solunum');
+ assert.equal(r.topicBreakdown[0].questions,5);
+});
