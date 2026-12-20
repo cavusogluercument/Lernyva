@@ -1,19 +1,19 @@
-# BILVION Focus 16.0.0 — Google Play yayın taslağı
+# Lernyva 16.0.0 — Google Play yayın taslağı
 
-Marka: Bilvion Technology · Ürün: Bilvion Focus.
+Marka: Lernyva · Ürün: Lernyva Focus.
 
 Ürün konumu: öğrenciler, sınava hazırlananlar ve kişisel öğrenme yapanlar için yerel öncelikli, sade çalışma alanı. Hesap gerektirmez. Reklam, üyelik, topluluk ve hesap eşitlemesi sunulmaz. Bulut AI, merkezi geçit doğrulanıp devreye alındıktan sonra sunulabilir.
 
 ## Mağaza metni
 
-- Ad: BILVION Focus
+- Ad: Lernyva
 - Kategori önerisi: Productivity / Verimlilik
 - TR kısa açıklama: Odaklan, derslerini planla, PDF'lerini çalış ve öğrendiklerini tekrar et.
 - EN short description: Focus, plan your study time, read PDFs and review what you learn.
 
 TR uzun açıklama:
 
-BILVION Focus ile kendi çalışma ritmini oluştur. Odak sayacın, görevlerin, haftalık planın ve ders kaynakların aynı çalışma alanında.
+Lernyva ile kendi çalışma ritmini oluştur. Odak sayacın, görevlerin, haftalık planın ve ders kaynakların aynı çalışma alanında.
 
 • Günlük akış: Planlanan blok, öncelikli görev veya tekrar bekleyen kartı bul; doğrudan odak oturumuna geç.
 • Kütüphane: Klasik, gündüz veya gece çalışma sahnesini seç; isteğe bağlı ortam sesiyle derin odaklan.
@@ -31,7 +31,7 @@ Temel çalışma araçları çevrimdışı kullanılabilir. Ses tanıma desteği
 
 EN full description:
 
-Build a study rhythm that works for you. BILVION Focus brings your focus timer, tasks, weekly plan and study resources into one workspace.
+Build a study rhythm that works for you. Lernyva brings your focus timer, tasks, weekly plan and study resources into one workspace.
 
 • Daily flow: Find the next scheduled block, priority task or due card and start a focus session.
 • Focus: Pomodoro sessions, short and long breaks, a daily goal and optional session notifications.
