@@ -109,3 +109,28 @@ test('smart review plan handles empty evidence, invalid goals and expired exams 
  assert.equal(p.days,-1);assert.equal(p.daily.length,0);assert.equal(p.nextWeek.length,0);
  assert.equal(c.smartReviewPlan(null,'2026-01-02'),null);
 });
+
+test('missed question queue uses latest result, prioritizes wrong answers and excludes malformed bank items',()=>{
+ const bank=[
+  {id:'q1',topic:'Solunum',question:'Q1?',options:['A','B'],answer:'A'},
+  {id:'q2',topic:'Solunum',question:'Q2?',options:['A','B'],answer:'B'},
+  {id:'q3',topic:'Yenidoğan',question:'Q3?',options:['A','B'],answer:'A'},
+  {id:'bad',topic:'X',question:'Bad?',options:['A','A'],answer:'A'},
+  {id:'q4',topic:'X',question:'Q4?',options:['A','B'],answer:'A'}
+ ];
+ const attempts=[
+  {created:100,results:[{id:'q1',result:'wrong'},{id:'q2',result:'blank'},{id:'q3',result:'wrong'}]},
+  {created:200,results:[{id:'q1',result:'correct'},{id:'q3',result:'wrong'}]}
+ ];
+ const queue=c.missedQuestionQueue(bank,attempts,10);
+ assert.deepEqual(queue.map(q=>q.id),['q3','q2']);
+ assert.equal(queue[0].reviewReason,'wrong');
+ assert.equal(queue[1].reviewReason,'blank');
+ assert.equal(c.missedQuestionQueue(bank,attempts,1).length,1);
+});
+test('missed question queue is empty for no history, latest corrected answers and invalid attempts',()=>{
+ const bank=[{id:'q1',question:'Q?',options:['A','B'],answer:'A'}];
+ assert.deepEqual(c.missedQuestionQueue(bank,[]),[]);
+ assert.deepEqual(c.missedQuestionQueue(bank,[{created:100,results:[{id:'q1',result:'wrong'}]},{created:200,results:[{id:'q1',result:'correct'}]}]),[]);
+ assert.deepEqual(c.missedQuestionQueue(bank,[{created:0,results:[{id:'q1',result:'wrong'}]}]),[]);
+});
