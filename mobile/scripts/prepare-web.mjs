@@ -77,7 +77,7 @@ async function adaptScripts(root) {
     ["async function offlineCheck7(){", "async function runHealth7(){", "async function offlineCheck7(){return BilvionAndroid.checkAssets()}\n"]
   ]);
   await patch('v15.js', [
-    ["L15('BILVION 32.0 · GÜNLÜK RİTMİN','BILVION 32.0 · YOUR DAILY RHYTHM')", "new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-US':'tr-TR',{day:'numeric',month:'long',weekday:'long'}).format(new Date())"]
+    ["L15('LERNYVA · GÜNLÜK RİTMİN','LERNYVA · YOUR DAILY RHYTHM')", "new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-US':'tr-TR',{day:'numeric',month:'long',weekday:'long'}).format(new Date())"]
   ]);
   await patch('v21.js', [
     ["('serviceWorker' in navigator?'destek var':'tarayıcıya bağlı')", "'APK içindeki yerel dosyalar'"],
