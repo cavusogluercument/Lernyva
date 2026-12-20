@@ -35,7 +35,7 @@ Known release constraints documented in the repository:
 
 **Goal:** make every published claim reproducible and every release gate visible.
 
-- [ ] Review open dependency PRs against both web QA and Android build workflows before merging. In particular, validate major-version crypto dependency updates against the pinned Wllama/Capacitor stack.
+- [ ] Review open dependency PRs against both web QA and Android build workflows before merging. In particular, validate major-version crypto dependency updates against the pinned Wllama/Capacitor stack. See [issue #20](https://github.com/cavusogluercument/bilvion-focus/issues/20): the Android offline CPU bundle intentionally checks exact Wllama/hash-library versions; an isolated version bump currently fails packaging tests.
 - [ ] Keep CI checks required and consistent across `main` and pull requests.
 - [ ] Add a release workflow that builds versioned artifacts, records checksums and publishes only after all required gates pass.
 - [ ] Separate preview and production application IDs, signing credentials and configuration.
