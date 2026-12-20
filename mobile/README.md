@@ -14,6 +14,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 
 
 ### 17.0.0 — Lernyva AI
+- Yanlış/boş soru tekrar kuyruğu: soru bankasındaki mevcut soruları son yanıtlarına göre listeler; daha sonra doğru yanıtlanan soruları kuyruktan çıkarır. Yeni depolama alanı oluşturmaz.
 - Akıllı günlük tekrar rotası: zor işaretlenen ve en az 5 farklı soruda hedefin altında kalan konulara öncelik verir; yeni konular ve zamanı gelen tekrarları günlük süre bütçesine göre sıralar. Önümüzdeki 7 günün planlı tekrarlarını gösterir. Mevcut yerel kayıtları kullanır; yeni veri alanı veya ağ aktarımı yoktur.
 - Sınav rotasında son 7 gün raporu: gerçek odak dakikası, oturum, aktif gün ve son farklı soru yanıtları. Konu bazında tekrar uyarısı, yalnızca en az 5 farklı soru ve öğrencinin belirlediği doğruluk hedefinin altında kalma durumunda gösterilir; az veri varsa tahmin üretilmez; konu adlarının özgün yazımı korunur. Veriler mevcut yerel kayıtlardan okunur; yeni depolama veya ağ aktarımı yoktur. Ayrıntı: [Haftalık öğrenme raporu](../docs/LEARNING_REPORT_35.md).
 - Genel sohbet, adım adım açıklama, rehberli öğrenme, sözlü prova, yazı/kod/çeviri tarzları; kaynak temelli araçlar ayrı kalır.
