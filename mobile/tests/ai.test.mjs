@@ -122,3 +122,9 @@ test('photo questions reject remote URLs, require explicit vision enablement, an
  assert.match(prepareTutor({question:'Practice biology',style:'exam'}).instructions,/accuracy 40/);
  assert.throws(()=>prepareTutor({question:'Practice biology',style:'unknown'}));
  });
+
+test('local library search matches Turkish title and text without changing sources',async()=>{
+ const {searchStudySources}=await import('../native/android-ai-core.mjs');
+ const rows=[{id:1,title:'IŞIK',text:'Fotosentez sırasında ışık enerjisi kullanılır ve dönüşür.'},{id:2,title:'Biyoloji',text:'Fotosentez sırasında ışık enerjisi kullanılır ve dönüşür.'}];
+ assert.deepEqual(searchStudySources(rows,'ışık fotosentez').map(x=>x.id),[1,2]);assert.deepEqual(searchStudySources(rows,'volkan'),[]);assert.equal(searchStudySources(rows,'').length,2);
+});

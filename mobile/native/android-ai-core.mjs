@@ -150,3 +150,10 @@ export function validateAssistantImage(value){
  if(bytes.length<64||bytes.length>318000||bytes.charCodeAt(0)!==255||bytes.charCodeAt(1)!==216||bytes.charCodeAt(bytes.length-2)!==255||bytes.charCodeAt(bytes.length-1)!==217)throw Error('Invalid question JPEG.');
  return value;
 }
+
+// Local library search: no network or persisted search history.
+export function searchStudySources(resources,query=''){
+ const norm=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('tr');
+ const words=norm(query).trim().split(/\s+/u).filter(Boolean).slice(0,12);
+ return (Array.isArray(resources)?resources:[]).filter(r=>r&&typeof r.text==='string'&&r.text.trim().length>=40).map((r,i)=>({r,i,title:norm(r.title),body:norm(r.text)})).filter(x=>words.every(w=>x.title.includes(w)||x.body.includes(w))).sort((a,b)=>words.filter(w=>b.title.includes(w)).length-words.filter(w=>a.title.includes(w)).length||a.i-b.i).map(x=>x.r);
+}
