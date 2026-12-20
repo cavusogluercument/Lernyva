@@ -1131,3 +1131,12 @@
 .bilvion-android .android-ai-panel .android-assistant-voice .btn{width:auto;flex:1 1 92px;font-size:13px}
 .bilvion-android .android-ai-panel .android-assistant-voice .android-ai-consent{flex:1 1 100%;font-size:12px}
 .bilvion-android .android-ai-panel .android-assistant-attachment .btn{width:auto;flex:1 1 auto}
+
+/* Lernyva 35.0 — compact, data-grounded weekly learning summary */
+.bilvion-android .study-weekly-report{margin:10px 0;padding:12px;background:var(--android-surface-raised);border:1px solid var(--android-line);border-radius:14px;display:grid;gap:10px;min-width:0}
+.bilvion-android .study-weekly-report>strong{font-size:14px;font-weight:760}
+.bilvion-android .study-weekly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bilvion-android .study-weekly-metric{min-width:0;padding:10px;background:var(--panel2);border-radius:10px;display:flex;flex-direction:column;gap:3px}
+.bilvion-android .study-weekly-metric strong{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.bilvion-android .study-weekly-metric small{font-size:11px;color:var(--muted);line-height:1.35}
+@media(min-width:560px){.bilvion-android .study-weekly-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
