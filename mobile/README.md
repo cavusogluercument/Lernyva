@@ -14,6 +14,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 
 
 ### 17.0.0 — Lernyva AI
+- Sınav rotasında son 7 gün raporu: gerçek odak dakikası, oturum, aktif gün ve son farklı soru yanıtları. Beş farklı sorudan azsa doğruluk yüzdesi gösterilmez. Veriler mevcut yerel kayıtlardan okunur; yeni depolama veya ağ aktarımı yoktur. Ayrıntı: [Haftalık öğrenme raporu](../docs/LEARNING_REPORT_35.md).
 - Genel sohbet, adım adım açıklama, rehberli öğrenme, sözlü prova, yazı/kod/çeviri tarzları; kaynak temelli araçlar ayrı kalır.
 - Android konuşma tanıma hizmetiyle açıkça başlatılan dikte; otomatik gönderim yok. Android TTS, yanıtı oku/durdur; cihazın ses hizmeti ağ kullanabilir. Fiziksel test gereklidir.
 - Yerel CPU modeli veya açık onaylı merkezi bulut sohbeti, sınırlandırılmış konuşma bağlamı; fotoğraf çözümü için ayrıca AI_VISION_ENABLED gerekir. Yerel kullanım küçük GGUF modelini kurmayı gerektirir; Türkçe doğruluk sınırlıdır.
