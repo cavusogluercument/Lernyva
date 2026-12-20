@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';import fs from 'node:fs';
 const source=fs.readFileSync('web/sw.js','utf8'),handlers={},store=new Map();
-const version=source.match(/bilvion-focus-v(\d+)/)[1],asset=(version,body='app')=>new Response(body,{headers:{'X-Bilvion-Asset':version}});
+const version=source.match(/(?:bilvion-focus|lernyva)-v(\d+)/)[1],asset=(version,body='app')=>new Response(body,{headers:{'X-Bilvion-Asset':version}});
 const cache={put:async(k,r)=>store.set(k,r.clone()),match:async(k)=>store.get(k)?.clone()};
 let network=()=>asset(version);let claimed=false,skipped=false;
 const self={addEventListener:(k,fn)=>handlers[k]=fn,skipWaiting:async()=>{skipped=true},clients:{claim:async()=>{claimed=true}}};
