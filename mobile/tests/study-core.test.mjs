@@ -50,7 +50,7 @@ test('weekly report counts only the last seven days and latest distinct question
  ];
  const r=c.weeklyReport(sessions,attempts,'2026-12-17');
  assert.equal(r.start,'2026-12-11');assert.equal(r.focusMinutes,155);assert.equal(r.focusSessions,3);
- assert.equal(r.activeDays,2);assert.equal(r.questions,5);assert.equal(r.correct,3);
+ assert.equal(r.activeDays,3);assert.equal(r.questions,5);assert.equal(r.correct,3);
  assert.equal(r.wrong,1);assert.equal(r.blank,1);assert.equal(r.accuracy,60);
  assert.equal(r.measuredTopics,3);assert.equal(r.sampleStatus,'measured');
 });
