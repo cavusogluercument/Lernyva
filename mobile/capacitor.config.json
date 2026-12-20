@@ -1,8 +1,8 @@
 {
   "appId": "com.bilvion.focus",
-  "appName": "BILVION Focus",
+  "appName": "Lernyva",
   "webDir": "public",
-  "backgroundColor": "#0d1020",
+  "backgroundColor": "#0D1931",
   "android": {
     "allowMixedContent": false
   },

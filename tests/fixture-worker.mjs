@@ -4,8 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {route} from '../worker/backend.mjs';
-const release=fs.readFileSync('web/sw.js','utf8').match(/bilvion-focus-v(\d+)/)[1];
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg','.txt':'text/plain; charset=utf-8'};
+const release=fs.readFileSync('web/sw.js','utf8').match(/(?:bilvion-focus|lernyva)-v(\d+)/)[1];
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.txt':'text/plain; charset=utf-8'};
 export default {async fetch(req,env){
  const u=new URL(req.url);
  if(u.pathname.startsWith('/api/'))return route(req,env,{},req.headers.get('x-bilvion-test-uid'));

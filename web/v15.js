@@ -37,7 +37,7 @@ function nextStep15(){
 }
 function renderCompass15(){
  const g=goalState15(),name=String(v5.profile.name||'').trim().split(/\s+/)[0],hello=greeting15(new Date().getHours());
- $('welcomeEyebrow15').textContent=L15('BILVION 32.0 · GÜNLÜK RİTMİN','BILVION 32.0 · YOUR DAILY RHYTHM');
+ $('welcomeEyebrow15').textContent=L15('LERNYVA · GÜNLÜK RİTMİN','LERNYVA · YOUR DAILY RHYTHM');
  $('welcomeTitle15').textContent=hello+(name?', '+name:'')+'!';
  $('welcomeCopy15').textContent=v5.profile.goal?L15('Hedefin: ','Your goal: ')+v5.profile.goal:L15('Bugün de kendine yatırım yap. Küçük adımlarla büyük hedeflere ulaş.','Invest in yourself today, one small step at a time.');
  $('goalLabel15').textContent=L15('GÜNLÜK ODAK HEDEFİ','DAILY FOCUS GOAL');$('goalBtn').textContent=L15('◎ Günlük hedefi düzenle','◎ Edit daily goal');

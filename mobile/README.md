@@ -1,19 +1,19 @@
-# BILVION Focus — Android
+# Lernyva — Android
 
 Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan yerel uygulama paketi. Android kaynakları her kurulumda sabitlenmiş Capacitor şablonundan üretilir; `web/` içindeki PWA kaynakları değiştirilmez.
 
-## Android 16.0.0 önizlemesi
+## Android 17.0.0 önizlemesi
 
 - Telefon ana ekranı: odak sayacı, günlük hedef, PDF çalışma, sözlü prova, deneme ve notlara hızlı erişim.
 - Telefonlarda alt gezinme, 768 CSS px ve üzerinde sol gezinme: Bugün, Plan, AI, Kaynaklar, Tekrar. Menü sol üstte; tek genel arama.
 - Koyu/açık tema, büyük dokunma alanları, güvenli ekran boşlukları.
 - Android'e özgü uygulama ikonu, açılış teması, geri düğmesi akışı ve uygulama arka plan/ön plan yaşam döngüsü.
-- Yerel APK, 90 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
+- Yerel APK, 91 çekirdek ve 2 geç yüklenen varlığı paketler. PWA service worker'a veya barındırılan sayfaya bağımlı değildir; sistem doğrulaması gerçek dosyaların SHA-256 değerlerini kontrol eder.
 - Mikrofon için Android izin tanımları eklidir. Kullanıcı izni, fiziksel cihazdaki WebView ve ses kalitesi ayrıca sınanmalıdır.
 - Android sistem otomatik yedeği kapalıdır; uygulamadaki açık yedek dışa/içe aktarma araçları kullanılabilir. Ağ üzerinden düz metin HTTP kapalıdır.
 
 
-### 16.0.0 — Bilvion Technology Asistan
+### 17.0.0 — Lernyva AI
 - Genel sohbet, adım adım açıklama, rehberli öğrenme, sözlü prova, yazı/kod/çeviri tarzları; kaynak temelli araçlar ayrı kalır.
 - Android konuşma tanıma hizmetiyle açıkça başlatılan dikte; otomatik gönderim yok. Android TTS, yanıtı oku/durdur; cihazın ses hizmeti ağ kullanabilir. Fiziksel test gereklidir.
 - Yerel CPU modeli veya açık onaylı merkezi bulut sohbeti, sınırlandırılmış konuşma bağlamı; fotoğraf çözümü için ayrıca AI_VISION_ENABLED gerekir. Yerel kullanım küçük GGUF modelini kurmayı gerektirir; Türkçe doğruluk sınırlıdır.
@@ -46,7 +46,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Android WebGPU yerine paketlenmiş Wllama 2.3.7 / WebAssembly CPU motorunu kullanır. GPU bağdaştırıcısı, WebGPU testi veya API anahtarı gerekmez. Web/PWA motoru değişmedi.
 - Sabitlenmiş resmi Qwen2.5-0.5B-Instruct Q4_0 GGUF modeli (428730208 bayt / 409 MiB) kullanıcının onayıyla bir kez indirilir veya dosyadan alınır. SHA-256 doğrulanır; OPFS önbelleğine kaydedilir. Model APK'ya dahil değildir.
 - Gerçek yerel üretim testi sonrası model hazır kabul edilir. Küçük modelin bilgi doğruluğu, dil yeteneği ve hız sınırlıdır; düşük RAM ve WebView uyumsuzluğu cihaz testi gerektirir. Kaynak analizi indirmesiz kalır ve dil modeli gibi sunulmaz.
-- CPU motoru için [denetim ve testler](archive/UI_AUDIT_5.0.md). Qwen modelini içeren gerçek, GPU kapalı Chromium testini tekrarlamak için BILVION_CPU_TEST_MODEL ve BILVION_CHROMIUM_PATH değişkenlerini ayarlayıp `node tests/cpu-browser.mjs` çalıştırın.
+- CPU motoru için [denetim ve testler](archive/UI_AUDIT_5.0.md). Qwen modelini içeren gerçek, GPU kapalı Chromium testini tekrarlamak için Lernyva_CPU_TEST_MODEL ve Lernyva_CHROMIUM_PATH değişkenlerini ayarlayıp `node tests/cpu-browser.mjs` çalıştırın.
 
 ### 4.0.0 — Signature (önceki sürüm)
 - Özgün B monogramı ve temaya uyan işlevsel ikonlar; Android başlatıcı, açılış ve çalışma alanında ortak kimlik.
@@ -143,7 +143,7 @@ Capacitor 9.2.0 ile Android’e özgü 24 erişilebilir çalışma ekranı sunan
 - Odak ve molalar için tek bir yerel alarm kullanılır; duraklatma, atlama, sıfırlama veya kapatma bekleyen alarmı iptal eder. Bildirimde görev adı, not veya özel içerik bulunmaz.
 - Geri dönüşte süresi geçmiş aşama bir kez, gerçek bitiş tarihiyle kaydedilir; kullanıcı yokken otomatik olarak yeni aşama başlatılmaz. Ekran açıkken mevcut otomatik geçiş davranışı korunur.
 - Android güç tasarrufu, Doze, bildirim kanalı ayarları ve üretici politikaları uyarıyı geciktirebilir veya engelleyebilir. Zorla durdurma sonrası bildirim garantisi yoktur. Bu nedenle fiziksel cihaz doğrulaması yayın öncesi gereklidir.
-- Android paket sürümü: 2.1.0 / versionCode 12. Debug APK kimliği `com.bilvion.focus.preview` (BILVION Focus Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
+- Android paket sürümü: 2.1.0 / versionCode 12. Debug APK kimliği `com.bilvion.focus.preview` (Lernyva Preview); üretim AAB kimliği `com.bilvion.focus` olarak kalır. Dağıtım ortamlarında debug imzası değişebileceği için bu ayrım eski kurulumu korur. Veriler iki paket arasında otomatik taşınmaz; eski uygulamayı silmeden uygulamadaki yedek dışa/içe aktarma araçlarını kullan. Debug imzasını üretim için kullanma.
 
 ## Gereksinimler
 
@@ -218,10 +218,10 @@ Temiz ve ayrılmış bir test emülatörü kullan; kişisel çalışma verilerin
 
 Windows PowerShell, depo kökünden:
 ```powershell
-$env:BILVION_ADB = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-$env:BILVION_EMULATOR = "emulator-5554" # yalnız bir emülatör varsa isteğe bağlı
-node mobile/scripts/capture-emulator.mjs ./BILVION_emulator_ekranlari
-Compress-Archive -Path ./BILVION_emulator_ekranlari/* -DestinationPath ./BILVION_emulator_ekranlari.zip
+$env:Lernyva_ADB = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$env:Lernyva_EMULATOR = "emulator-5554" # yalnız bir emülatör varsa isteğe bağlı
+node mobile/scripts/capture-emulator.mjs ./Lernyva_emulator_ekranlari
+Compress-Archive -Path ./Lernyva_emulator_ekranlari/* -DestinationPath ./Lernyva_emulator_ekranlari.zip
 ```
 
 Araç gerçek emülatörün ekran tamponundan ADB screencap ile PNG alır; debug WebView üzerinden çalışma alanlarına sırayla gider. 58 ekranın alt bölümleri ve AI durumları dahil, iki temada 190 görüntü hedefler. Sistemde bağlı fiziksel telefon seçmez; veri silmez ve temayı/başlangıç sayfasını geri yüklemeye çalışır. Sistem bildirimleri ve widget gibi işletim sistemi yüzeyleri için ayrıca elle test gerekir.
@@ -231,7 +231,7 @@ Paketlenmiş web arayüzünü cihaz dışında tekrarlanabilir biçimde inceleme
 cd mobile
 npm run prepare:web
 npx playwright-core install chromium
-$env:BILVION_AUDIT_FULL = "1"
+$env:Lernyva_AUDIT_FULL = "1"
 node scripts/audit-web.mjs ./audit-web
 ```
 Bu ikinci yöntem gerçek emülatör değildir: Chromium üzerinde Android köprüleri taklit edilir. 58 çalışma alanı, iki tema, 320/360/412 piksel genişlikleri, tam sayfa (koyu) ve belirli geçici yüzeyler ölçülür.

@@ -60,7 +60,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     await writeFile(resolve(res, 'mipmap-anydpi-v26', name), adaptive);
   }
   await writeFile(resolve(res, 'values', 'ic_launcher_background.xml'), `<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">#222946</color></resources>
+<resources><color name="ic_launcher_background">#0D1931</color></resources>
 `);
   const styles = resolve(res, 'values', 'styles.xml');
   let theme = await readFile(styles, 'utf8');
@@ -68,12 +68,12 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   if (!theme.includes(launch)) throw new Error('Review Android splash theme template');
   if (!theme.includes('windowSplashScreenAnimatedIcon')) {
     theme = theme.replace(launch, launch + `
-        <item name="windowSplashScreenBackground">#222946</item>
+        <item name="windowSplashScreenBackground">#0D1931</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/bilvion_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`);
-    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#222946</item>');
+    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#0D1931</item>');
   }
-  theme=theme.replace(/#111629/g,'#222946');
+  theme=theme.replace(/#0D1931/g,'#0D1931');
   await writeFile(styles, theme);
 
   await writeFile(resolve(res,'drawable','ic_stat_focus.xml'), `<?xml version="1.0" encoding="utf-8"?>
@@ -89,7 +89,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     build = build.replace(anchor, anchor + '\n        targetSdkVersion rootProject.ext.targetSdkVersion');
   }
   if (!/\bversionCode \d+/.test(build) || !/\bversionName "[^"]+"/.test(build)) throw new Error('Review Android version template');
-  build = build.replace(/\bversionCode \d+/, 'versionCode 28').replace(/\bversionName "[^"]+"/, 'versionName "16.0.0"');
+  build = build.replace(/\bversionCode \d+/, 'versionCode 29').replace(/\bversionName "[^"]+"/, 'versionName "17.0.0"');
   // A separate debug application ID keeps an existing signed installation safe.
   if (!build.includes('applicationIdSuffix ".preview"')) {
     const anchor = '    buildTypes {';
@@ -100,17 +100,17 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   await mkdir(debugValues,{recursive:true});
   await writeFile(resolve(debugValues,'preview_strings.xml'), `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BILVION Focus Preview</string>
-    <string name="title_activity_main">BILVION Focus Preview</string>
+    <string name="app_name">Lernyva Preview</string>
+    <string name="title_activity_main">Lernyva Preview</string>
     <string name="package_name">com.bilvion.focus.preview</string>
     <string name="custom_url_scheme">com.bilvion.focus.preview</string>
 </resources>
 `);
   await writeFile(gradle, build);
-  return { version: '16.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
+  return { version: '17.0.0', logo: true, microphone: true, widget: true, cleartext: false, automaticBackup: false };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await configureAndroid();
-  console.log('Configured BILVION launcher, splash, local-data policy and microphone permission.');
+  console.log('Configured Lernyva launcher, splash, local-data policy and microphone permission.');
 }

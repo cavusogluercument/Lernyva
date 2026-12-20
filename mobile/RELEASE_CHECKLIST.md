@@ -1,6 +1,6 @@
-# BILVION Focus Android 16.0.0 — yayın kapısı
+# Lernyva Android 17.0.0 — yayın kapısı
 
-Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 28. İmzasız AAB doğrudan telefona kurulmaz.
+Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.focus.preview`; release AAB: `com.bilvion.focus`. versionCode 29. İmzasız AAB doğrudan telefona kurulmaz.
 
 ## Otomatik doğrulama
 
@@ -28,6 +28,8 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 - [ ] Gerçek CPU model indirme, yerel üretim, düşük RAM ve uyumsuz telefon testleri.
 
 ## Üretim yayınlama
+
+- Üretim applicationId `com.bilvion.focus` sabit tutulur; bu kimlik mevcut kullanıcı kurulumlarını ve uygulama verilerini korumak için değiştirilmez.
 
 - [ ] Geliştiriciye ait, güvenli upload key ile release AAB imzala; debug anahtarını kullanma, anahtarı Git'e ekleme.
 - [ ] Play Console'da güncel gereksinimleri ve paket/versionCode uyumunu kontrol et, dahili test kanalına yükle.
@@ -91,4 +93,4 @@ Fiziksel cihaz doğrulaması yapılmadan ve üretim imzası uygulanmadan yayın 
 - [x] Genel sohbet ve tarzlar, izinli bulut sohbeti, görsel yükleme ve moderasyon protokolü (mock).
 - [x] CPU 0.5B GPU-suz gerçek üretim ve önbellek yüklemesi; Türkçe fotosentez doğruluğu başarısız, yayın kalite kapısı açık.
 - [ ] Fiziksel Android dikte, Türkçe ve İngilizce TTS, ses hizmeti yok/izin reddi/arka plan; gerçek seslendirme.
-- [ ] Gerçek bulut ve görsel sağlayıcı, içerik güvenliği, maliyet, ölçek, mahremiyet; yeni 16.0.0 emülatör taraması.
+- [ ] Gerçek bulut ve görsel sağlayıcı, içerik güvenliği, maliyet, ölçek, mahremiyet; yeni 17.0.0 emülatör taraması.

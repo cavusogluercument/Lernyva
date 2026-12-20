@@ -1,18 +1,18 @@
-# BILVION Focus 32.0 — Bağımsız Cloudflare dağıtımı
+# Lernyva — Bağımsız Cloudflare dağıtımı — Bağımsız Cloudflare dağıtımı
 
-[English overview](README.md) · [Android 16.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.
+[English overview](README.md) · [Android 17.0.0 kurulum rehberi](mobile/README.md) · Bu belge ayrı web/PWA uygulamasının Cloudflare kurulum rehberidir.
 
-## Android 16.0.0
-Mobil sürüm hesabı veya kişisel API anahtarı olmadan yerel çalışma araçlarını sunar. Android kaynakları, CPU/WASM yerel AI, sınav salonu, derleme ve QA araçları `mobile/` altında bulunur. 15.0.1 emülatör görsel denetimi 100/100; 16.0.0 Bilvion Technology markası, genel asistan, mikrofonla soru yazma, sesli yanıt ve isteğe bağlı bulut fotoğraf çözümünü ekler. Küçük yerel model ChatGPT kalitesinde değildir; fiziksel cihaz ve canlı sınav doğrulaması, üretim imzası bekliyor. [Kurulum](mobile/README.md) · [Yayın kapısı](mobile/RELEASE_CHECKLIST.md).
+## Android 17.0.0
+Mobil sürüm hesabı veya kişisel API anahtarı olmadan yerel çalışma araçlarını sunar. Android kaynakları, CPU/WASM yerel AI, sınav salonu, derleme ve QA araçları `mobile/` altında bulunur. 15.0.1 emülatör görsel denetimi 100/100; 17.0.0 yeni Lernyva marka kimliği, genel asistan, mikrofonla soru yazma, sesli yanıt ve isteğe bağlı bulut fotoğraf çözümünü ekler. Küçük yerel model ChatGPT kalitesinde değildir; fiziksel cihaz ve canlı sınav doğrulaması, üretim imzası bekliyor. [Kurulum](mobile/README.md) · [Yayın kapısı](mobile/RELEASE_CHECKLIST.md).
 
-Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
+Bu sürüm mevcut Lernyva uygulamasının yayınlanabilir, bağımsız hesaplı dağıtım kopyasıdır. ChatGPT oturumu gerekmez. Kaynak dosyalar, 58 menü, derlenmiş yerel WebLLM çalışma işçisi, PWA, PDF, veri tabanı şema geçişleri ve yeni Android tanılama araçları dahildir.
 
 ## Kimlik doğrulama
 - Cloudflare Access'in tek kullanımlık e-posta PIN yöntemi kullanılır. Parolalar saklanmaz.
 - Başlangıç **yalnızca tek onaylı sahip hesabıdır**. Kayıt formu, herkese açık üyelik veya çok kullanıcılı beta henüz yoktur.
 - Sunucu, Access JWT imzasını, sabit takım adresini, uygulama audience'ını, geçerlilik süresini ve beklenen e-postayı doğrular. Uygulama veri tabanında doğrulanmış kullanıcı subject kimliği kullanılır. İstemciden gelen ChatGPT kimlik başlığı kabul edilmez.
 - Önizleme adresleri devre dışıdır. Ana Worker adresinin Cloudflare Access ile korunduğunu da doğrula. Access politikası yapılandırılmasa bile API, geçerli onaylı token olmaksızın 403 verir. Ön yüz kaynakları kişisel veri içermez.
-- BILVION çevrimdışı kayıtları tarayıcıda bulunur. Oturum kapatma, yerel kayıtları silmez. Ortak bilgisayarda kişisel tarayıcı profilini kullan. Başka kullanıcıları açmadan önce kullanıcıya özel tarayıcı veri ayrımı ayrıca geliştirilmeli.
+- Lernyva çevrimdışı kayıtları tarayıcıda bulunur. Oturum kapatma, yerel kayıtları silmez. Ortak bilgisayarda kişisel tarayıcı profilini kullan. Başka kullanıcıları açmadan önce kullanıcıya özel tarayıcı veri ayrımı ayrıca geliştirilmeli.
 - ChatGPT hesabı bağımsız yayında gerekli değildir. İsteğe bağlı OpenAI API bağlantısı girişten ayrıdır ve ücret doğurabilir. Bu pakette hiçbir API anahtarı, parola, kullanıcı oturumu veya mevcut veri tabanı yedeği yoktur.
 
 ## Kurulum (Windows 11 / PowerShell)
@@ -40,7 +40,7 @@ Bu sürüm mevcut BILVION Focus uygulamasının yayınlanabilir, bağımsız hes
 Bu paket Cloudflare hesabına henüz yüklenmedi. Gerçek Access PIN ile giriş, Cloudflare Worker yayınlama ve gerçek donanım aygıtları üzerinde ölçüm, kendi hesabındaki dağıtımdan sonra doğrulanmalı. Ücretsiz kotalar ve gerçek hizmet limitleri değişebilir; model indirmeleri internet ve bellek gerektirir. Uygulama tüm cihazlarda yerel yapay zekâ çalışacağını garanti etmez.
 
 ## Mevcut verilerini güvenli taşı
-Eski BILVION adresinde Tam veri aktarımı bölümünden taşınabilir çalışma alanı arşivini indir. Yeni bağımsız adreste, giriş ve temel kontroller geçtikten sonra Tam veri aktarımı bölümünden içe aktar. Dışa aktarılan kişisel dosyayı yalnızca kendine sakla. D1 kullanıcı kimlikleri değiştiği için eski sosyal/grup sunucu kayıtları otomatik aktarılmaz. Eski adres hesabı ve verileri değişmez.
+Eski Lernyva adresinde Tam veri aktarımı bölümünden taşınabilir çalışma alanı arşivini indir. Yeni bağımsız adreste, giriş ve temel kontroller geçtikten sonra Tam veri aktarımı bölümünden içe aktar. Dışa aktarılan kişisel dosyayı yalnızca kendine sakla. D1 kullanıcı kimlikleri değiştiği için eski sosyal/grup sunucu kayıtları otomatik aktarılmaz. Eski adres hesabı ve verileri değişmez.
 
 ## Doğrulama
 `npm test`: gerçek RSA imza doğrulaması ile doğru oturum, sahte başlık, başka e-posta, yanlış issuer/audience, son kullanma zamanı, erken kullanım, değiştirilmiş token, eksik yapılandırma, bilinmeyen key ve CSRF kontrolü. Ayrıca PWA kaynakları ve Cloudflare dosya düzeni kontrol edilir. SQLite üzerinde dört veri tabanı migration dosyası uygulanmıştır. Cloudflare ortamında dağıtım ve e-posta teslimi henüz yapılmadı.

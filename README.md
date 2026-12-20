@@ -1,18 +1,20 @@
-# BILVION Focus
+# Lernyva
 
-[![BILVION Focus QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
+![Lernyva original mark](web/lernyva-mark.svg)
+
+[![Lernyva QA](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/qa.yml)
 
 [![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
 
-**Android 16.0.0 preview · Web 32.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
+**Android 17.0.0 preview · Web 34.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
 
-BILVION Focus is a Turkish-first study environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
+Lernyva is an AI-powered learning and focus environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
 
-> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds Bilvion Technology branding, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
+> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 17.0.0 preview adds the complete Lernyva identity, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
 
 ## Contents
 
-- [Android 16.0.0](#android-1600)
+- [Android 17.0.0](#android-1700)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
@@ -22,15 +24,16 @@ BILVION Focus is a Turkish-first study environment with a standalone Android app
 - [AI providers and privacy](#ai-providers-and-privacy)
 - [Security](#security)
 - [Release status](#release-status)
+- [Brand identity and safe migration](docs/BRAND_IDENTITY.md)
 - [Documentation index](#documentation-index)
 - [License](#license)
 
-## Android 16.0.0
+## Android 17.0.0
 
 - Five primary destinations: Today, Plan, AI, Resources and Review; 24 active routes, 34 legacy routes retired in the mobile interface.
 - Focus timer, library ambience, offline PDF and notes, spaced repetition, exam preparation and a timed exam hall with optical answer sheet.
 - Source-grounded offline study tools and an optional CPU/WASM GGUF language model; compatible devices can use it without WebGPU after model setup. Model quality and actual Android inference are not yet fully validated.
-- Bilvion Assistant: general chat, step-by-step, guided learning, oral practice, writing/code/translation; native Android dictation, read-aloud and stop.
+- Lernyva AI: general chat, step-by-step, guided learning, oral practice, writing/code/translation; native Android dictation, read-aloud and stop.
 - Optional cloud AI gateway supports consent-based chat and question images; disabled by default. Real provider deployment is required. Small local models are not equivalent to ChatGPT; Turkish answer quality is still imperfect.
 - [Competitor-inspired product roadmap](mobile/COMPETITIVE_ROADMAP_16.md) and [16.0.0 QA](mobile/UI_AUDIT_16.0.md).
 
@@ -185,7 +188,7 @@ This RC has had no third-party security audit and no live Cloudflare validation.
 | Samsung A56 | Mic, Turkish TTS and camera passed earlier. No standard WebGPU adapter and an STT warning in the prior report. Retest pending. |
 | RTX 4060 physical model benchmark | Pending |
 | iOS physical device | Not verified |
-| Android 16.0.0 | Assistant and vision protocol and UI tested with simulated provider; real Android voice, cloud deployment and production signing are pending. |
+| Android 17.0.0 | Assistant and vision protocol and UI tested with simulated provider; real Android voice, cloud deployment and production signing are pending. |
 | Android 15.0.1 | 39/39 mobile unit tests, successful preview build, 100/100 emulator captures; production signing, physical-device AI and live exam pending. |
 | Native iOS | Not implemented in this release. |
 | Public multi-user registration | Out of scope for this RC |

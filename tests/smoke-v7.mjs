@@ -17,8 +17,8 @@ let b=engine(text,'Hücre biyolojisi',6,8,'mixed');assert.equal(b.summary.length
 console.log('PASS PDF booklet source grounding, summary, map, question answer and option validity');
 const {default:worker}=await import('./fixture-worker.mjs');
 const base='https://test.example';
-const expectedVersion=fs.readFileSync('web/sw.js','utf8').match(/bilvion-focus-v(\d+)/)[1];
-for(const path of ['/','/app.js','/v7.js','/core7.js','/v15.js','/momentum-core.js','/v16.js','/atlas-core.js','/v18.js','/viva-core.js','/v19.js','/nexus-core.js','/v20.js','/sanctuary-core.js','/v21.js','/voyager-core.js','/v22.js','/voice-core.js','/device-ai-core.js','/v23.js','/v26.js','/synapse-core.js','/v27.js','/batch-core.js','/batch27.js','/ultra-core.js','/v29.js','/apex-core.js','/v30.js','/device-lab-core.js','/v31.js','/device-ai-worker.mjs','/sw.js','/pdf-compat.js','/pdf-worker-compat.mjs','/pdf.min.mjs','/manifest.webmanifest']){let r=await worker.fetch(new Request(base+path),{});assert.equal(r.status,200);assert.equal(r.headers.get('X-Bilvion-Asset'),expectedVersion)}
+const expectedVersion=fs.readFileSync('web/sw.js','utf8').match(/(?:bilvion-focus|lernyva)-v(\d+)/)[1];
+for(const path of ['/','/app.js','/v7.js','/core7.js','/v15.js','/momentum-core.js','/v16.js','/atlas-core.js','/v18.js','/viva-core.js','/v19.js','/nexus-core.js','/v20.js','/sanctuary-core.js','/v21.js','/voyager-core.js','/v22.js','/voice-core.js','/device-ai-core.js','/v23.js','/v26.js','/synapse-core.js','/v27.js','/batch-core.js','/batch27.js','/ultra-core.js','/v29.js','/apex-core.js','/v30.js','/device-lab-core.js','/v31.js','/device-ai-worker.mjs','/sw.js','/lernyva-mark.svg','/pdf-compat.js','/pdf-worker-compat.mjs','/pdf.min.mjs','/manifest.webmanifest']){let r=await worker.fetch(new Request(base+path),{});assert.equal(r.status,200);assert.equal(r.headers.get('X-Bilvion-Asset'),expectedVersion)}
 console.log('PASS static deployment assets and offline cache markers');
 let saved=null, writes=0;
 const DB={prepare(sql){return {bind(...args){return {first:async()=>saved?.owner===args[0]?{payload:saved.payload,updated:saved.updated}:null,run:async()=>{

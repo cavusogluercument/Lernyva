@@ -95,7 +95,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   const result=inspectRelease(process.cwd());
   if(process.argv.includes('--json'))console.log(JSON.stringify(result,null,2));
   else{
-    console.log('BILVION Focus — Release preflight');
+    console.log('Lernyva — Release preflight');
     for(const c of result.checks)console.log((c.ok?'PASS ':'FAIL ')+c.name+' — '+c.detail);
     for(const w of result.warnings)console.log('PENDING '+w.gate+' — '+w.status);
     console.log('\n'+result.summary.passed+'/'+result.checks.length+' source checks passed; '+result.warnings.length+' external gate(s) pending.');
