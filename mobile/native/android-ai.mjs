@@ -1,4 +1,4 @@
-import {prepare,validate,schema,localStudy,localQuiz,prepareGroundedQuestion,validateGroundedQuestion,prepareTutor,validateTutor,tutorSchema,validateAssistantImage} from './android-ai-core.mjs';
+import {searchStudySources,prepare,validate,schema,localStudy,localQuiz,prepareGroundedQuestion,validateGroundedQuestion,prepareTutor,validateTutor,tutorSchema,validateAssistantImage} from './android-ai-core.mjs';
 const $=id=>document.getElementById(id), tr=(a,b)=>document.documentElement.lang==='en'?b:a;
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const label=(node,a,b)=>{node.textContent=tr(a,b);node.dataset.langTr=a;node.dataset.langEn=b;return node};
@@ -38,6 +38,9 @@ const pickLibrary=el('details','android-ai-source');pickLibrary.id='androidAiLib
 const picker=el('select','field');picker.id='androidAiResource';const chunk=el('select','field');chunk.id='androidAiChunk';
 picker.setAttribute('aria-label',tr('Kaynak','Resource'));chunk.setAttribute('aria-label',tr('Kaynak bölümü','Source part'));
 let resources=[],chunks=[];
+const sourceSearch=el('input','field');sourceSearch.type='search';sourceSearch.maxLength=160;sourceSearch.id='androidAiResourceSearch';sourceSearch.placeholder=tr('Başlık veya metinde ara','Search title or text');sourceSearch.setAttribute('aria-label',sourceSearch.placeholder);
+function filterSources(){const matches=searchStudySources(resources,sourceSearch.value),previous=picker.value;picker.replaceChildren(new Option(tr('Metin kaynağı seç','Choose text source'),''),...matches.map(x=>new Option(x.title,String(x.id))));if(matches.some(x=>String(x.id)===previous))picker.value=previous;fillChunks();resourceHint.textContent=matches.length+tr(' kaynak bulundu',' sources found');}
+sourceSearch.oninput=filterSources;
 const resourceHint=el('p','muted');
 function fillChunks(){
  const r=resources.find(x=>String(x.id)===picker.value);chunks=[];
@@ -46,9 +49,9 @@ function fillChunks(){
  chunk.disabled=!chunks.length||busy;
 }
 picker.onchange=fillChunks;
-const loadSource=button('Seçili bölümü kullan','Use selected part',()=>{const part=chunks[Number(chunk.value)];if(!part||busy){status.textContent=tr('Metin içeren bir kaynak seç.','Choose a source with text.');return;}source.value=part;source.dispatchEvent(new Event('input'));status.textContent=tr('Kaynak bölümü eklendi.','Source section added.');pickLibrary.open=false;});
-pickLibrary.append(label(el('summary'),'Kütüphaneden kaynak seç','Choose from library'),picker,chunk,resourceHint,loadSource);
-pickLibrary.addEventListener('toggle',async()=>{if(!pickLibrary.open)return;try{resources=(await libRequest('getAll')).filter(x=>typeof x.text==='string'&&x.text.trim().length>=40);picker.replaceChildren(new Option(tr('Metin kaynağı seç','Choose text source'),''),...resources.map(x=>new Option(x.title,String(x.id))));fillChunks();resourceHint.textContent=resources.length?'':tr('Kütüphaneye TXT veya metni çıkarılmış PDF ekle.','Add TXT or a PDF with extracted text to your library.');}catch{resourceHint.textContent=tr('Kaynaklar okunamadı.','Could not read resources.');}});
+const loadSource=button('Seçili bölümü kullan','Use selected part',()=>{const part=chunks[Number(chunk.value)]?.slice(0,source.maxLength);if(!part||busy){status.textContent=tr('Metin içeren bir kaynak seç.','Choose a source with text.');return;}source.value=part;source.dispatchEvent(new Event('input'));status.textContent=tr('Kaynak bölümü eklendi.','Source section added.');pickLibrary.open=false;});
+pickLibrary.append(label(el('summary'),'Kütüphaneden kaynak seç','Choose from library'),sourceSearch,picker,chunk,resourceHint,loadSource);
+pickLibrary.addEventListener('toggle',async()=>{if(!pickLibrary.open)return;try{resources=(await libRequest('getAll')).filter(x=>typeof x.text==='string'&&x.text.trim().length>=40);filterSources();resourceHint.textContent=resources.length?'':tr('Kütüphaneye TXT veya metni çıkarılmış PDF ekle.','Add TXT or a PDF with extracted text to your library.');}catch{resourceHint.textContent=tr('Kaynaklar okunamadı.','Could not read resources.');}});
 const textWrap=wrap('Kaynak metni','Source text',source);textWrap.append(sourceCount);
 const engineWrap=wrap('İşleme yöntemi','Processing method',engine);
 const engineDetails=el('details','android-ai-engine');engineDetails.id='androidAiEngineDetails';engineDetails.append(label(el('summary'),'İşleme seçenekleri','Processing options'),engineWrap,consentLabel);
@@ -153,7 +156,7 @@ function refresh(){
  help.textContent=tr(...descriptions[selected]);provider.textContent=local?tr('Çevrimdışı · Cihaz içi analiz','Offline · On-device analysis'):cloud?tr('Bulut · Sadece açık onayla gönderilir.','Cloud · Only sent with explicit consent.'):tr('CPU · Metin cihazda kalır; GPU gerekmez.','CPU · text stays on device; no GPU needed.');
  const names={source:['Özet ve kart oluştur','Create summary & cards'],question:['Yanıtı bul','Find answer'],quiz:['Provayı başlat','Start self-test'],plan:['Plan oluştur','Create plan'],tutor:['Gönder','Send']};
  generate.textContent=busy?tr('İşleniyor…','Working…'):tr(...names[selected]);
- for(const n of [mode,source,question,minutes,engine,consent,pickPdf,picker,loadSource,goalImport,generate])n.disabled=busy;
+ for(const n of [mode,source,question,minutes,engine,consent,pickPdf,picker,sourceSearch,loadSource,goalImport,generate])n.disabled=busy;
  chunk.disabled=busy||!chunks.length;for(const tab of tabs.children){tab.disabled=busy;tab.setAttribute('aria-pressed',String(tab.dataset.aiMode===selected));}
  generate.disabled=busy||attaching;cancel.hidden=!busy;countSource();updateModel();
 }
