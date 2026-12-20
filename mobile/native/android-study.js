@@ -122,6 +122,17 @@
   }
   weeklyCard.append(topicPanel);
   homeCard.append(weeklyCard);
+  const missed=core.missedQuestionQueue(v4.bank,v4.attempts,10),missedCard=make('section','study-missed-review');
+  missedCard.append(make('strong','',tr('Yanlışlarını tekrar et','Review missed questions')));
+  const wrongCount=missed.filter(q=>q.reviewReason==='wrong').length,blankCount=missed.length-wrongCount;
+  missedCard.append(make('small','study-roadmap-note',missed.length?wrongCount+tr(' yanlış · ',' wrong · ')+blankCount+tr(' boş yanıt · en son yanıtı dikkate alır',' blank · latest answer only'):tr('Tekrar kuyruğunda soru yok. Yeni soru çözdükçe burası güncellenir.','No questions in the review queue. It updates as you answer questions.')));
+  if(missed.length)missedCard.append(btn(tr('Yanlış / boş soruları çöz ('+missed.length+')','Practice missed / blank ('+missed.length+')'),()=>{
+   if(v4.active||typeof guardActive20==='function'&&!guardActive20()){toast(tr('Önce açık deneme veya çalışma işlemini tamamla.','Finish the active exam or study session first.'));return}
+   if(typeof paper10!=='undefined'&&paper10){navigate('immersiveExam');return}
+   if(!confirm(tr(missed.length+' soruluk tekrar testi başlatılsın mı?','Start a '+missed.length+' question review?')))return;
+   startExam4((goal.title+' · '+tr('Yanlış soru tekrarı','Missed question review')).slice(0,150),missed,Math.max(5,missed.length*2),0);
+  },'btn study-source-action'));
+  homeCard.append(missedCard);
   if(target&&plan.days>=0)homeCard.append(btn(tr('Tanı testi: ','Diagnostic: ')+target.name,()=>topicCheck(target),'btn study-source-action'));
   if(plan.days<0){homeCard.append(make('p','study-roadmap-note',tr('Yeni bir sınav tarihi belirleyebilirsin.','Set a new exam date.')));}
   else if(plan.daily.length){const t=plan.daily[0],row=make('div','study-topic-next');row.append(make('div','study-topic-copy',tr(t.score==='new'?'Yeni konu: ':'Tekrar: ',t.score==='new'?'New: ':'Review: ')+t.name),btn(tr('Çalış','Study'),()=>startTopic(t),'btn study-topic-start'));homeCard.append(row,make('small','study-roadmap-note',plan.daily.length+tr(' konu önerildi · ',' topics suggested · ')+plan.budget+tr(' dk bütçe',' min budget')));if(plan.needed>plan.capacity)homeCard.append(make('small','study-roadmap-note',tr('Kalan konu sayısı süreye göre fazla. Öncelikleri daralt veya bütçeni gözden geçir.','Remaining topics exceed the time budget. Narrow priorities or adjust your budget.')));}
