@@ -66,5 +66,21 @@
   const priority=q=>{const v=history.get(q.id);return !v?1:v.result==='correct'?2:0};
   return valid.sort((a,b)=>priority(a)-priority(b)||(history.get(a.id)?.at||0)-(history.get(b.id)?.at||0)||a.id.localeCompare(b.id)).slice(0,Math.min(15,Math.max(3,Math.round(Number(count)||8))));
  }
- const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ function weeklyReport(sessions,attempts,today){
+  if(!dateFrom(today))return null;
+  const start=addDays(today,-6),validSessions=(Array.isArray(sessions)?sessions:[]).filter(s=>dateFrom(s?.day)&&s.day>=start&&s.day<=today&&Number.isFinite(Number(s.minutes))&&Number(s.minutes)>0);
+  const focusMinutes=validSessions.reduce((sum,s)=>sum+Number(s.minutes),0),activeDays=new Set(validSessions.map(s=>s.day)).size;
+  const latest=new Map();
+  for(const a of Array.isArray(attempts)?attempts:[]){
+   const raw=Number(a?.created);if(!Number.isFinite(raw)||raw<=0||!Array.isArray(a.results))continue;
+   const stamp=new Date(raw>(1e12)?raw:raw*1000),day=dateKey(stamp);if(day<start||day>today)continue;
+   for(const q of a.results){
+    if(typeof q?.id!=='string'||!q.id||!['correct','wrong','blank'].includes(q.result))continue;
+    const previous=latest.get(q.id);if(!previous||raw>=previous.created)latest.set(q.id,{id:q.id,result:q.result,topic:topicKey(q.topic),created:raw});
+   }
+  }
+  const rows=[...latest.values()],correct=rows.filter(q=>q.result==='correct').length,wrong=rows.filter(q=>q.result==='wrong').length,blank=rows.filter(q=>q.result==='blank').length;
+  return {start,today,focusMinutes,focusSessions:validSessions.length,activeDays,questions:rows.length,correct,wrong,blank,accuracy:rows.length?Math.round(correct/rows.length*100):null,measuredTopics:new Set(rows.map(q=>q.topic).filter(Boolean)).size,sampleStatus:rows.length<5?'insufficient':'measured'};
+ }
+ const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey,weeklyReport});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
