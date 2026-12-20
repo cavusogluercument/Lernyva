@@ -86,3 +86,26 @@ test('weekly topic report groups case-insensitively and preserves the first read
  assert.equal(r.topicBreakdown[0].topic,'Solunum');
  assert.equal(r.topicBreakdown[0].questions,5);
 });
+
+test('smart review plan prioritizes weak and below-target topics within the daily time budget',()=>{
+ const raw={title:'Pediatri',date:'2027-01-20',budget:50,target:80,topics:[
+  {name:'Yenidoğan',score:'okay',due:'2026-12-20'},
+  {name:'Solunum',score:'weak',due:'2026-12-19'},
+  {name:'Hematoloji',score:'strong',due:'2026-12-25'},
+  {name:'Endokrin',score:'new',due:'2026-12-20'}
+ ]};
+ const attempts=[{created:Date.parse('2026-12-20T09:00:00Z')/1000,results:[
+  ...Array.from({length:5},(_,i)=>({id:'h'+i,topic:'Yenidoğan',result:i===0?'correct':'wrong'}))
+ ]}];
+ const p=c.smartReviewPlan(raw,'2026-12-20',25,attempts);
+ assert.equal(p.capacity,2);assert.equal(p.daily.length,2);
+ assert.equal(p.daily[0].name,'Solunum');assert.equal(p.daily[0].reason,'self-rated-weak');
+ assert.equal(p.daily[1].name,'Yenidoğan');assert.equal(p.daily[1].reason,'below-target');
+ assert.equal(p.daily[1].accuracy,20);assert.equal(p.nextWeek[0].name,'Hematoloji');
+});
+test('smart review plan handles empty evidence, invalid goals and expired exams safely',()=>{
+ const raw={title:'Pediatri',date:'2026-01-01',budget:30,target:80,topics:[{name:'Yenidoğan',score:'new',due:'2026-01-01'}]};
+ const p=c.smartReviewPlan(raw,'2026-01-02',25,[]);
+ assert.equal(p.days,-1);assert.equal(p.daily.length,0);assert.equal(p.nextWeek.length,0);
+ assert.equal(c.smartReviewPlan(null,'2026-01-02'),null);
+});

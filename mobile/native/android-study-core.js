@@ -38,6 +38,22 @@
   t.score=score;t.reviews=Math.min(100,t.reviews+1);t.due=addDays(today,next);
   return g;
  }
+ function smartReviewPlan(raw,today,focus=25,attempts=[]){
+  const g=normalize(raw,today);if(!g||!dateFrom(today))return null;
+  const days=delta(today,g.date),mins=Math.max(5,Math.min(90,Math.round(Number(focus)||25)));
+  const remaining=g.topics.filter(t=>t.score==='new').length,reviewed=g.topics.length-remaining;
+  const measured=evidence(attempts,g.topics.map(t=>t.name),g.target),byName=new Map(measured.map(x=>[topicKey(x.name),x]));
+  const rank={weak:0,'needs-review':1,new:2,okay:3,strong:4};
+  const candidates=g.topics.map(t=>{
+   const ev=byName.get(topicKey(t.name)),overdue=Math.max(0,delta(t.due,today)||0),isDue=t.due<=today,isWeak=t.score==='weak',needsEvidence=ev?.status==='needs-review';
+   if(!isDue&&!isWeak&&!needsEvidence&&t.score!=='new')return null;
+   const reason=isWeak?'self-rated-weak':needsEvidence?'below-target':t.score==='new'?'new-topic':'scheduled-review';
+   return {...t,minutes:Math.min(mins,g.budget),reason,accuracy:ev?.accuracy??null,questions:ev?.total??0,overdueDays:overdue,priority:rank[isWeak?'weak':needsEvidence?'needs-review':t.score]};
+  }).filter(Boolean).sort((a,b)=>a.priority-b.priority||b.overdueDays-a.overdueDays||a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'tr'));
+  const capacity=Math.max(1,Math.floor(g.budget/mins)),daily=days<0?[]:candidates.slice(0,capacity);
+  const nextWeek=g.topics.filter(t=>t.due>today&&t.due<=addDays(today,7)&&t.score!=='weak'&&byName.get(topicKey(t.name))?.status!=='needs-review').map(t=>({...t,reason:'scheduled-review'})).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'tr'));
+  return {days,remaining,reviewed,due:candidates.length,daily,budget:g.budget,capacity,needed:Math.ceil(remaining/Math.max(1,days+1)),goal:g,nextWeek};
+ }
  function revise(raw,old,today){const g=normalize(raw,today);if(!g)return null;const prev=normalize(old,today);if(prev&&prev.title===g.title){for(const t of g.topics){const match=prev.topics.find(x=>x.name.toLocaleLowerCase('tr')===t.name.toLocaleLowerCase('tr'));if(match)Object.assign(t,{score:match.score,due:match.due,reviews:match.reviews})}}return g;}
  // Evidence is the latest *distinct question* result, not a predicted exam grade.
  const topicKey=s=>typeof s==='string'?s.trim().normalize('NFKC').toLocaleLowerCase('tr-TR'):'';
@@ -86,5 +102,5 @@
   const topicBreakdown=[...byTopic.values()].map(group=>({...group,accuracy:Math.round(group.correct/group.questions*100),status:group.questions<5?'insufficient':group.correct/group.questions<threshold/100?'needs-review':'practiced'})).sort((a,b)=>(a.status==='needs-review'?-1:b.status==='needs-review'?1:a.accuracy-b.accuracy)||b.questions-a.questions||a.topic.localeCompare(b.topic,'tr'));
   return {start,today,focusMinutes,focusSessions:validSessions.length,activeDays,questions:rows.length,correct,wrong,blank,accuracy:rows.length?Math.round(correct/rows.length*100):null,measuredTopics:new Set(rows.map(q=>q.topic).filter(Boolean)).size,sampleStatus:rows.length<5?'insufficient':'measured',topicBreakdown};
  }
- const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey,weeklyReport});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey,weeklyReport,smartReviewPlan});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Lernyva Android smart daily review queue prioritizing self-rated weak topics, evidence-backed below-target topics, new topics and scheduled reviews; includes a seven-day due-date preview within the existing time budget.
+
 ### Fixed
 - Preserve readable topic labels in weekly learning reports while grouping case-insensitively.
 

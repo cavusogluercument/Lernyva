@@ -9,6 +9,15 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 - [ ] Raporun yalnızca mevcut yerel oturum ve deneme kayıtlarını okuduğunu doğrula; yedek/geri yükleme geriye uyumluluğunu koru.
 - [ ] Fiziksel Android cihazda zaman dilimi/gün değişimi ve eski kullanıcı verisiyle kontrol.
 
+## Lernyva 36.0 — Akıllı günlük tekrar rotası
+
+- [ ] Zor işaretlenen konuların ilk sıraya alınması.
+- [ ] En az 5 farklı soru ve hedef altı doğruluk gerektiren kanıta dayalı öncelik.
+- [ ] Yetersiz örneklemde yanlış tekrar uyarısı üretilmemesi.
+- [ ] Günlük süre bütçesi ve odak süresi sınırlarının korunması.
+- [ ] Önümüzdeki 7 günün tekrar tarihlerinin doğru gösterilmesi.
+- [ ] Eski kullanıcı hedeflerinin ve kayıtlarının geriye uyumluluğu.
+
 ## Otomatik doğrulama
 
 - [ ] Kök web testleri, preflight ve Android paket entegrasyonu

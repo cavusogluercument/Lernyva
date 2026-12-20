@@ -86,7 +86,7 @@
  }
  function mark(name,score){const next=core.rate(goal,name,score,day());if(next&&write(key,JSON.stringify(next))){goal=next;refresh();toast(tr('Tekrar tarihi güncellendi.','Review date updated.'))}}
  function refresh(){
-  const plan=core.plan(goal,day(),data.settings.focus);
+  const plan=core.smartReviewPlan(goal,day(),data.settings.focus,v4.attempts);
   homeCard.replaceChildren();list.replaceChildren();
   const head=make('div','study-roadmap-head');head.append(make('h2','',tr('Sınav rotam','My exam roadmap')),btn(goal?tr('Düzenle','Edit'):tr('Hedef ekle','Set goal'),openEditor,'android-dash-link'));homeCard.append(head);
   if(!plan){homeCard.append(make('p','study-roadmap-note',tr('Sınav tarihini, konularını ve ayırabileceğin süreyi gir. Bugünün çalışma rotasını oluştur.','Set your exam date, topics and available time to build today’s roadmap.')));return}
@@ -128,7 +128,12 @@
   else homeCard.append(make('p','study-roadmap-note',tr('Bugünün tekrarları tamam. İstersen notlarını gözden geçir veya dinlen.','Today’s review is complete. Review notes or take a break.')));
   if(plan.daily.length){
    const daily=make('section','study-today-list');daily.append(make('h3','',tr('Bugünün çalışma rotası','Today’s learning route')),make('p','study-roadmap-note',tr('Önce kaynağı çalış, kapatıp hatırla, sonra kendini değerlendir.','Study the source, close it and recall, then assess yourself.')));
-   for(const t of plan.daily){const row=make('div','study-topic-next');const label=make('div','study-topic-copy',t.name+' · '+t.minutes+tr(' dk',' min'));row.append(label,btn(tr('Odaklan','Focus'),()=>startTopic(t),'btn study-topic-start'));daily.append(row);}
+   for(const t of plan.daily){const row=make('div','study-topic-next');const reason=t.reason==='self-rated-weak'?tr('Zor olarak işaretlendi','Marked difficult'):t.reason==='below-target'?tr('Başarı hedefinin altında','Below target'):t.reason==='new-topic'?tr('Yeni konu','New topic'):tr('Tekrar zamanı','Review due');const label=make('div','study-topic-copy');label.append(make('strong','',t.name+' · '+t.minutes+tr(' dk',' min')),make('small','study-review-reason',reason+(t.questions?' · '+t.accuracy+'% / '+t.questions+tr(' soru',' questions'):'')));row.append(label,btn(tr('Odaklan','Focus'),()=>startTopic(t),'btn study-topic-start'));daily.append(row);}
+   if(plan.nextWeek.length){
+    const preview=make('div','study-review-preview');preview.append(make('strong','',tr('Önümüzdeki 7 gün','Next 7 days')));
+    for(const item of plan.nextWeek.slice(0,5)){const row=make('div','study-review-preview-row');row.append(make('span','',item.name),make('small','',item.due));preview.append(row)}
+    daily.append(preview);
+   }
    daily.append(btn(tr('Kaynağımla kendimi sınayayım','Quiz me from my source'),()=>{navigate('coach');document.querySelector('[data-ai-mode="quiz"]')?.click()},'btn study-source-action'));list.append(daily);
   }
   list.append(make('h3','',tr('Konu değerlendirmesi','Topic self-assessment')),make('p','study-roadmap-note',tr('Çalıştıktan sonra kendini değerlendir; tekrar tarihi buna göre belirlenir.','After studying, rate your recall to set a review date.')));
