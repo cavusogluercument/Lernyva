@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today">TODAY</string>
+    <string name="widget_description">Daily focus goal and completed sessions</string>
+    <string name="widget_disabled">Open BILVION and enable widget sharing to show focus totals.</string>
+    <string name="widget_new_day">Open BILVION to refresh today’s totals.</string>
+    <string name="widget_minutes_value">%1$d / %2$d min</string>
+    <string name="widget_sessions_value">%1$d completed sessions · Open</string>
+</resources>

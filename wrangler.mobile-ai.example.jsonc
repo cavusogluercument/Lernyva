@@ -1,0 +1,10 @@
+{
+ "name":"bilvion-focus-mobile-ai",
+ "main":"worker/mobile-ai.mjs",
+ "compatibility_date":"2026-12-17",
+ "workers_dev":true,
+ "preview_urls":false,
+ "vars":{"AI_ENABLED":"false","AI_VISION_ENABLED":"false","DAILY_LIMIT":"100"},
+ "d1_databases":[{"binding":"AI_QUOTA","database_name":"bilvion-ai-quota","database_id":"REPLACE_D1_ID","migrations_dir":"mobile-ai-migrations"}],
+ "ratelimits":[{"name":"RATE","namespace_id":"10031","simple":{"limit":3,"period":60}}]
+}

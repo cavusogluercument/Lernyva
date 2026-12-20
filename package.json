@@ -10,7 +10,7 @@
     "build-device": "node scripts/build-device.mjs",
     "preflight": "node scripts/release-preflight.mjs"
   },
-  "description": "BILVION Focus — independent private study workspace",
+  "description": "BILVION Focus — Turkish-first study workspace (PWA on Cloudflare Workers and Android app)",
   "engines": {
     "node": ">=22.13.0"
   },
