@@ -34,7 +34,7 @@ Do not create separate apps or duplicate user stores for these areas.
 
 1. Keep the Android production application ID `com.bilvion.focus`. Changing it would make Google Play and Android treat the new brand as a different app, breaking in-place updates and access to the existing app's private data.
 2. Keep the current debug/preview application ID suffix and signing arrangements unchanged.
-3. Do not rename localStorage, IndexedDB, OPFS, SQLite/D1 tables, user IDs, backup formats, migration IDs, API routes, encryption keys or cache namespaces as part of a cosmetic rebrand.
+3. Do not rename localStorage, IndexedDB, OPFS, SQLite/D1 tables, user IDs, backup formats, migration IDs, API routes, encryption keys or user-data cache namespaces as part of a cosmetic rebrand. A versioned service-worker shell cache may be rotated only after the new static asset set installs successfully; it must contain application assets only, never user records.
 4. Do not clear browser storage, uninstall/reinstall Android, reset databases or run destructive migrations.
 5. Keep existing export/import formats backward-compatible. Any future schema change must be additive, versioned, tested against old backups and provide a rollback/recovery path.
 6. Keep the repository slug and existing public URLs stable until every workflow, badge, deployment and external integration has been migrated. A repository rename is not needed to change the customer-facing brand.
