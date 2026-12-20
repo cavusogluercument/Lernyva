@@ -62,3 +62,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Release candidate for the Cloudflare Workers + D1 deployment with owner-only Cloudflare Access sign-in.
 - Automated checks pass in CI; Cloudflare deployment, real email OTP and physical-device checks are pending. See `docs/RELEASE_STATUS.md`.
+
+
+### 38.0 — Spaced recall
+Existing question-bank answers are scheduled locally at 1, 3, 7, 14 and 30 day intervals. Incorrect or blank answers reset the schedule to one day. Early correct answers do not advance the interval. No new storage schema.
