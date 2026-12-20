@@ -22,6 +22,7 @@ Lernyva is a AI-powered learning and focus environment with a standalone Android
 - [AI providers and privacy](#ai-providers-and-privacy)
 - [Security](#security)
 - [Release status](#release-status)
+- [Brand identity and safe migration](docs/BRAND_IDENTITY.md)
 - [Documentation index](#documentation-index)
 - [License](#license)
 
