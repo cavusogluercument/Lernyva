@@ -51,7 +51,7 @@
    return {...t,minutes:Math.min(mins,g.budget),reason,accuracy:ev?.accuracy??null,questions:ev?.total??0,overdueDays:overdue,priority:rank[isWeak?'weak':needsEvidence?'needs-review':t.score]};
   }).filter(Boolean).sort((a,b)=>a.priority-b.priority||b.overdueDays-a.overdueDays||a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'tr'));
   const capacity=Math.max(1,Math.floor(g.budget/mins)),daily=days<0?[]:candidates.slice(0,capacity);
-  const nextWeek=g.topics.filter(t=>t.due>today&&t.due<=addDays(today,7)).map(t=>({...t,reason:'scheduled-review'})).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'tr'));
+  const nextWeek=g.topics.filter(t=>t.due>today&&t.due<=addDays(today,7)&&t.score!=='weak'&&byName.get(topicKey(t.name))?.status!=='needs-review').map(t=>({...t,reason:'scheduled-review'})).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name,'tr'));
   return {days,remaining,reviewed,due:candidates.length,daily,budget:g.budget,capacity,needed:Math.ceil(remaining/Math.max(1,days+1)),goal:g,nextWeek};
  }
  function revise(raw,old,today){const g=normalize(raw,today);if(!g)return null;const prev=normalize(old,today);if(prev&&prev.title===g.title){for(const t of g.topics){const match=prev.topics.find(x=>x.name.toLocaleLowerCase('tr')===t.name.toLocaleLowerCase('tr'));if(match)Object.assign(t,{score:match.score,due:match.due,reviews:match.reviews})}}return g;}
