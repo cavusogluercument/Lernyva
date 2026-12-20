@@ -42,7 +42,7 @@ Do not create separate apps or duplicate user stores for these areas.
 
 ## Visual identity direction
 
-- Original app symbol: geometric Lernyva monogram in a midnight-indigo rounded square, framed by a mint/violet orbit; source artwork lives at `web/lern...va-mark.svg` and PNG exports are the PWA and Android launcher assets.
+- Original app symbol: geometric Lernyva monogram in a midnight-indigo rounded square, framed by a mint/violet orbit; source artwork lives at `web/lernyva-mark.svg` and PNG exports are the PWA and Android launcher assets.
 - Release line: web `34.0.0-rc.1`; Android `17.0.0` / versionCode `29`.
 
 - A calm, high-contrast, premium learning environment.
