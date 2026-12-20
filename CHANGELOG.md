@@ -6,6 +6,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Local missed-question review queue using the latest result per existing question ID; corrected answers leave the queue and wrong answers are prioritized over blanks.
+
+### Added
 - Lernyva Android smart daily review queue prioritizing self-rated weak topics, evidence-backed below-target topics, new topics and scheduled reviews; includes a seven-day due-date preview within the existing time budget.
 
 ### Fixed

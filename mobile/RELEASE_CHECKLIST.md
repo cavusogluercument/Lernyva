@@ -18,6 +18,15 @@ Bu sürüm Android yerel-öncelikli yayın adayıdır. Debug APK: `com.bilvion.f
 - [ ] Önümüzdeki 7 günün tekrar tarihlerinin doğru gösterilmesi.
 - [ ] Eski kullanıcı hedeflerinin ve kayıtlarının geriye uyumluluğu.
 
+## Lernyva 37.0 — Yanlış soru tekrarı
+
+- [ ] Son yanıt doğruysa eski yanlış kaydın kuyruktan çıkması.
+- [ ] Aynı soru kimliğinin bir kez listelenmesi.
+- [ ] Yanlış yanıtların boş yanıtlardan önce sıralanması.
+- [ ] Bozuk soru bankası kayıtlarının atlanması.
+- [ ] Açık sınav/çalışma korumalarının korunması.
+- [ ] Yeni depolama anahtarı veya veri göçü olmaması.
+
 ## Otomatik doğrulama
 
 - [ ] Kök web testleri, preflight ve Android paket entegrasyonu

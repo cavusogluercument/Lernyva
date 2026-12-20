@@ -82,6 +82,26 @@
   const priority=q=>{const v=history.get(q.id);return !v?1:v.result==='correct'?2:0};
   return valid.sort((a,b)=>priority(a)-priority(b)||(history.get(a.id)?.at||0)-(history.get(b.id)?.at||0)||a.id.localeCompare(b.id)).slice(0,Math.min(15,Math.max(3,Math.round(Number(count)||8))));
  }
+ function missedQuestionQueue(bank,attempts,limit=10){
+  const latest=new Map();
+  const validAttempts=Array.isArray(attempts)?attempts:[];
+  validAttempts.forEach((a,index)=>{
+   const created=Number(a?.created);if(!Number.isFinite(created)||created<=0||!Array.isArray(a.results))return;
+   for(const result of a.results){
+    if(typeof result?.id!=='string'||!result.id||!['correct','wrong','blank'].includes(result.result))continue;
+    const old=latest.get(result.id);
+    if(!old||created>=old.created)latest.set(result.id,{result:result.result,created,index});
+   }
+  });
+  const seen=new Set(),queue=[];
+  for(const q of Array.isArray(bank)?bank:[]){
+   if(typeof q?.id!=='string'||!q.id||seen.has(q.id)||typeof q.question!=='string'||!q.question.trim()||typeof q.answer!=='string'||!Array.isArray(q.options)||q.options.length<2||new Set(q.options).size!==q.options.length||!q.options.includes(q.answer))continue;
+   seen.add(q.id);
+   const last=latest.get(q.id);if(!last||!['wrong','blank'].includes(last.result))continue;
+   queue.push({...q,reviewReason:last.result==='wrong'?'wrong':'blank',lastAttempt:last.created,attemptOrder:last.index});
+  }
+  return queue.sort((a,b)=>(a.reviewReason==='wrong'?0:1)-(b.reviewReason==='wrong'?0:1)||a.lastAttempt-b.lastAttempt||a.attemptOrder-b.attemptOrder||a.id.localeCompare(b.id)).slice(0,Math.min(20,Math.max(1,Math.round(Number(limit)||10)))).map(({attemptOrder,...q})=>q);
+ }
  function weeklyReport(sessions,attempts,today,target=80){
   if(!dateFrom(today))return null;
   const threshold=Number.isFinite(Number(target))?Math.min(100,Math.max(50,Number(target))):80;
@@ -102,5 +122,5 @@
   const topicBreakdown=[...byTopic.values()].map(group=>({...group,accuracy:Math.round(group.correct/group.questions*100),status:group.questions<5?'insufficient':group.correct/group.questions<threshold/100?'needs-review':'practiced'})).sort((a,b)=>(a.status==='needs-review'?-1:b.status==='needs-review'?1:a.accuracy-b.accuracy)||b.questions-a.questions||a.topic.localeCompare(b.topic,'tr'));
   return {start,today,focusMinutes,focusSessions:validSessions.length,activeDays,questions:rows.length,correct,wrong,blank,accuracy:rows.length?Math.round(correct/rows.length*100):null,measuredTopics:new Set(rows.map(q=>q.topic).filter(Boolean)).size,sampleStatus:rows.length<5?'insufficient':'measured',topicBreakdown};
  }
- const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey,weeklyReport,smartReviewPlan});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api=Object.freeze({dateKey,dateFrom,delta,addDays,normalize,plan,rate,revise,evidence,diagnostic,topicKey,weeklyReport,smartReviewPlan,missedQuestionQueue});g.BilvionStudyCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
