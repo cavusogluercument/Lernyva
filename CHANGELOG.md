@@ -5,6 +5,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Brand
+- Introduce Lernyva as the customer-facing product name across the web shell, PWA manifest, Android display name and launch documentation. Keep the repository slug, Android application ID, preview suffix, storage namespaces, database schemas, API routes and backup formats unchanged to protect existing installations and user data.
+- Add `docs/BRAND_IDENTITY.md` with naming-screening limitations, visual direction and non-destructive migration requirements.
+
+### Fixed
+- Align the PWA service worker asset-version gate and offline health check with the v33 asset marker so valid current assets can be cached and verified.
+
 ### Added
 - MIT `LICENSE`.
 - `CHANGELOG.md`, `CONTRIBUTING.md`, issue and pull request templates, `CODEOWNERS` and Dependabot configuration.
