@@ -15,12 +15,15 @@ assert.equal(manifest.short_name,'Lernyva');
 assert.equal(manifest.start_url,'/');
 assert.equal(manifest.scope,'/');
 assert.equal(capacitor.appName,'Lernyva');
+const androidPackage=JSON.parse(read('mobile/package.json'));
+assert.equal(androidPackage.name,'lernyva-android');
+assert.equal(androidPackage.version,'17.0.0');
 // This identifier is intentionally stable: changing it would break in-place Android upgrades.
 assert.equal(capacitor.appId,'com.bilvion.focus');
 assert.match(index,/<title>Lernyva —/);
 assert.match(index,/<strong>Lernyva<\/strong>/);
-assert.match(sw,/bilvion-focus-v33/);
+assert.match(sw,/lernyva-v34/);
 assert.match(sw,/X-Bilvion-Asset'\)==='33/);
 for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(root,'web',icon.src.replace(/^\//,''))),`Missing PWA icon: ${icon.src}`);
-assert.equal(packageJson.version,'33.0.0-rc.1');
+assert.equal(packageJson.version,'34.0.0-rc.1');
 console.log('PASS Lernyva brand: web/Android display identity, PWA manifest, icon assets, v33 cache gate and stable Android application ID');
