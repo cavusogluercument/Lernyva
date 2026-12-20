@@ -134,3 +134,12 @@ test('missed question queue is empty for no history, latest corrected answers an
  assert.deepEqual(c.missedQuestionQueue(bank,[{created:100,results:[{id:'q1',result:'wrong'}]},{created:200,results:[{id:'q1',result:'correct'}]}]),[]);
  assert.deepEqual(c.missedQuestionQueue(bank,[{created:0,results:[{id:'q1',result:'wrong'}]}]),[]);
 });
+
+test('spaced recall advances only after due date and resets on wrong answers',()=>{
+ const bank=[{id:'a',question:'Q?',options:['A','B'],answer:'A'}];
+ const a=(day,result)=>({created:Date.parse(day+'T12:00:00Z'),results:[{id:'a',result}]});
+ const history=[a('2026-12-10','correct'),a('2026-12-10','correct'),a('2026-12-11','correct')];
+ assert.equal(c.spacedRecall(bank,history,'2026-12-11')[0].due,'2026-12-14');
+ assert.equal(c.spacedRecall(bank,[...history,a('2026-12-12','wrong')],'2026-12-12')[0].due,'2026-12-13');
+ assert.deepEqual(c.spacedRecall(bank,history,'2026-12-09'),[]);
+});

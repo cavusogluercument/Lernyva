@@ -238,3 +238,7 @@ $env:Lernyva_AUDIT_FULL = "1"
 node scripts/audit-web.mjs ./audit-web
 ```
 Bu ikinci yöntem gerçek emülatör değildir: Chromium üzerinde Android köprüleri taklit edilir. 58 çalışma alanı, iki tema, 320/360/412 piksel genişlikleri, tam sayfa (koyu) ve belirli geçici yüzeyler ölçülür.
+
+
+### 38.0 — Spaced recall
+Existing question-bank answers are scheduled locally at 1, 3, 7, 14 and 30 day intervals. Incorrect or blank answers reset the schedule to one day. Early correct answers do not advance the interval. No new storage schema.

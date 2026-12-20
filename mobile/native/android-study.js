@@ -133,6 +133,14 @@
    startExam4((goal.title+' · '+tr('Yanlış soru tekrarı','Missed question review')).slice(0,150),missed,Math.max(5,missed.length*2),0);
   },'btn study-source-action'));
   homeCard.append(missedCard);
+  const recall=core.spacedRecall(v4.bank,v4.attempts,day()),due=recall.filter(q=>q.due<=day()).slice(0,10),recallCard=make('section','study-missed-review');
+  recallCard.append(make('strong','',tr('Aralıklı hatırlama','Spaced recall')),make('small','study-roadmap-note',recall.filter(q=>q.due<=day()).length+tr(' soru tekrar bekliyor',' questions due')));
+  if(due.length)recallCard.append(btn(tr('Hatırlama testi','Recall test'),()=>{
+   if(v4.active||typeof guardActive20==='function'&&!guardActive20()){toast(tr('Önce açık çalışmayı tamamla.','Finish active study first.'));return}
+   if(typeof paper10!=='undefined'&&paper10){navigate('immersiveExam');return}
+   if(confirm(tr('Hatırlama testi başlatılsın mı?','Start recall test?')))startExam4(tr('Aralıklı hatırlama','Spaced recall'),due,Math.max(5,due.length*2),0);
+  },'btn study-source-action'));
+  homeCard.append(recallCard);
   if(target&&plan.days>=0)homeCard.append(btn(tr('Tanı testi: ','Diagnostic: ')+target.name,()=>topicCheck(target),'btn study-source-action'));
   if(plan.days<0){homeCard.append(make('p','study-roadmap-note',tr('Yeni bir sınav tarihi belirleyebilirsin.','Set a new exam date.')));}
   else if(plan.daily.length){const t=plan.daily[0],row=make('div','study-topic-next');row.append(make('div','study-topic-copy',tr(t.score==='new'?'Yeni konu: ':'Tekrar: ',t.score==='new'?'New: ':'Review: ')+t.name),btn(tr('Çalış','Study'),()=>startTopic(t),'btn study-topic-start'));homeCard.append(row,make('small','study-roadmap-note',plan.daily.length+tr(' konu önerildi · ',' topics suggested · ')+plan.budget+tr(' dk bütçe',' min budget')));if(plan.needed>plan.capacity)homeCard.append(make('small','study-roadmap-note',tr('Kalan konu sayısı süreye göre fazla. Öncelikleri daralt veya bütçeni gözden geçir.','Remaining topics exceed the time budget. Narrow priorities or adjust your budget.')));}
