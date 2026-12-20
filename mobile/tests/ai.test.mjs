@@ -115,3 +115,10 @@ test('photo questions reject remote URLs, require explicit vision enablement, an
  assert.equal((await gate.fetch(request(),env)).status,503);assert.equal(generated,0);
  const response=await gate.fetch(request(),{...env,AI_VISION_ENABLED:'true'});assert.equal(response.status,200);assert.equal(generated,1);assert.equal(moderated,2);
 });
+
+ test('tutor learning modes retain bounded input and educational safeguards',async()=>{
+ const {prepareTutor}=await import('../native/android-ai-core.mjs');
+ for(const style of ['caseStudy','recall','exam']){const p=prepareTutor({question:'Practice biology',style,language:'en'});assert.equal(p.style,style);assert.match(p.instructions,/one .*question at a time/);assert.match(p.instructions,/state uncertainty/);}
+ assert.match(prepareTutor({question:'Practice biology',style:'exam'}).instructions,/accuracy 40/);
+ assert.throws(()=>prepareTutor({question:'Practice biology',style:'unknown'}));
+ });
