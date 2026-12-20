@@ -10,7 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bump the web workspace to `34.0.0-rc.1` and Android to `17.0.0` / versionCode `29`; preserve the Android application ID so existing installs can update in place.
 
 ### Fixed
-- Align the PWA service worker asset-version gate and offline health check with the v33 asset marker so valid current assets can be cached and verified.
+- Align the PWA service worker asset-version gate and offline health check with the v34 asset marker so valid current assets can be cached and verified.
 
 ### Added
 - MIT `LICENSE`.
