@@ -61,3 +61,18 @@ test('weekly report labels small samples and ignores future or malformed records
  assert.equal(r.focusMinutes,0);assert.equal(r.questions,0);assert.equal(r.accuracy,null);assert.equal(r.sampleStatus,'insufficient');
  assert.equal(c.weeklyReport([],[],'not-a-date'),null);
 });
+
+test('weekly report ranks topic evidence using the configured practice target',()=>{
+ const attempts=[{created:Date.parse('2026-12-17T09:00:00Z')/1000,results:[
+  ...Array.from({length:5},(_,i)=>({id:'s'+i,topic:'Solunum',result:i===0?'correct':'wrong'})),
+  ...Array.from({length:5},(_,i)=>({id:'h'+i,topic:'Hematoloji',result:'correct'})),
+  {id:'n1',topic:'Yenidoğan',result:'wrong'}
+ ]}];
+ const r=c.weeklyReport([],attempts,'2026-12-17',80);
+ assert.equal(r.topicBreakdown[0].topic,'Solunum');
+ assert.equal(r.topicBreakdown[0].status,'needs-review');
+ assert.equal(r.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'practiced');
+ assert.equal(r.topicBreakdown.find(x=>x.topic==='Yenidoğan').status,'insufficient');
+ const stricter=c.weeklyReport([],attempts,'2026-12-17',95);
+ assert.equal(stricter.topicBreakdown.find(x=>x.topic==='Hematoloji').status,'needs-review');
+});
