@@ -4,11 +4,11 @@
 
 [![Android build](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml/badge.svg)](https://github.com/cavusogluercument/bilvion-focus/actions/workflows/android.yml)
 
-**Android 16.0.0 preview · Web 33.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
+**Android 17.0.0 preview · Web 34.0.0-rc.1** · [Türkçe kurulum rehberi](README_TR.md)
 
-Lernyva is a AI-powered learning and focus environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
+Lernyva is an AI-powered learning and focus environment with a standalone Android app built with Capacitor and a separate PWA on Cloudflare Workers + D1. It combines focus tools, PDF/source-grounded practice, exam simulation, spaced review and voice viva, with on-device AI (WebLLM) by default and cloud inference only after explicit consent.
 
-> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds Lernyva branding, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
+> **Status:** Android is a local-first preview, without account or API-key requirements. The separate web release candidate retains owner-only sign-in. Android 15.0.1 passed emulator visual QA (100/100 captures); the new 16.0.0 preview adds the complete Lernyva identity, a general assistant, turn-by-turn device speech and optional cloud photo questions; live exam and physical-device checks, production signing and Cloudflare deployment remain pending. See [Release status](#release-status).
 
 ## Contents
 
