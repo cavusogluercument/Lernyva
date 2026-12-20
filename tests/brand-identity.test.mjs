@@ -24,8 +24,8 @@ assert.equal(androidPackage.version,'17.0.0');
 // This identifier is intentionally stable: changing it would break in-place Android upgrades.
 assert.equal(capacitor.appId,'com.bilvion.focus');
 assert.match(index,/<title>Lernyva —/);
-assert.match(index,/lernyva-mark\\.svg/);
-assert.match(mark,/<svg[\\s>]/);
+assert.ok(index.includes('lernyva-mark.svg'));
+assert.ok(mark.startsWith('<svg'));
 assert.equal(png192.readUInt32BE(16),192);
 assert.equal(png192.readUInt32BE(20),192);
 assert.equal(png512.readUInt32BE(16),512);
