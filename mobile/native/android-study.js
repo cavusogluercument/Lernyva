@@ -99,7 +99,7 @@
   const evidenceCard=make('div','study-evidence-summary');evidenceCard.append(make('strong','',tr('Soru performansı · hedef %','Question evidence · target ')+plan.goal.target+(document.documentElement.lang==='en'?'%':'')),make('small','',measured.length?measured.length+'/'+plan.goal.topics.length+tr(' konuda en az 5 farklı soru',' topics with at least 5 distinct questions'):tr('Henüz yeterli soru ölçümü yok.','Not enough question evidence yet.')));
   if(need.length)evidenceCard.append(make('small','',need.length+tr(' konu ek tekrar istiyor.',' topics need review.')));
   homeCard.append(evidenceCard);
-  const weekly=core.weeklyReport(data.sessions,v4.attempts,day()),weeklyCard=make('section','study-weekly-report');
+  const weekly=core.weeklyReport(data.sessions,v4.attempts,day(),goal?.target||80),weeklyCard=make('section','study-weekly-report');
   weeklyCard.setAttribute('aria-label',tr('Son yedi günün öğrenme özeti','Last seven days learning summary'));
   weeklyCard.append(make('strong','',tr('Son 7 gün','Last 7 days')));
   const weeklyGrid=make('div','study-weekly-grid');
@@ -110,6 +110,17 @@
   metric(weekly.questions,tr('Farklı soru','Distinct questions'));
   metric(weekly.accuracy===null?tr('—','—'):weekly.accuracy+'%',tr('Son yanıt doğruluğu','Latest answer accuracy'));
   weeklyCard.append(weeklyGrid,make('small','study-roadmap-note',weekly.sampleStatus==='measured'?tr('Doğruluk yalnızca son 7 gündeki farklı soruların en güncel yanıtlarından hesaplanır.','Accuracy uses only the latest result for distinct questions in the last 7 days.'):tr('Doğruluk için en az 5 farklı soru gerekir; küçük örneklem başarı göstergesi değildir.','At least 5 distinct questions are needed; a small sample is not a performance indicator.')));
+  const topicPanel=make('div','study-weekly-topics');
+  topicPanel.append(make('strong','',tr('Konu bazında son yanıtlar','Recent results by topic')));
+  if(!weekly.topicBreakdown.length)topicPanel.append(make('small','study-roadmap-note',tr('Bu hafta konu eşleştirmeli soru kaydı yok.','No topic-tagged question records this week.')));
+  else for(const item of weekly.topicBreakdown.slice(0,5)){
+   const line=make('div','study-weekly-topic'),copy=make('div','study-weekly-topic-copy');
+   copy.append(make('strong','',item.topic),make('small','',item.questions<5?item.questions+tr(' soru · yetersiz örneklem',' questions · insufficient sample'):item.accuracy+'% · '+item.questions+tr(' farklı soru',' distinct questions')));
+   const status=make('span','study-weekly-topic-status',item.status==='needs-review'?tr('Tekrar et','Review'):item.status==='practiced'?tr('Hedefte','On target'):tr('Veri az','Low data'));
+   if(item.status==='needs-review')status.dataset.state='review';else if(item.status==='practiced')status.dataset.state='ok';
+   line.append(copy,status);topicPanel.append(line);
+  }
+  weeklyCard.append(topicPanel);
   homeCard.append(weeklyCard);
   if(target&&plan.days>=0)homeCard.append(btn(tr('Tanı testi: ','Diagnostic: ')+target.name,()=>topicCheck(target),'btn study-source-action'));
   if(plan.days<0){homeCard.append(make('p','study-roadmap-note',tr('Yeni bir sınav tarihi belirleyebilirsin.','Set a new exam date.')));}
