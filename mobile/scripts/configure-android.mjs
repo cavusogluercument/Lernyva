@@ -60,7 +60,7 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
     await writeFile(resolve(res, 'mipmap-anydpi-v26', name), adaptive);
   }
   await writeFile(resolve(res, 'values', 'ic_launcher_background.xml'), `<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">#222946</color></resources>
+<resources><color name="ic_launcher_background">#0D1931</color></resources>
 `);
   const styles = resolve(res, 'values', 'styles.xml');
   let theme = await readFile(styles, 'utf8');
@@ -68,12 +68,12 @@ export async function configureAndroid(androidRoot = resolve(mobileRoot, 'androi
   if (!theme.includes(launch)) throw new Error('Review Android splash theme template');
   if (!theme.includes('windowSplashScreenAnimatedIcon')) {
     theme = theme.replace(launch, launch + `
-        <item name="windowSplashScreenBackground">#222946</item>
+        <item name="windowSplashScreenBackground">#0D1931</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/bilvion_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`);
-    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#222946</item>');
+    theme = theme.replace('<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">#0D1931</item>');
   }
-  theme=theme.replace(/#111629/g,'#222946');
+  theme=theme.replace(/#0D1931/g,'#0D1931');
   await writeFile(styles, theme);
 
   await writeFile(resolve(res,'drawable','ic_stat_focus.xml'), `<?xml version="1.0" encoding="utf-8"?>
