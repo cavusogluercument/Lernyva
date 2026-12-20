@@ -6,7 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- Lernyva Android learning roadmap: privacy-preserving rolling seven-day report for focus minutes, sessions, active days and latest distinct-question outcomes. Accuracy stays unavailable below five distinct questions; no new storage or network transfer is introduced. See `docs/LEARNING_REPORT_35.md`.
+- Lernyva Android learning roadmap: privacy-preserving rolling seven-day report for focus minutes, sessions, active days and latest distinct-question outcomes, with topic-level review signals based on the learner's configured target. Accuracy stays unavailable below five distinct questions; no new storage or network transfer is introduced. See `docs/LEARNING_REPORT_35.md`.
 
 ### Brand
 - Complete the Lernyva identity rollout with an original vector mark, matching PWA/Android launcher artwork, a mint/violet accessible accent palette, and the Lernyva v34 service-worker cache namespace.
