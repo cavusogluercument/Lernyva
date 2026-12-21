@@ -109,4 +109,17 @@ $('atlasSearchForm18').onsubmit=async e=>{
 $('atlasCancel18').onclick=()=>{cancelFind18();$('atlasSearchState18').textContent='Arama durduruldu. Bulunan sonuçlar korunuyor.'};
 const previousNavigate18=navigate;navigate=function(view){if(view!=='atlas'&&!flushNote18())return;previousNavigate18(view);if(view==='atlas')refreshAtlasSources18();if(view==='library')loadLibrary()};
 const oldSnapshot18=snapshot,oldValidate18=validateBackup,oldMerge18=mergeBackup;snapshot=function(){const p=oldSnapshot18();p.atlas=v18;return p};validateBackup=function(p){const out=oldValidate18(p);out.atlas=BILVIONAtlas.sanitize(p.atlas);return out};mergeBackup=function(p){oldMerge18(p);const merged=BILVIONAtlas.merge(v18,p.atlas);if(saveAtlas18(merged.state)){renderReaderState18();refreshAtlasSources18()}};
+const atlasExcerptButton18=el('button','btn','Seçili metni nota ekle');
+atlasExcerptButton18.type='button';
+$('atlasExtract18').after(atlasExcerptButton18);
+atlasExcerptButton18.addEventListener('pointerdown',e=>e.preventDefault());
+atlasExcerptButton18.onclick=()=>{
+ const r=reading18,selection=window.getSelection(),host=$('atlasExtract18');
+ if(!r?.rendered||!r.text||!selection?.rangeCount||!host.contains(selection.anchorNode)||!host.contains(selection.focusNode))return toast('Önce çıkarılmış sayfa metninden bir bölüm seç.');
+ const excerpt=selection.toString().trim();
+ if(!excerpt||!r.text.includes(excerpt))return toast('Geçerli kaynak metni seç.');
+ const note=$('atlasNote18'),next=(note.value.trim()?note.value+'\n\n':'')+'“'+excerpt+'”';
+ if(next.length>2500)return toast('Not sınırı 2500 karakter; daha kısa bir bölüm seç.');
+ note.value=next;dirty18=true;if(flushNote18(false))selection.removeAllRanges();
+};
 renderReaderState18();refreshAtlasSources18();if(new URLSearchParams(location.search).get('view')==='atlas')navigate('atlas');
